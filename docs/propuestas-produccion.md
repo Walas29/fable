@@ -6,17 +6,20 @@ Antes de cualquiera: `python3 ~/fable/fable/salud/chequeo.py --solo-pantalla` y 
 
 ---
 
-## B1 — Cerrar permisos 777 de skills y memorias de Hermes  (prioridad 1, seguridad)
+## B1 — Normalizar permisos de skills y memorias de Hermes  (higiene; detalle en `docs/B1-permisos.md`)
 
-**Qué:** 31 carpetas de `~/.hermes/skills/` y `~/.hermes/memories/USER.md` tienen escritura para cualquier proceso del equipo; entran al prompt de Hermes (inyección local).
-**Ver y respaldar (no cambia nada):**
+**Qué:** 770 elementos de `~/.hermes/skills/` y `~/.hermes/memories/USER.md` están en 777 (vienen del paquete de Hermes). Con `~/.hermes` y `skills` en 700 **no son explotables hoy**; es defensa en profundidad y evita la regresión al restaurar `skills-bak-*.tar.gz`.
+**Ver sin cambiar nada:**
 ```bash
-bash ~/fable/scripts/preparar-permisos.sh
+bash ~/fable/propuestas/B1/permisos-b1.sh --analizar
 ```
-**Instalar:** ejecutar, en orden, la línea de la sección 2 (respaldo) y después las de la sección 3 que imprime ese script.
-**Verificar:** `find ~/.hermes/skills ~/.hermes/memories -maxdepth 1 -perm -o+w | wc -l` → `0`; `hermes status` sigue mostrando el gateway running; una conversación con Hermes que use una skill (p. ej. `superhermes contexto`) funciona.
-**Rollback:** la línea de la sección 4 del script, con el archivo de respaldo creado.
-**Riesgo:** mínimo. Hermes ejecuta los scripts de las skills con `python3 ruta`, no necesitan bit de ejecución. Si alguna skill falla por permisos, `chmod 700` solo a ese script.
+**Instalar (el script hace el snapshot por sí mismo, en `~/.claude/backups/` y `~/fable/respaldos/B1/`):**
+```bash
+FABLE_B1_OK=1 bash ~/fable/propuestas/B1/permisos-b1.sh --aplicar
+```
+**Verificar:** el propio `--aplicar` ejecuta las 7 comprobaciones; además `python3 ~/fable/fable/salud/chequeo.py --solo-pantalla` debe pasar de 771 elementos o+w a 0.
+**Rollback:** `bash ~/fable/propuestas/B1/permisos-b1.sh --revertir ~/.claude/backups/permisos-hermes-<fecha>.txt`
+**Riesgo:** mínimo; conserva los bits de ejecución y no toca enlaces. Probado en copia local: aplicar 7/7 y revertir al estado exacto.
 
 ## B9 — Gemini gratis fuera del primer fallback  (prioridad 2, privacidad)
 

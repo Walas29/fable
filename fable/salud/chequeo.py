@@ -249,22 +249,35 @@ def chequear_permisos(inf: Informe) -> None:
             inf.critico(f"{p} tiene permisos {m}: otros usuarios/procesos pueden leerlo (esperado {esperado})")
         else:
             lineas.append(f"- {p.name}: {m} ✓")
-    abiertos = []
-    skills = HERMES / "skills"
-    if skills.is_dir():
-        for d in skills.iterdir():
-            m = modo(d)
+    # Conteo RECURSIVO y sin enlaces simbólicos: en Linux un enlace es siempre 777 y chmod
+    # afectaría a su destino (roadmap.md y test-10dias.md apuntan a /mnt/Datos, NTFS sin permisos).
+    abiertos: list[str] = []
+    for raiz in (HERMES / "skills", HERMES / "memories"):
+        if not raiz.is_dir():
+            continue
+        for p in raiz.rglob("*"):
+            if p.is_symlink():
+                continue
+            m = modo(p)
             if m and int(m, 8) & 0o002:
-                abiertos.append(d.name)
-    for extra in (HERMES / "memories" / "USER.md", HERMES / "memories" / "MEMORY.md", HERMES / "SOUL.md"):
-        m = modo(extra)
-        if m and int(m, 8) & 0o002:
-            abiertos.append(str(extra.relative_to(HERMES)))
-    lineas.append(f"- Elementos de Hermes con escritura para todos (777/o+w): {len(abiertos)}")
-    inf.datos["permisos_abiertos"] = abiertos
-    if abiertos:
-        inf.aviso(f"{len(abiertos)} skills/memorias de Hermes con escritura para cualquiera: vector de inyección de "
-                  f"instrucciones (propuesta B1; ver scripts/preparar-permisos.sh)")
+                abiertos.append(str(p.relative_to(HERMES)))
+    m = modo(HERMES / "SOUL.md")
+    if m and int(m, 8) & 0o002 and not (HERMES / "SOUL.md").is_symlink():
+        abiertos.append("SOUL.md")
+    # La cadena de padres decide si esos bits son alcanzables por OTROS usuarios.
+    padres = {p: modo(p) for p in (Path.home(), HERMES, HERMES / "skills", HERMES / "memories")}
+    alcanzable = all((v is None) or not (int(v, 8) & 0o001 == 0) for v in padres.values())
+    lineas.append(f"- Elementos de skills/memorias con escritura para todos (o+w, recursivo, sin enlaces): {len(abiertos)}")
+    lineas.append("- Cadena de padres: " + " · ".join(f"{p.name or p}={v}" for p, v in padres.items()))
+    inf.datos["permisos_abiertos"] = len(abiertos)
+    inf.datos["permisos_padres"] = {str(p): v for p, v in padres.items()}
+    if abiertos and alcanzable:
+        inf.critico(f"{len(abiertos)} elementos de skills/memorias con escritura para cualquier usuario Y "
+                    f"la cadena de directorios padre lo permite: inyección de instrucciones posible (B1)")
+    elif abiertos:
+        inf.aviso(f"{len(abiertos)} elementos de skills/memorias con o+w, pero los padres ({HERMES.name}=700) "
+                  f"bloquean el acceso de otros usuarios: riesgo latente, no explotable hoy "
+                  f"(propuesta B1: propuestas/B1/permisos-b1.sh)")
     inf.secciones.append("\n".join(lineas))
 
 

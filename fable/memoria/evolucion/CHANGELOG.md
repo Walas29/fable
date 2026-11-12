@@ -1,5 +1,13 @@
 # Evolución de FABLE (capa 7) — una línea por cambio importante, más reciente arriba
 
+## 2026-11-12 — v0.5 B1 analizado, preparado y probado (rama `fase-0-cimiento`)
+- `propuestas/B1/permisos-b1.sh`: `--analizar` / `--aplicar` (exige `FABLE_B1_OK=1`) / `--revertir <snapshot>` / `--verificar` (7 comprobaciones). Snapshot doble antes de tocar nada; conserva bits de ejecución; nunca toca enlaces.
+- Probado en árbol de prueba local: negativa sin autorización (código 2), aplicar 7/7, revertir al estado exacto.
+- `docs/B1-permisos.md`: medición (770 + 1 elementos o+w), origen (paquete de Hermes), decisión de permisos y riesgos.
+- **Corrección de severidad:** S1/P1/R1 pasan de "Alto" a "Bajo (latente)": `/home/walas` 750 y `~/.hermes`/`skills` 700 impiden el acceso de otros usuarios. Orden recomendado: **B9 antes que B1**.
+- `chequeo.py`: conteo recursivo, sin enlaces, y evalúa la cadena de padres (CRÍTICO solo si es alcanzable).
+- `scripts/preparar-permisos.sh` sustituido (contaba 32 de primer nivel e incluía enlaces); se conserva como registro.
+
 ## 2026-11-12 — v0.4 A6 implementado y §3 cerrado (rama `fase-0-cimiento`)
 - `fable/pruebas/hermes-sandbox.sh` v2: lista blanca, runtime resuelto desde `facts.json`/`selected.json` (sin `ls | head`), `.leases` por `find` en ambas vistas, `unshare -Urn` + bwrap (uid 1000), red aislada, relay unix a Ollama (`relay-ollama.py`), `--clearenv`, scope systemd 2G/200%/256, guardarraíl.
 - `fable/pruebas/test_sandbox.sh`: 78 comprobaciones reales con código de salida; registro en `resultados/`; `--control` (44 fallos fuera del sandbox). Dos ejecuciones completas: 78/78.

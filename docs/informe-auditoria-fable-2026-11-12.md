@@ -55,7 +55,7 @@ Relación de autoridad real ✅: Jarvis → Hermes directo. No existe hoy ningun
 
 | # | Problema | Gravedad | Evidencia |
 |---|---|---|---|
-| P1 | 29 de 32 carpetas de `~/.hermes/skills/` y `~/.hermes/memories/USER.md` con permisos **777** | Alta (seguridad) | `find -perm -o+w`, `stat` ✅ |
+| P1 | **770 elementos** de `~/.hermes/skills/` y `~/.hermes/memories/USER.md` con permisos **777** (del paquete de Hermes). *Corregido el 12 nov (noche): la v1 decía "29 de 32 carpetas" porque conté solo el primer nivel, y la severidad "Alta" era errónea: `~/.hermes` y `skills` están en 700, así que ningún otro usuario los alcanza* | **Baja (latente)**: regresión fácil al restaurar el tar de respaldo | `find` recursivo + cadena de padres con `stat` ✅ |
 | P2 | Código propio (jarvis_voz.py, hermes_runs.py, presencia.py, *_jarvis.py, unidades systemd) sin control de versiones y mezclado con código de terceros que se actualiza solo | Alta (pérdida) | `git status` solo cubre upstream ✅ |
 | P3 | Clave del api_server duplicada en `~/.openjarvis/hermes.env` y `~/.hermes/.env`; deben coincidir a mano | Media | comentario en `hermes.env` ✅ |
 | P4 | `~/jarvis_voz.py` obsoleto (92 líneas, sin Hermes) junto al activo (839) | Media (confusión) | `wc -l`, `grep -c hermes` ✅ |
@@ -70,7 +70,7 @@ Relación de autoridad real ✅: Jarvis → Hermes directo. No existe hoy ningun
 
 ## 4. Riesgos técnicos y de seguridad
 
-- **R1 Inyección local de instrucciones (P1):** cualquier proceso del usuario (una extensión de Chrome, un script descargado, un Chromium de Hermes comprometido por una página) puede escribir en las skills o en `USER.md`, que entran al prompt de Hermes. Hermes tiene `computer_use` y navegador con bóveda: el impacto es control del escritorio. ✅ permisos; 💭 escenario.
+- **R1 Inyección local de instrucciones (P1) — reevaluado el 12 nov (noche):** las skills y `USER.md` entran al prompt de un agente con `computer_use` y bóveda, pero **no son alcanzables por otro usuario**: `/home/walas` 750, `~/.hermes` 700, `skills` 700 ✅. Un proceso que ya corre como `walas` puede escribirlos con o sin el bit `o+w`. Riesgo **latente**, no actual: lo reabre restaurar `skills-bak-*.tar.gz` (conserva 777) o aflojar un directorio padre. Detalle y corrección en `docs/B1-permisos.md`.
 - **R2 Agotamiento de RAM:** 1,8 GB disponibles con Jarvis (Whisper + torch), Ollama, Hermes, 2 harness, Chrome (7 procesos de 0,5–0,7 GB) y claude-desktop. Un Chromium huérfano más puede llevar el equipo a swap total (ya hay 3,5 GB en zram). ✅
 - **R3 Pérdida silenciosa de código propio (P2):** un `jarvis update` o actualización de Hermes puede sobrescribir `~/.openjarvis/` o `~/.hermes/scripts/`. Sin git no hay recuperación. ✅ estado; 💭 escenario.
 - **R4 Dependencia total de la nube para razonar:** si OpenRouter, Gemini y Groq fallan o cambian condiciones, Hermes no razona; Jarvis cae a `qwen3.5:4b` que no planifica. ✅
@@ -231,7 +231,7 @@ Regla aplicada: nada de lo anterior se contrata ni se compra sin el sí de Walte
 
 FABLE debe ser **pequeño y de archivos**, no un cuarto proceso que compita por 1,8 GB de RAM. Lo valioso ya existe: Hermes ejecuta bien, Jarvis escucha bien, SuperHermes respalda. Lo que falta es lo que la Constitución llama identidad, memoria versionada, autonomía por niveles y supervisión, y eso se resuelve con un repositorio git, siete carpetas de memoria, un chequeo de salud y un router corto que termine en local.
 
-Orden que recomiendo: **B1 primero** (los permisos 777 son el único hallazgo de seguridad real), **B9** inmediatamente después (Gemini gratis entrena con los datos y hoy es el primer fallback), después **B2** (que Hermes sepa que es parte de FABLE), después **B7** (que FABLE vea lo que pasa). La RAM (C2) es la mejor inversión si Walter quiere un modo local serio; sin ella, el modo offline es de emergencia y hay que decirlo así.
+Orden que recomiendo (revisado el 12 nov por la noche): **B9 primero** — Gemini gratis entrena con los datos de Walter y hoy es el primer fallback de Hermes: es el único riesgo *activo*. Después **B1** (los 777 son higiene y defensa en profundidad: con los padres en 700 no son explotables hoy). Después **B2** (que Hermes sepa que es parte de FABLE), después **B7** (que FABLE vea lo que pasa). La RAM (C2) es la mejor inversión si Walter quiere un modo local serio; sin ella, el modo offline es de emergencia y hay que decirlo así.
 
 No recomiendo: frameworks de orquestación, servicios de memoria con embeddings, ni cambiar a modelos de pago en esta etapa. Sí recomiendo: investigar en la fase 1, con documentación oficial, qué hacen los proveedores `:free` con los datos, porque la bóveda de Hermes toca una cuenta de dinero real.
 

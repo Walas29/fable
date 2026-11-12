@@ -1,4 +1,11 @@
 #!/usr/bin/env bash
+# SUSTITUIDO (12 nov 2026) por propuestas/B1/permisos-b1.sh, que corrige dos errores de este script:
+#   1) contaba solo el PRIMER NIVEL de skills/ (32 elementos) cuando en realidad hay 770 recursivos;
+#   2) incluía enlaces simbólicos (~/.hermes/roadmap.md, test-10dias.md), cuyo 777 es normal en Linux
+#      y cuyo chmod afectaría al destino en /mnt/Datos (NTFS, sin permisos POSIX).
+# Se conserva como registro del análisis inicial. Para B1 usa:
+#   bash ~/fable/propuestas/B1/permisos-b1.sh --analizar
+echo "SUSTITUIDO: usa propuestas/B1/permisos-b1.sh --analizar (ver docs/B1-permisos.md)." >&2; exit 2
 # preparar-permisos.sh — propuesta B1: cerrar los permisos 777 de skills y memorias de Hermes.
 #
 # ESTE SCRIPT NO CAMBIA NADA. Solo muestra:
