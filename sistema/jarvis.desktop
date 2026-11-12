@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=JARVIS
+Comment=Inicia el asistente de voz Jarvis al encender el PC
+Exec=bash /home/walas/.openjarvis/jarvis.sh
+Icon=audio-input-microphone
+Terminal=true
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=30

@@ -1,0 +1,15 @@
+[Unit]
+Description=Vigilante de presencia de Hermes (congela su sesión cuando usas el PC)
+After=graphical-session.target hermes-gateway.service
+
+[Service]
+Environment=DISPLAY=:0
+Environment=XAUTHORITY=%h/.Xauthority
+ExecStart=%h/.hermes/tools/python-3.14.7+20260901-linux-x64/bin/python3 %h/.hermes/scripts/presencia.py
+Restart=always
+RestartSec=10
+Nice=10
+MemoryMax=80M
+
+[Install]
+WantedBy=default.target

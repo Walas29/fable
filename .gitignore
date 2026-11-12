@@ -1,0 +1,43 @@
+# Secretos: nunca entran al repo
+*.env
+.env*
+*.key
+*.pem
+*.token
+auth.json
+vault/
+mcp-tokens/
+telegram.env
+hermes.env
+
+# Bases de datos y estado de ejecución
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.lock
+*.pid
+*.sock
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Entorno de pruebas de Hermes (estado y logs, no la config)
+fable/pruebas/hermes-home/logs/
+fable/pruebas/hermes-home/sessions/
+fable/pruebas/hermes-home/state/
+fable/pruebas/hermes-home/cache/
+
+# Audio y modelos
+*.wav
+*.mp3
+*.gguf
+*.onnx
+
+# Editor / SO
+.DS_Store
+*.swp

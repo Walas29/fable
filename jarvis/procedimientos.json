@@ -1,0 +1,15 @@
+{
+ "entrar-a-worbit-broker": {
+  "nombre": "entrar a mi panel de worbit",
+  "pasos": [
+   "abre https://broker.worbit.io/auth/login en el navegador visible",
+   "rellena el correo con el setter nativo de React (NO con .value directo)",
+   "comprueba que el estado de React tomo el correo antes de seguir",
+   "rellena la contrasena con browser_vault, handle vault_07fffb62a281",
+   "pulsa Iniciar sesion y confirma que la URL paso a /traderoom"
+  ],
+  "creada": "2026-11-04",
+  "skill": "/home/walas/.hermes/skills/entrar-a-worbit-broker/SKILL.md",
+  "programada": ""
+ }
+}

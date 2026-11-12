@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Hermes Agent (terminal)
+Comment=Abre el agente Hermes en una terminal
+Exec=/home/walas/.local/bin/hermes
+Terminal=true
+Icon=utilities-terminal
+Categories=Utility;Development;

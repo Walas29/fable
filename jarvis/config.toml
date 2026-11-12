@@ -1,0 +1,35 @@
+# OpenJarvis configuration
+# Hardware: Intel(R) Core(TM) i5-1035G4 CPU @ 1.10GHz (8 cores, 7.6 GB RAM)
+# Full reference config: jarvis init --full
+
+installed_at = "2026-11-02T02:41:24Z"
+installer_version = "1.0.5.dev163+g45504ac"
+
+[engine]
+default = "ollama"
+
+[engine.ollama]
+# host = "http://localhost:11434"  # set to remote URL if engine runs elsewhere
+
+[intelligence]
+default_model = "qwen3.5:4b"
+
+[agent]
+default_agent = "orchestrator"
+tools = "think,calculator,web_search,memory_manage,user_profile_manage"
+
+[tools]
+enabled = ["web_search"]
+
+[analytics]
+enabled = false
+choice_recorded = true
+
+[security]
+profile = "personal"
+
+[traces]
+enabled = true
+
+[learning]
+enabled = true
