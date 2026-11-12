@@ -11,8 +11,13 @@
 - Código propio copiado (no movido) a `jarvis/`, `hermes/`, `sistema/`.
 - Memoria por capas creada y poblada.
 
+## Estado 2026-11-12 (tarde) — fase 1 hecha
+- A4 salud, A5 router (8 pruebas), A7 respaldo a disco D, A9 permisos, A10 proveedores verificados: ✅.
+- A6 home de prueba: en pausa (Hermes instala runtime y toca una caché de producción al arrancar) → Nivel 2.
+- Propuestas B1–B9 listas en `docs/propuestas-produccion.md`; nada instalado.
+
 ## Siguiente paso
-Fase 1 (Nivel 0–1, sin consulta): `fable/salud/chequeo.py`, `fable/router/` prototipo, `fable/pruebas/hermes-home/`, `respaldos/a-disco-d.sh`, `scripts/preparar-permisos.sh`, investigación de alternativas con fuentes oficiales, y preparar B1–B8 con respaldo e instrucciones exactas.
+Fase 2: Walter decide B1 (permisos) y B9 (Gemini al final) primero; cada una se instala con respaldo y verificación, una por vez. Si autoriza completar A6 (Nivel 2), probar B2 ahí antes de producción.
 
 ## Pendiente de Walter (decisiones C)
 C1 definición de costo cero · C2 ampliar RAM a 16 GB · C3 reactivar autonomía de Hermes · C4 alcance de la fase 2 (orquestador) · C5 lista de jerarquía de §2.

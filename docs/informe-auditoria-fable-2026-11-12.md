@@ -16,7 +16,8 @@
 | Hermes presencia (`hermes-presencia.service`) | ✅ active, PID 1660 | `systemctl --user` |
 | Ollama | ✅ `ollama serve` PID 1921, `127.0.0.1:11434`, modelos `qwen3.5:4b` y `qwen3.5:2b` | `ps`, `ollama list` |
 | Telegram | ✅ solo Jarvis (`telegram.env`); gateway de Hermes `disconnected` y `enabled: false` | `gateway_state.json`, `config.yaml` |
-| Cron interno de Hermes | ✅ 7 trabajos, 6 pausados, solo `sesion-reposo` activo | `~/.hermes/cron/jobs.json` |
+| Cron interno de Hermes | ✅ 7 trabajos, **6 activos** (`revision-diaria`, `autoevaluacion-semanal`, `auditor`, `limpiar-navegadores`, `facebook-plan-lunes/jueves`, todos `last_status: ok`), solo `sesion-reposo` pausado desde el 31 oct | `jobs.json` (campo `enabled`), `hermes status` ("6 active, 7 total") |
+| Embeddings locales (`ia-embed.service`) | ✅ unidad existe (llama.cpp + `Qwen3-Embedding-0.6B` en `127.0.0.1:8084`) pero está `disabled` e inactiva; nada la consume hoy ⏳ | `systemctl --user`, `~/.config/systemd/user/ia-embed.service` |
 | Crontab de usuario | ✅ `*/5 * * * * python3 ~/.openjarvis/puente_cron.py` | `crontab -l` |
 | MCP Canva | ✅ habilitado pero falla OAuth no interactivo en cada arranque; se aparca y reintenta | `journalctl --user -u hermes-gateway` |
 | Navegador de Hermes | ✅ 2 `browser_harness.daemon` vivos (1 h 26 min y 14 min) | `ps` |
@@ -41,7 +42,7 @@ Versiones ✅: OpenJarvis `1.0.5.dev163+g45504ac` (1 nov 2026, repo limpio) · H
                  ▼                                       ~/.openjarvis/puente_cron.py (*/5 min)
    HERMES gateway (systemd, DISPLAY=:0) ── modelo nemotron :free (OpenRouter) + fallbacks
      ├─ Chromium headed · computer_use (cua-driver) · browser_vault (Fernet)
-     ├─ cron interno (6/7 pausados) · skills (32) · MCP canva (fallando)
+     ├─ cron interno (6/7 activos) · skills (32) · MCP canva (fallando)
      ├─ memoria corta ~/.hermes/memories/ · estado state.db
      └─ memoria larga /mnt/Datos/SuperHermes/ (skill superhermes)
    hermes-presencia.service: pausa a Hermes cuando Walter usa el PC
@@ -61,9 +62,10 @@ Relación de autoridad real ✅: Jarvis → Hermes directo. No existe hoy ningun
 | P5 | Dos venvs de Jarvis (`~/.openjarvis/.venv` y `~/.openjarvis/src/.venv`) | Baja (≈1 GB) | `ls` ✅ |
 | P6 | MCP `canva` lanza traza de error OAuth en cada arranque del gateway | Baja (ruido) | journal ✅ |
 | P7 | 2 `browser_harness.daemon` vivos sin tarea activa (`active_agents: 0`) | Media (RAM) | `ps`, `gateway_state.json` ✅ |
-| P8 | 6 de 7 cron jobs de Hermes pausados, incluido `limpiar-navegadores` y `auditor`; la "autonomía" está apagada | Media | `jobs.json` ✅ |
+| P8 | `limpiar-navegadores` corre cada 10 min (ok) pero solo mata Chromium cuyo `--user-data-dir` ya no existe: los 2 `browser_harness.daemon` (procesos Python, 2 h 52 min y 1 h 40 min con 0 agentes activos) quedan fuera de su alcance. **Medido ✅: 9 MB cada uno**; no son un problema de RAM, solo zombis | Baja | `jobs.json`, `limpiar_navegadores.py`, `ps` ✅ |
+| P8b | **Error de esta auditoría, corregido el 12 nov 12:25:** la v1.0 decía "6 de 7 cron pausados". Causa: leí el valor de `enabled` bajo una etiqueta `paused` que no existe en `jobs.json`. Impacto: B5 y C3 estaban mal planteadas. Corrección: campo `enabled` + `state`, confirmado con `hermes status` | — | `jobs.json` ✅ |
 | P9 | Hermes manda audio a Groq para STT teniendo `faster-whisper` instalado localmente | Baja (privacidad/dependencia) | `pip list` del Python de Hermes ✅ |
-| P10 | `~/models/Qwen3-Embedding-0.6B-Q8_0.gguf` y `~/llama.cpp/` sin uso referenciado | Baja (disco) | grep en configs ✅ |
+| P10 | `~/models/Qwen3-Embedding-0.6B-Q8_0.gguf` y `~/llama.cpp/` pertenecen a `ia-embed.service` (embeddings locales, puerto 8084), que está deshabilitado; ningún componente lo usa hoy | Baja (disco; ~640 MB + build) | `ia-embed.service` ✅ |
 | P11 | Memoria de Hermes (`memories/`) y de Jarvis (`MEMORY.md` vacío) sin versionado ni rollback | Media | `ls`, sin git ✅ |
 
 ## 4. Riesgos técnicos y de seguridad
@@ -75,7 +77,7 @@ Relación de autoridad real ✅: Jarvis → Hermes directo. No existe hoy ningun
 - **R5 Datos a terceros:** prompts a modelos `:free` (posible uso para entrenamiento ⏳), audio a Groq, texto a Edge TTS. ✅ rutas; ⏳ políticas.
 - **R6 Cuenta de dinero real:** la bóveda de Hermes tiene acceso a `broker.worbit.io`. Regla vigente: entrar y navegar, nunca operar. Un modelo gratuito que confabula es el riesgo. 📄
 - **R7 Desincronización de la clave del api_server (P3):** Jarvis deja de hablar con Hermes sin aviso claro. ✅
-- **R8 Chromium huérfanos (P7, P8):** ya tumbaron el equipo antes (📄 memoria). El limpiador existe pero está pausado. ✅
+- **R8 Huérfanos del navegador (P7, P8):** los Chromium huérfanos ya tumbaron el equipo antes (📄 memoria). El limpiador corre cada 10 min y los cubre. Los 2 `browser_harness.daemon` (Python) que quedan fuera ocupan 9 MB cada uno: zombis, no riesgo de RAM. ✅
 
 Lo que está bien ✅: `.env`, `auth.json`, `config.yaml` en 600; `vault/` en 700; api_server solo localhost; `approvals.mode: smart`; `hooks_auto_accept: false`; `allow_all_users: false`; sin claves en informes, scripts propios ni skills (escaneo de patrones).
 
@@ -95,7 +97,7 @@ Lo que está bien ✅: `.env`, `auth.json`, `config.yaml` en 600; `vault/` en 70
 ## 6. Oportunidades de optimización
 
 1. **STT local en Hermes** (P9): `faster-whisper` ya está instalado; un cambio de una línea elimina el envío de audio a Groq. Costo: CPU; medir.
-2. **Limpieza de huérfanos programada** (P7/P8): reactivar `limpiar-navegadores` recupera ~1 GB por huérfano.
+2. **Limpieza de zombis del harness** (P7/P8): `limpiar-navegadores` ya corre; la v2 (`propuestas/B5/`) añade los `browser_harness.daemon` con más de 30 min y 0 agentes activos. Valor pequeño (2 × 9 MB): prioridad baja.
 3. **Un solo venv de Jarvis** (P5): ≈1 GB de disco.
 4. **Kokoro/torch solo bajo demanda**: Jarvis ya carga el TTS local de forma perezosa (📄 código `_kokoro()`); confirmar que torch no se importa al arrancar ⏳.
 5. **Whisper `small` compartido**: Jarvis y Hermes podrían usar el mismo modelo en disco (hoy cada uno descarga el suyo) ⏳.
@@ -132,16 +134,17 @@ Lo que está bien ✅: `.env`, `auth.json`, `config.yaml` en 600; `vault/` en 70
 
 ## 8. Alternativas investigadas y comparación
 
-⏳ **Estado: hipótesis de trabajo.** La investigación con fuentes oficiales se hace en la fase 1 (sin instalar nada). Cada fila se cerrará con fuente, requisitos, costo real y veredicto.
+Investigado el 12 nov 2026 (fase 1), sin instalar nada. Fuentes: 📄 oficial del proveedor · 📰 terceros (orientativo) · ✅ medido aquí.
 
-| Área | Opción A (recomendada 💭) | Opción B | Opción C | Criterio decisivo |
-|---|---|---|---|---|
-| Abstracción de modelos | Router propio en Python (~200 líneas, sin dependencias; usa `httpx` ya instalado) | LiteLLM (completo, maduro) | Solo `fallback_providers` de Hermes (ya existe) | RAM (11 GB), control de la cascada, terminar en Ollama |
-| Memoria persistente | Markdown + git + índice SQLite FTS (como SuperHermes) | Letta/MemGPT (servicio propio) | mem0 (servicio + embeddings) | Cero servicios nuevos; legible por humanos; rollback |
-| Modelo local offline | `qwen3.5:4b` (instalado, 3,3 GB) | `qwen3.5:2b` (2,7 GB, más rápido) | Modelos 1–3B cuantizados recientes ⏳ | RAM libre ≤2 GB en uso normal; CPU sin AVX-512 ⏳ |
-| Orquestación | Proceso Python propio sobre la API de runs de Hermes | LangGraph | CrewAI / AutoGen | Lo específico (runs API, niveles §6) no lo resuelve ningún framework; dependencias |
-| STT Hermes | faster-whisper local (instalado) | Groq (actual) | openai-whisper (instalado, más lento) | Privacidad y dependencia vs. CPU |
-| Ejecución | Hermes (actual) | OpenJarvis orchestrator | Agente propio | Hermes ya tiene todo lo caro de construir |
+| Área | Veredicto | Evidencia | Descartado y por qué |
+|---|---|---|---|
+| Abstracción de modelos | **Router propio** (`fable/router/router.py`, 230 líneas, solo stdlib) ✅ hecho y probado (8 pruebas) | Cascada verificado→cuota→internet→local; 0 MB extra de RAM (es un script) | **LiteLLM**: su proxy Python pica en ~359 MB en la prueba oficial y terceros miden 400–770 MB en reposo; necesita PostgreSQL para claves/gasto y la guía oficial pide 4 GB RAM por worker 📄 docs.litellm.ai. Con 1,8 GB libres, no. **Solo `fallback_providers` de Hermes**: sirve para Hermes, pero no termina en local ni aplica cuotas por proveedor. |
+| Memoria persistente | **Markdown + git** (hecho) · índice FTS solo si supera ~500 archivos | Versión, diff y rollback gratis; legible por cualquier motor | **mem0**: stack FastAPI + Next.js + Postgres/pgvector, ~2 GB RAM recomendados 📰. **Letta**: es un runtime completo que "posee" el bucle del agente (choca con Hermes) 📰. Ambos añaden servicios y RAM que no hay. |
+| Modelo local offline | **`qwen3.5:4b`** se mantiene (instalado, 3,3 GB) como último escalón; **`qwen3.5:2b`** para cuando la RAM libre < 3 GB | Único motor sin internet; cascada probada | Phi-4-mini (3,8B, ~2,3 GB en Q4) es la alternativa citada para razonamiento 📰; probar solo si se amplía la RAM. Sin GPU no hay más margen. |
+| Orquestación | **Proceso Python propio** sobre la API de runs de Hermes (fase 3) | Lo específico (`approval.request`, niveles §6, buzón) no lo resuelve ningún framework | LangGraph/CrewAI/AutoGen: dependencias pesadas, sin soporte nativo de la runs API de Hermes. |
+| STT de Hermes | **faster-whisper local** (ya instalado en el Python de Hermes) — propuesta B3 | Privacidad y sin cuota (Groq: 28 800 s de audio/día) | Groq Whisper: válido como respaldo; openai-whisper: más lento en CPU. |
+| Proveedores en nube | **Groq primero** (sin retención por defecto, ZDR), **OpenRouter `:free`** con cuota de 50/día compartida, **Gemini gratis al final o fuera** (entrena y revisa humanos) 📄 — propuesta B9 | Tabla completa con fuentes en `fable/memoria/agentes/proveedores.md` | Modelos de pago: solo con decisión C1. |
+| Ejecución | **Hermes** (actual) | Navegador, computer_use, vault, cron y runs API ya existen | OpenJarvis orchestrator / agente propio: rehacer lo caro sin ganancia. |
 
 ## 9. Mejoras que puedo desarrollar sin afectar producción (Nivel 0–1, en `/home/walas/fable/`)
 
@@ -151,12 +154,13 @@ Lo que está bien ✅: `.env`, `auth.json`, `config.yaml` en 600; `vault/` en 70
 | A2 | Copia fiel del código propio y unidades (`jarvis/`, `hermes/`, `sistema/`) | ✅ hecho, verificado con `diff` |
 | A3 | Memoria por capas poblada con lo auditado | ✅ hecho |
 | A8 | Este informe | ✅ v1.0; alternativas (§8) y proveedores ⏳ fase 1 |
-| A4 | `fable/salud/chequeo.py`: RAM, carga, puertos, servicios, huérfanos, permisos, cuotas → `.md` | ⏳ fase 1 |
-| A5 | `fable/router/` prototipo con cascada y pruebas (contra Ollama local; OpenRouter si hay cuota) | ⏳ fase 1 |
-| A6 | `fable/pruebas/hermes-home/`: HERMES_HOME alterno, otro puerto, sin claves | ⏳ fase 1 |
-| A7 | `respaldos/a-disco-d.sh`: copia fechada a `/mnt/Datos/SuperHermes/respaldos/fable/` | ⏳ fase 1 |
-| A9 | `scripts/preparar-permisos.sh`: **muestra** los `chmod` de B1, no los ejecuta | ⏳ fase 1 |
-| A10 | Verificar límites/privacidad de cada proveedor gratuito con documentación oficial → `agentes/proveedores.md` | ⏳ fase 1 |
+| A4 | `fable/salud/chequeo.py`: RAM, carga, discos, servicios, procesos, puertos, exposición a red, permisos, cron, buzón, modelos → `.md` con estado OK/ATENCIÓN/CRÍTICO | ✅ hecho y probado (0,4 s; detectó RAM baja, CPU saturada, 2 daemons zombis, 32 permisos abiertos) |
+| A5 | `fable/router/`: cascada verificado → cuota diaria → internet → clave → local; identidad de FABLE como system prompt; `modelos.json` sin claves | ✅ hecho; 8/8 pruebas con motores simulados; `--estado` muestra que hoy usaría Ollama (los de nube están "no verificado" hasta que Walter confirme opt-out/ZDR). No se hizo llamada real (RAM 1,8 GB; cuota OpenRouter 50/día compartida) |
+| A6 | `fable/pruebas/hermes-home/`: HERMES_HOME alterno, puerto 8643, locks propios (`HERMES_GATEWAY_LOCK_DIR`), sin claves | ⚠️ **parcial, en pausa**: Hermes instala un runtime completo por "data root" y durante el arranque escribió `~/.hermes/tools/facts.json` (caché) y `.pyc`. Sin cambios de config en producción. Reanudar = Nivel 2 (OK de Walter). Ver README del directorio |
+| A7 | `respaldos/a-disco-d.sh`: copia fechada de lo versionado + manifiesto sha256 a `/mnt/Datos/SuperHermes/respaldos/fable/` | ✅ hecho; primer respaldo `2026-11-12_1225` (72 archivos) verificado íntegro |
+| A9 | `scripts/preparar-permisos.sh`: **muestra** respaldo, `chmod` y rollback de B1, no los ejecuta | ✅ hecho; lista 32 elementos (31 en `skills/`, `memories/USER.md`) |
+| A10 | Límites y privacidad de cada proveedor con documentación oficial → `agentes/proveedores.md` | ✅ hecho (OpenRouter, Groq, Google AI Studio oficiales). Pendientes de cuenta: opt-out OpenRouter y ZDR Groq (solo Walter) |
+| B-prep | `docs/propuestas-produccion.md`: B1–B9 con respaldo, comando, verificación y rollback; `propuestas/B2` (bloque SOUL), `B4` (código + diff, compila), `B5` (v2 probada en ensayo) | ✅ hecho, nada instalado |
 
 ## 10. Mejoras que requieren autorización (Nivel 3) — se preparan aquí, Walter decide
 
@@ -166,10 +170,11 @@ Lo que está bien ✅: `.env`, `auth.json`, `config.yaml` en 600; `vault/` en 70
 | B2 | Inyectar `identidad.md` + `core.md` en `~/.hermes/SOUL.md` | FABLE no existe en Hermes | Editar con respaldo en `~/.claude/backups/`; recarga del gateway ⏳ (`systemctl --user reload` existe en la unidad) | Restaurar `SOUL.md` |
 | B3 | `stt.provider` de Hermes → local | Audio a Groq | 1 línea en `config.yaml` con respaldo; medir CPU | Restaurar línea |
 | B4 | Clave del api_server en una sola fuente | Desincronización (R7) | `hermes.env` pasa a leer `~/.hermes/.env`; sin cambiar valores | Restaurar `hermes.env` |
-| B5 | Reactivar `limpiar-navegadores` y `auditor` | Huérfanos (R8) | `hermes cron resume 75db022fc889` y `d35fc1f2ca80` | `hermes cron pause` |
+| B5 | Ampliar `limpiar_navegadores.py` para que también cierre `browser_harness.daemon` con más de 30 min y 0 agentes activos (lee `active_agents` de `gateway_state.json`). v2 lista y probada en modo ensayo: `propuestas/B5/limpiar_navegadores.py` | Zombis del harness: 9 MB cada uno, riesgo bajo | Copia con respaldo a `~/.hermes/scripts/`; el cron `limpiar-navegadores` ya la ejecuta cada 10 min | Restaurar el original desde el respaldo |
 | B6 | Retirar `~/jarvis_voz.py` y `~/.openjarvis/.venv` | Confusión, 1 GB | **Mover** a `~/.claude/backups/` (no borrar) | Mover de vuelta |
 | B7 | Chequeo de salud como cron `no_agent` con entrega al buzón | Sin vigilancia | `hermes cron add --script` → `fable/salud/` | `hermes cron remove` |
 | B8 | MCP canva: `hermes mcp login canva` interactivo o `enabled: false` | Ruido | 1 línea o 1 comando | Restaurar línea |
+| B9 | Mover Gemini del **primer** fallback de Hermes al último (o quitarlo para tareas con datos de Walter) y subir Groq (activando ZDR en su consola) | Términos oficiales del nivel gratis de Gemini: Google usa prompts/respuestas para entrenar y pueden revisarlos humanos (R5) | Editar `fallback_providers` en `config.yaml` con respaldo; ZDR lo activa Walter en console.groq.com (ajuste de cuenta) | Restaurar bloque |
 
 ## 11. Plan de implementación por prioridades
 
@@ -181,7 +186,7 @@ Lo que está bien ✅: `.env`, `auth.json`, `config.yaml` en 600; `vault/` en 70
 | 4 | A5 router prototipo + pruebas | 1 | fase 1 |
 | 5 | A7 respaldo a disco D | 0 | fase 1 |
 | 6 | Cierre de §8 con fuentes; informe v1.1 | 0 | fin de fase 1 |
-| 7 | B1 permisos → B2 SOUL → B5 cron → B7 salud → B4 clave → B3 STT → B6 limpieza → B8 canva | 3 | fase 2, uno por vez, con el sí de Walter |
+| 7 | B1 permisos → B9 Gemini al final → B2 SOUL → B7 salud → B4 clave → B3 STT → B6 limpieza → B5 limpiador v2 → B8 canva (detalle y comandos en `docs/propuestas-produccion.md`) | 3 | fase 2, uno por vez, con el sí de Walter |
 | 8 | Orquestador FABLE + Telegram en FABLE | 3 | fase 3, diseño aparte |
 
 ## 12. Pruebas necesarias para validar cada etapa
@@ -213,7 +218,7 @@ Regla aplicada: nada de lo anterior se contrata ni se compra sin el sí de Walte
 
 1. **C1 Definición de costo cero:** ¿"sin costo marginal nuevo" (Claude Pro cuenta) o "absoluto"? Cambia si Claude puede ser motor de FABLE.
 2. **C2 RAM a 16 GB:** gasto; mayor impacto para el modo local.
-3. **C3 Reactivar la autonomía de Hermes** (cron pausados) o mantenerla congelada hasta que FABLE la supervise.
+3. **C3 Sesión autónoma de Hermes (`sesion-reposo`):** el `auditor` la pausó (`congelado: true`) el 31 oct al detectar cambios graves (config/.env, puertos nuevos en 0.0.0.0:7070/7071, "uso desbocado" de 250–290 llamadas/hora, `inkling:free` con costo). Los 6 cron de vigilancia y tareas sí corren. Decidir si se reanuda con `hermes-reanudar` ahora o cuando FABLE supervise (B7).
 4. **C4 Alcance de la fase 3** (orquestador propio, Telegram en FABLE).
 5. **C5 Hueco de §2 de la Constitución:** aceptar la jerarquía propuesta o enviar la original.
 6. **B1–B8:** cada una, una por vez.
@@ -222,7 +227,7 @@ Regla aplicada: nada de lo anterior se contrata ni se compra sin el sí de Walte
 
 FABLE debe ser **pequeño y de archivos**, no un cuarto proceso que compita por 1,8 GB de RAM. Lo valioso ya existe: Hermes ejecuta bien, Jarvis escucha bien, SuperHermes respalda. Lo que falta es lo que la Constitución llama identidad, memoria versionada, autonomía por niveles y supervisión, y eso se resuelve con un repositorio git, siete carpetas de memoria, un chequeo de salud y un router corto que termine en local.
 
-Orden que recomiendo: **B1 primero** (los permisos 777 son el único hallazgo de seguridad real), después **B2** (que Hermes sepa que es parte de FABLE), después **B5/B7** (que FABLE vea lo que pasa). La RAM (C2) es la mejor inversión si Walter quiere un modo local serio; sin ella, el modo offline es de emergencia y hay que decirlo así.
+Orden que recomiendo: **B1 primero** (los permisos 777 son el único hallazgo de seguridad real), **B9** inmediatamente después (Gemini gratis entrena con los datos y hoy es el primer fallback), después **B2** (que Hermes sepa que es parte de FABLE), después **B7** (que FABLE vea lo que pasa). La RAM (C2) es la mejor inversión si Walter quiere un modo local serio; sin ella, el modo offline es de emergencia y hay que decirlo así.
 
 No recomiendo: frameworks de orquestación, servicios de memoria con embeddings, ni cambiar a modelos de pago en esta etapa. Sí recomiendo: investigar en la fase 1, con documentación oficial, qué hacen los proveedores `:free` con los datos, porque la bóveda de Hermes toca una cuenta de dinero real.
 

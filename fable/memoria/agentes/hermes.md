@@ -14,7 +14,9 @@
 - `hermes-gateway.service` (systemd --user, enabled): `hermes gateway run`, `WorkingDirectory=~/.hermes`, drop-in `hermes-gateway.service.d/pantalla.conf` con `DISPLAY=:0` + `XAUTHORITY` para que navegador y `computer_use` actúen en el escritorio real.
 - `hermes-presencia.service`: `scripts/presencia.py`, congela la sesión de Hermes cuando Walter usa el PC.
 - api_server en `127.0.0.1:8642` (solo localhost). Telegram del gateway: `platforms.telegram.enabled: false`.
-- Cron interno (`~/.hermes/cron/jobs.json`), 7 trabajos: `revision-diaria` (0 8 * * *), `autoevaluacion-semanal` (0 9 * * 0), `auditor` (*/10), `limpiar-navegadores` (*/10), `facebook-plan-lunes` (0 9 * * 1), `facebook-plan-jueves` (0 9 * * 4) — **todos pausados**; `sesion-reposo` (*/2, telegram) activo. Scripts de cron no aceptan argumentos y viven en `~/.hermes/scripts/`; se editan con `hermes cron edit <id> --script X --deliver local`.
+- Cron interno (`~/.hermes/cron/jobs.json`, campo `enabled`, NO `paused`), 7 trabajos: **activos** `revision-diaria` (0 8 * * *), `autoevaluacion-semanal` (0 9 * * 0), `auditor` (*/10), `limpiar-navegadores` (*/10), `facebook-plan-lunes` (0 9 * * 1), `facebook-plan-jueves` (0 9 * * 4), todos con `last_status: ok` el 12 nov; **pausado** solo `sesion-reposo` (*/2, telegram) desde el 31 oct. Confirmar siempre con `hermes status` ("6 active, 7 total"). Scripts de cron no aceptan argumentos y viven en `~/.hermes/scripts/`; se editan con `hermes cron edit <id> --script X --deliver local`.
+- `limpiar_navegadores.py` solo mata Chromium cuyo `--user-data-dir` ya no existe; no cubre los `browser_harness.daemon` (Python).
+- Unidad extra `ia-embed.service` (disabled, inactiva): llama.cpp + `~/models/Qwen3-Embedding-0.6B-Q8_0.gguf` en `127.0.0.1:8084`, clave en `~/.config/ia-local/api-key`. Nadie la usa hoy.
 - Hablarle desde la terminal: `hermes chat --query-file <archivo> --oneshot -Q`.
 
 ## Modelos (config.yaml, esquema 50)

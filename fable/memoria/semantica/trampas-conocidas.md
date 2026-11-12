@@ -18,3 +18,4 @@ Formato: **síntoma → causa → regla**. Heredadas de la memoria de Claude (`j
 14. **Subir `browser.inactivity_timeout` no arregló la bóveda** → era la trampa 3 → revertido a 120.
 15. **Permisos 777 en skills y USER.md de Hermes** (auditoría 12 nov) → cualquier proceso local puede inyectar instrucciones → cerrar a 700/600 (pendiente de autorización B1).
 16. **El entorno de Claude bloquea crear tareas recurrentes** → lo programa Walter o se le pide a Jarvis/Hermes.
+17. **"6 de 7 cron de Hermes pausados" (error de FABLE, 12 nov 2026)** → `jobs.json` no tiene campo `paused`; un print improvisado mostró `enabled` bajo esa etiqueta y se leyó al revés → los campos son `enabled` y `state`; confirmar con `hermes status` antes de afirmar nada sobre el cron. Un dato que decide una propuesta se verifica por dos vías.

@@ -1,0 +1,60 @@
+--- jarvis/hermes_cliente.py	2026-11-03 16:46:22.277678190 -0500
++++ propuestas/B4/hermes_cliente.py	2026-11-12 12:31:28.538526363 -0500
+@@ -4,13 +4,19 @@
+ La conexión es HTTP a 127.0.0.1 contra el gateway de Hermes, que ya está
+ corriendo como servicio: no se lanza ningún proceso nuevo por mensaje.
+ 
+-Configuración: ~/.openjarvis/hermes.env (HERMES_API_URL, HERMES_API_KEY).
++Configuración: ~/.openjarvis/hermes.env (HERMES_API_URL y, opcionalmente, HERMES_API_KEY).
++
++Propuesta B4 de FABLE (12 nov 2026): una sola fuente para la clave. Si hermes.env no
++trae HERMES_API_KEY, se lee API_SERVER_KEY directamente de ~/.hermes/.env, que es donde
++Hermes la define. Así la clave no vive duplicada ni puede desincronizarse. El resto del
++archivo es idéntico al original.
+ """
+ import os
+ 
+ import httpx
+ 
+ CONF = os.path.expanduser("~/.openjarvis/hermes.env")
++CONF_HERMES = os.path.expanduser(os.environ.get("HERMES_HOME", "~/.hermes") + "/.env")
+ 
+ # Hermes usa herramientas (terminal, archivos, web) y puede tardar.
+ # connect corto para detectar rápido que el gateway está caído;
+@@ -22,16 +28,24 @@
+ CABECERA_SESION = "X-Hermes-Session-Id"
+ 
+ 
+-def _conf():
++def _leer_env(ruta):
+     datos = {}
+-    if os.path.exists(CONF):
+-        for linea in open(CONF, encoding="utf-8"):
++    if os.path.exists(ruta):
++        for linea in open(ruta, encoding="utf-8"):
+             if "=" in linea and not linea.strip().startswith("#"):
+                 k, v = linea.split("=", 1)
+                 datos[k.strip()] = v.strip().strip('"').strip("'")
+     return datos
+ 
+ 
++def _conf():
++    datos = _leer_env(CONF)
++    if not datos.get("HERMES_API_KEY"):
++        # Fuente única: la misma clave que usa el api_server de Hermes.
++        datos["HERMES_API_KEY"] = _leer_env(CONF_HERMES).get("API_SERVER_KEY", "")
++    return datos
++
++
+ _C = _conf()
+ URL = _C.get("HERMES_API_URL", "http://127.0.0.1:8642/v1")
+ CLAVE = _C.get("HERMES_API_KEY", "")
+@@ -61,7 +75,7 @@
+     que quien llame pueda caer al modelo local.
+     """
+     if not CLAVE:
+-        raise RuntimeError(f"falta HERMES_API_KEY en {CONF}")
++        raise RuntimeError(f"falta HERMES_API_KEY en {CONF} y API_SERVER_KEY en {CONF_HERMES}")
+ 
+     r = httpx.post(
+         f"{URL}/chat/completions",

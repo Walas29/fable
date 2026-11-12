@@ -41,4 +41,4 @@ scripts/                 Utilidades (p. ej. preparar-permisos.sh: muestra, no ej
 
 ## Estado
 
-Fase 0 (cimiento) en curso. Plan completo en `docs/plan-fase-0.md`.
+Fase 1 hecha (12 nov 2026). Plan en `docs/plan-fase-0.md`; propuestas para producción en `docs/propuestas-produccion.md`.

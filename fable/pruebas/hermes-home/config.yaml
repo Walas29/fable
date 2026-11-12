@@ -1,0 +1,23 @@
+# HERMES_HOME de PRUEBA de FABLE — nunca es producción.
+# Modelo local (Ollama) para que una prueba no gaste cuota gratis ni envíe datos fuera.
+# Sin Telegram, sin navegador visible, sin vault, sin skills de producción.
+model:
+  default: "qwen3.5:4b"
+  provider: "custom"
+  base_url: "http://127.0.0.1:11434/v1"
+
+platforms:
+  telegram:
+    enabled: false
+
+browser:
+  headed: false
+
+memory:
+  memory_enabled: true
+
+telemetry:
+  enabled: false
+
+updates:
+  auto_check: false

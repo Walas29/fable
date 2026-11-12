@@ -1,0 +1,66 @@
+{
+  "_comentario": "Cascada de motores de FABLE (Constitución §8). Orden = prioridad. Solo se llama a un motor con verificado=true (límites y privacidad confirmados en fable/memoria/agentes/proveedores.md). Las claves NUNCA van aquí: se leen de la variable de entorno indicada (clave_env) en el proceso que ejecute el router.",
+  "motores": [
+    {
+      "nombre": "ollama-local",
+      "tipo": "ollama",
+      "url": "http://127.0.0.1:11434",
+      "modelo": "qwen3.5:4b",
+      "verificado": true,
+      "privacidad": "local",
+      "limite_dia": null,
+      "requiere_internet": false,
+      "nota": "Único motor offline. Lento en CPU; ~3,3 GB de RAM al cargar. Siempre el último escalón."
+    },
+    {
+      "nombre": "openrouter-free",
+      "tipo": "openai",
+      "url": "https://openrouter.ai/api/v1",
+      "modelo": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "clave_env": "OPENROUTER_API_KEY",
+      "verificado": false,
+      "privacidad": "nube; proveedores del modelo :free no declaran política; opt-out de entrenamiento en ajustes de cuenta",
+      "limite_dia": 50,
+      "limite_minuto": 20,
+      "requiere_internet": true,
+      "nota": "Límites oficiales 12 nov 2026: 20 req/min, 50 req/día (1000/día si se compraron ≥10 créditos alguna vez). Compartido con Hermes: el router descuenta de la misma cuota."
+    },
+    {
+      "nombre": "groq-free",
+      "tipo": "openai",
+      "url": "https://api.groq.com/openai/v1",
+      "modelo": "qwen/qwen3.8-27b",
+      "clave_env": "GROQ_API_KEY",
+      "verificado": false,
+      "privacidad": "nube; sin retención por defecto (hasta 30 días por abuso/fiabilidad); ZDR activable en Data Controls; datos en EE. UU.",
+      "limite_dia": 1000,
+      "limite_minuto": 30,
+      "requiere_internet": true,
+      "nota": "Tabla oficial 12 nov 2026 (plan base): 30 RPM, 1K RPD, 8K TPM, 200K TPD. Límite por organización."
+    },
+    {
+      "nombre": "gemini-free",
+      "tipo": "gemini",
+      "url": "https://generativelanguage.googleapis.com/v1beta",
+      "modelo": "gemini-3.8-flash",
+      "clave_env": "GEMINI_API_KEY",
+      "verificado": false,
+      "privacidad": "nube; en el nivel gratuito Google USA prompts y respuestas para mejorar productos y pueden revisarlos humanos (términos oficiales). No enviar datos sensibles.",
+      "limite_dia": null,
+      "requiere_internet": true,
+      "nota": "Google ya no publica RPD del nivel gratis por modelo; se consulta en aistudio.google.com/rate-limit. Por privacidad, solo para tareas sin datos personales."
+    },
+    {
+      "nombre": "claude-code-cli",
+      "tipo": "cli",
+      "comando": ["claude", "-p", "--output-format", "text"],
+      "verificado": true,
+      "privacidad": "nube; plan Claude Pro ya contratado por Walter (sin costo marginal)",
+      "limite_dia": null,
+      "requiere_internet": true,
+      "activo": false,
+      "nota": "Desactivado por defecto: consume la cuota del plan Pro de Walter. Activar solo con su sí (decisión C1)."
+    }
+  ],
+  "orden": ["claude-code-cli", "openrouter-free", "groq-free", "gemini-free", "ollama-local"]
+}
