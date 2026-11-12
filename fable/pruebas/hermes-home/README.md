@@ -4,9 +4,11 @@
 > "prepara dependencias para este data root": crea un runtime Python propio en `installs/…/pm-runtime`
 > (instalación de paquetes, minutos) y durante ese arranque escribió en producción
 > `~/.hermes/tools/facts.json` (caché de herramientas) y archivos `.pyc` de su Python empaquetado.
-> Nada de configuración cambió, pero toca `~/.hermes`: se detuvo la prueba. Reanudar A6 es
-> **Nivel 2** (instala un runtime nuevo): requiere el OK de Walter. Mientras tanto, el Nivel 1
-> para Hermes no está disponible y todo cambio a Hermes se prueba como Nivel 3 con respaldo.
+> Nada de configuración cambió, pero toca `~/.hermes`: se detuvo la prueba.
+> **Solución diseñada:** `../hermes-sandbox.sh` (bubblewrap) hace invisible la producción y monta el
+> runtime existente en solo lectura; verificado en `--demo`. Ejecutar `hermes` dentro es **Nivel 2**
+> (OK de Walter). Diseño, evidencias e hipótesis: `docs/aislamiento-hermes.md`.
+> **No usar `probar.sh` ni `hermes` con este `HERMES_HOME` fuera del sandbox.**
 
 Carpeta aislada para probar cambios de Hermes **sin tocar `~/.hermes`**. Hermes toma todas sus rutas de `HERMES_HOME`; lo único compartido por usuario es el directorio de locks del gateway (`$XDG_STATE_HOME/hermes/gateway-locks`), que se aísla con `HERMES_GATEWAY_LOCK_DIR`.
 

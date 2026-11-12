@@ -16,8 +16,12 @@
 - A6 home de prueba: en pausa (Hermes instala runtime y toca una caché de producción al arrancar) → Nivel 2.
 - Propuestas B1–B9 listas en `docs/propuestas-produccion.md`; nada instalado.
 
+## Estado 2026-11-12 (noche)
+- Aislamiento de Hermes diseñado con bubblewrap (`fable/pruebas/hermes-sandbox.sh`, `docs/aislamiento-hermes.md`); demo verificada; ejecución real = Nivel 2 pendiente.
+- Proveedores cerrados con fuentes oficiales; quedan 3 ajustes de cuenta de Walter.
+
 ## Siguiente paso
-Fase 2: Walter decide B1 (permisos) y B9 (Gemini al final) primero; cada una se instala con respaldo y verificación, una por vez. Si autoriza completar A6 (Nivel 2), probar B2 ahí antes de producción.
+Walter decide: (a) prueba de Nivel 2 del sandbox (~15 min, 6 hipótesis), (b) B1 permisos, (c) B9 Gemini al final. Una por vez, con respaldo y verificación.
 
 ## Pendiente de Walter (decisiones C)
 C1 definición de costo cero · C2 ampliar RAM a 16 GB · C3 reactivar autonomía de Hermes · C4 alcance de la fase 2 (orquestador) · C5 lista de jerarquía de §2.

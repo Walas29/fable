@@ -74,7 +74,7 @@ Relación de autoridad real ✅: Jarvis → Hermes directo. No existe hoy ningun
 - **R2 Agotamiento de RAM:** 1,8 GB disponibles con Jarvis (Whisper + torch), Ollama, Hermes, 2 harness, Chrome (7 procesos de 0,5–0,7 GB) y claude-desktop. Un Chromium huérfano más puede llevar el equipo a swap total (ya hay 3,5 GB en zram). ✅
 - **R3 Pérdida silenciosa de código propio (P2):** un `jarvis update` o actualización de Hermes puede sobrescribir `~/.openjarvis/` o `~/.hermes/scripts/`. Sin git no hay recuperación. ✅ estado; 💭 escenario.
 - **R4 Dependencia total de la nube para razonar:** si OpenRouter, Gemini y Groq fallan o cambian condiciones, Hermes no razona; Jarvis cae a `qwen3.5:4b` que no planifica. ✅
-- **R5 Datos a terceros:** prompts a modelos `:free` (posible uso para entrenamiento ⏳), audio a Groq, texto a Edge TTS. ✅ rutas; ⏳ políticas.
+- **R5 Datos a terceros (verificado con fuentes oficiales el 12 nov):** Gemini gratis **entrena y revisa humanos** (términos) y es hoy el primer fallback de Hermes; OpenRouter `:free` (proveedor Nvidia) no declara política y depende del opt-out de la cuenta; Groq prohíbe entrenar por contrato (§4.2) y ofrece ZDR; Claude Pro entrena **salvo opt-out en la cuenta**; Edge TTS envía texto a Microsoft sin contrato. Tabla completa: `fable/memoria/agentes/proveedores.md`. ✅ rutas y políticas; ⏳ ajustes de cuenta de Walter.
 - **R6 Cuenta de dinero real:** la bóveda de Hermes tiene acceso a `broker.worbit.io`. Regla vigente: entrar y navegar, nunca operar. Un modelo gratuito que confabula es el riesgo. 📄
 - **R7 Desincronización de la clave del api_server (P3):** Jarvis deja de hablar con Hermes sin aviso claro. ✅
 - **R8 Huérfanos del navegador (P7, P8):** los Chromium huérfanos ya tumbaron el equipo antes (📄 memoria). El limpiador corre cada 10 min y los cubre. Los 2 `browser_harness.daemon` (Python) que quedan fuera ocupan 9 MB cada uno: zombis, no riesgo de RAM. ✅
@@ -156,7 +156,9 @@ Investigado el 12 nov 2026 (fase 1), sin instalar nada. Fuentes: 📄 oficial de
 | A8 | Este informe | ✅ v1.0; alternativas (§8) y proveedores ⏳ fase 1 |
 | A4 | `fable/salud/chequeo.py`: RAM, carga, discos, servicios, procesos, puertos, exposición a red, permisos, cron, buzón, modelos → `.md` con estado OK/ATENCIÓN/CRÍTICO | ✅ hecho y probado (0,4 s; detectó RAM baja, CPU saturada, 2 daemons zombis, 32 permisos abiertos) |
 | A5 | `fable/router/`: cascada verificado → cuota diaria → internet → clave → local; identidad de FABLE como system prompt; `modelos.json` sin claves | ✅ hecho; 8/8 pruebas con motores simulados; `--estado` muestra que hoy usaría Ollama (los de nube están "no verificado" hasta que Walter confirme opt-out/ZDR). No se hizo llamada real (RAM 1,8 GB; cuota OpenRouter 50/día compartida) |
-| A6 | `fable/pruebas/hermes-home/`: HERMES_HOME alterno, puerto 8643, locks propios (`HERMES_GATEWAY_LOCK_DIR`), sin claves | ⚠️ **parcial, en pausa**: Hermes instala un runtime completo por "data root" y durante el arranque escribió `~/.hermes/tools/facts.json` (caché) y `.pyc`. Sin cambios de config en producción. Reanudar = Nivel 2 (OK de Walter). Ver README del directorio |
+| A6 | `fable/pruebas/hermes-home/`: HERMES_HOME alterno, puerto 8643, locks propios, sin claves | ⚠️ el intento con solo variables de entorno **no aísla**: Hermes instala un runtime por "data root" y escribió `~/.hermes/tools/facts.json` (caché) y `.pyc`. Causa raíz y diseño nuevo en `docs/aislamiento-hermes.md` |
+| A6b | **Sandbox bwrap** `fable/pruebas/hermes-sandbox.sh`: `/` solo lectura, `$HOME` tmpfs, runtime de producción montado solo lectura, leases en tmpfs, sin DISPLAY, `--die-with-parent`, guardarraíl que exige `FABLE_SANDBOX_OK=1` | ✅ diseño verificado en `--demo` (no ejecuta `hermes`): producción invisible/ilegible, escritura denegada fuera del home de prueba, Ollama alcanzable, modo sin red funciona. Ejecutar `hermes` dentro = Nivel 2, 6 hipótesis listadas para esa prueba |
+| A11 | `fable/salud/mapa_rutas_hermes.py`: mapa de variables (código) + rutas reales del gateway (`/proc`) + herramientas de aislamiento | ✅ hecho, solo lectura; informe en `fable/salud/informes/` |
 | A7 | `respaldos/a-disco-d.sh`: copia fechada de lo versionado + manifiesto sha256 a `/mnt/Datos/SuperHermes/respaldos/fable/` | ✅ hecho; primer respaldo `2026-11-12_1225` (72 archivos) verificado íntegro |
 | A9 | `scripts/preparar-permisos.sh`: **muestra** respaldo, `chmod` y rollback de B1, no los ejecuta | ✅ hecho; lista 32 elementos (31 en `skills/`, `memories/USER.md`) |
 | A10 | Límites y privacidad de cada proveedor con documentación oficial → `agentes/proveedores.md` | ✅ hecho (OpenRouter, Groq, Google AI Studio oficiales). Pendientes de cuenta: opt-out OpenRouter y ZDR Groq (solo Walter) |
@@ -221,7 +223,9 @@ Regla aplicada: nada de lo anterior se contrata ni se compra sin el sí de Walte
 3. **C3 Sesión autónoma de Hermes (`sesion-reposo`):** el `auditor` la pausó (`congelado: true`) el 31 oct al detectar cambios graves (config/.env, puertos nuevos en 0.0.0.0:7070/7071, "uso desbocado" de 250–290 llamadas/hora, `inkling:free` con costo). Los 6 cron de vigilancia y tareas sí corren. Decidir si se reanuda con `hermes-reanudar` ahora o cuando FABLE supervise (B7).
 4. **C4 Alcance de la fase 3** (orquestador propio, Telegram en FABLE).
 5. **C5 Hueco de §2 de la Constitución:** aceptar la jerarquía propuesta o enviar la original.
-6. **B1–B8:** cada una, una por vez.
+6. **B1–B9:** cada una, una por vez.
+7. **Ajustes de cuenta (solo Walter):** opt-out de entrenamiento en OpenRouter, ZDR en Groq, ajuste de entrenamiento en su cuenta de Claude.
+8. **Prueba de Nivel 2 del sandbox** (`docs/aislamiento-hermes.md`, sección 4): ~15 min, sin instalar nada; confirma si Hermes puede probarse sin tocar producción.
 
 ## 15. Recomendación final como arquitecto responsable
 

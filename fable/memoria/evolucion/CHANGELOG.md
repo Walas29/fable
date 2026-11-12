@@ -1,5 +1,13 @@
 # Evolución de FABLE (capa 7) — una línea por cambio importante, más reciente arriba
 
+## 2026-11-12 — v0.3 Aislamiento de Hermes y cierre de proveedores (rama `fase-0-cimiento`)
+- Mandato de Walter: sin Nivel 2/3; investigar aislamiento completo; solo lectura fuera de `~/fable`.
+- `fable/salud/mapa_rutas_hermes.py` (solo lectura): variables que honra el código + rutas reales del gateway por `/proc` + herramientas de aislamiento. Informe en `fable/salud/informes/`.
+- Causa raíz de A6 documentada: runtime en `HERMES_HOME/installs`, almacén de herramientas anclado al checkout (`~/.hermes/tools/facts.json`), 207 usos de `Path.home()`.
+- `fable/pruebas/hermes-sandbox.sh` (bubblewrap): producción invisible, runtime solo lectura, leases en tmpfs, sin DISPLAY, guardarraíl `FABLE_SANDBOX_OK`. Verificado en `--demo` y `--demo-offline`; Ollama alcanzable. **No se ejecutó `hermes` dentro** (Nivel 2).
+- `docs/aislamiento-hermes.md`: 7 alternativas comparadas, diseño, 6 hipótesis y plan de prueba.
+- Proveedores: Groq Services Agreement §4.2 (prohíbe entrenar), OpenRouter `:free` = proveedor Nvidia sin política declarada, Claude Pro entrena salvo opt-out. Tres ajustes de cuenta pendientes de Walter.
+
 ## 2026-11-12 — v0.2 Fase 1: desarrollo aislado (rama `fase-0-cimiento`)
 - A4 `fable/salud/chequeo.py` (solo informa): hardware, discos, servicios, procesos, puertos, exposición, permisos, cron, buzón, modelos. Probado.
 - A5 `fable/router/`: router de motores (stdlib), `modelos.json` sin claves, 8 pruebas con motores simulados OK. Sin llamadas reales.
