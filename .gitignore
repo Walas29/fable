@@ -33,6 +33,8 @@ fable/pruebas/hermes-home/state/
 fable/pruebas/hermes-home/cache/
 fable/pruebas/hermes-home/installs/
 fable/pruebas/hermes-home/locks/
+fable/pruebas/hermes-home/runtime/
+fable/pruebas/hermes-home/xdg-*/
 fable/router/.cuotas.json
 fable/salud/informes/
 

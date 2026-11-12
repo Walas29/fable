@@ -5,10 +5,13 @@
 > (instalación de paquetes, minutos) y durante ese arranque escribió en producción
 > `~/.hermes/tools/facts.json` (caché de herramientas) y archivos `.pyc` de su Python empaquetado.
 > Nada de configuración cambió, pero toca `~/.hermes`: se detuvo la prueba.
-> **Solución diseñada:** `../hermes-sandbox.sh` (bubblewrap) hace invisible la producción y monta el
-> runtime existente en solo lectura; verificado en `--demo`. Ejecutar `hermes` dentro es **Nivel 2**
-> (OK de Walter). Diseño, evidencias e hipótesis: `docs/aislamiento-hermes.md`.
-> **No usar `probar.sh` ni `hermes` con este `HERMES_HOME` fuera del sandbox.**
+> **Solución implementada (12 nov, noche):** `../hermes-sandbox.sh` v2 (bubblewrap + unshare + scope de
+> systemd): producción invisible e inmutable, runtime en solo lectura, red aislada con relay opcional a
+> Ollama, sin escritorio, límites de recursos. **78/78 pruebas** en `../test_sandbox.sh`
+> (`../resultados/`). Ejecutar `hermes` dentro sigue siendo **Nivel 2** (OK de Walter):
+> `docs/plan-validacion-A6.md`. Diseño y riesgos: `docs/aislamiento-hermes.md`.
+> **`probar.sh` queda obsoleto** (ejecutaba `hermes` fuera del sandbox): se conserva solo como
+> registro de lo que falló; no ejecutarlo.
 
 Carpeta aislada para probar cambios de Hermes **sin tocar `~/.hermes`**. Hermes toma todas sus rutas de `HERMES_HOME`; lo único compartido por usuario es el directorio de locks del gateway (`$XDG_STATE_HOME/hermes/gateway-locks`), que se aísla con `HERMES_GATEWAY_LOCK_DIR`.
 

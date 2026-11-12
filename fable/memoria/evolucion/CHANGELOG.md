@@ -1,5 +1,13 @@
 # Evolución de FABLE (capa 7) — una línea por cambio importante, más reciente arriba
 
+## 2026-11-12 — v0.4 A6 implementado y §3 cerrado (rama `fase-0-cimiento`)
+- `fable/pruebas/hermes-sandbox.sh` v2: lista blanca, runtime resuelto desde `facts.json`/`selected.json` (sin `ls | head`), `.leases` por `find` en ambas vistas, `unshare -Urn` + bwrap (uid 1000), red aislada, relay unix a Ollama (`relay-ollama.py`), `--clearenv`, scope systemd 2G/200%/256, guardarraíl.
+- `fable/pruebas/test_sandbox.sh`: 78 comprobaciones reales con código de salida; registro en `resultados/`; `--control` (44 fallos fuera del sandbox). Dos ejecuciones completas: 78/78.
+- `docs/aislamiento-hermes.md` v2, `docs/plan-validacion-A6.md`, `docs/auditoria-seguridad.md`, `docs/proveedores-modelos.md` (13 proveedores, Free vs Developer, fuentes), `docs/arquitectura-router.md`.
+- Router: cascada objetivo (Ollama → Groq condicionado → Gemini no sensible → OpenRouter reservado → Claude C1), flag `--sensible`, 10 pruebas OK.
+- `probar.sh` marcado obsoleto (se conserva como evidencia). Respaldos de lo modificado en `respaldos/antes-2026-11-12-noche/`.
+- Sin ejecutar `hermes` dentro del sandbox (Nivel 2 pendiente). Producción sin cambios (PROD01/PROD02 en cada ejecución).
+
 ## 2026-11-12 — v0.3 Aislamiento de Hermes y cierre de proveedores (rama `fase-0-cimiento`)
 - Mandato de Walter: sin Nivel 2/3; investigar aislamiento completo; solo lectura fuera de `~/fable`.
 - `fable/salud/mapa_rutas_hermes.py` (solo lectura): variables que honra el código + rutas reales del gateway por `/proc` + herramientas de aislamiento. Informe en `fable/salud/informes/`.

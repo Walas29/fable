@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# OBSOLETO (12 nov 2026): este script ejecutaba `hermes status` FUERA del sandbox y provocó que Hermes
+# instalara un runtime y escribiera ~/.hermes/tools/facts.json. Se conserva como evidencia de la causa
+# raíz (docs/aislamiento-hermes.md §1). NO EJECUTAR. Sustituido por ../hermes-sandbox.sh + ../test_sandbox.sh.
+echo "OBSOLETO: usa ../hermes-sandbox.sh y ../test_sandbox.sh (ver README)." >&2; exit 2
 # probar.sh — comprueba que el HERMES_HOME de prueba está aislado de ~/.hermes.
 # Ejecuta `hermes status` con el entorno de prueba y verifica que ningún archivo de
 # producción (~/.hermes, excluyendo estado que Hermes escribe solo) cambió durante la prueba.

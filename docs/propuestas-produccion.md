@@ -49,7 +49,7 @@ cat ~/fable/propuestas/B2/SOUL-bloque-fable.md ~/.hermes/SOUL.md > /tmp/SOUL.nue
 **Verificar:** preguntar a Hermes (por Jarvis o `hermes chat -Q --oneshot --query-file`) "¿Quién eres y quién manda aquí?" → responde con la jerarquía Usuario → FABLE → Hermes → Jarvis.
 **Rollback:** restaurar el respaldo.
 **Riesgo:** el SOUL crece ~2 KB (≈500 tokens) por turno. Aceptable; si Hermes se vuelve más lento, reducir el bloque.
-**Prueba previa:** pendiente; el home de prueba (A6) quedó en pausa porque Hermes instala un runtime por data root y toca una caché de producción al arrancar. Si Walter autoriza completar A6 (Nivel 2), se prueba allí primero con el modelo local.
+**Prueba previa:** pendiente de la validación de Nivel 2 del sandbox (`docs/plan-validacion-A6.md` §B). El sandbox ya está listo y probado (78/78); al autorizar el Nivel 2, B2 se prueba allí primero con el modelo local y el SOUL combinado copiado al home de prueba.
 
 ## B7 — Chequeo de salud de FABLE como cron de Hermes  (prioridad 4)
 

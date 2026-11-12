@@ -20,8 +20,12 @@
 - Aislamiento de Hermes diseñado con bubblewrap (`fable/pruebas/hermes-sandbox.sh`, `docs/aislamiento-hermes.md`); demo verificada; ejecución real = Nivel 2 pendiente.
 - Proveedores cerrados con fuentes oficiales; quedan 3 ajustes de cuenta de Walter.
 
+## Estado 2026-11-12 (cierre)
+- **A6: CORREGIDO, PENDIENTE DE PRUEBA (Nivel 2).** Sandbox v2 con 78/78 pruebas automatizadas y control negativo; producción demostradamente inalcanzable desde dentro. Falta solo ejecutar `hermes` real (OK de Walter).
+- **§3: terminado dentro de lo verificable.** 13 proveedores en `docs/proveedores-modelos.md`; quedan 🔒 ajustes de cuenta y límites Free de Groq (no públicos).
+
 ## Siguiente paso
-Walter decide: (a) prueba de Nivel 2 del sandbox (~15 min, 6 hipótesis), (b) B1 permisos, (c) B9 Gemini al final. Una por vez, con respaldo y verificación.
+Walter decide: (a) prueba de Nivel 2 del sandbox (`docs/plan-validacion-A6.md` §B, ~15 min), (b) B1 permisos, (c) B9 Gemini al final, (d) 3 ajustes de cuenta. Una por vez, con respaldo y verificación.
 
 ## Pendiente de Walter (decisiones C)
 C1 definición de costo cero · C2 ampliar RAM a 16 GB · C3 reactivar autonomía de Hermes · C4 alcance de la fase 2 (orquestador) · C5 lista de jerarquía de §2.

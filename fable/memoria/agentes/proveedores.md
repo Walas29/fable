@@ -1,5 +1,7 @@
 # Proveedores y modelos — registro de costo cero (§3)
 
+> **Documento maestro (12 nov 2026, noche): `docs/proveedores-modelos.md`** — 13 proveedores con costo Free, límites Free vs. Developer, privacidad contractual, proveedor subyacente, ajustes 🔒 de Walter y fuentes. Este archivo es la copia operativa resumida para el prompt de FABLE.
+
 Regla: antes de usar un proveedor, esta tabla debe tener **límite, privacidad y fecha de verificación con fuente oficial**. Si la fecha tiene más de 30 días, se vuelve a verificar. Nunca se guarda una clave aquí. "✅ oficial" = leído en la página del proveedor el día indicado; "📄 terceros" = blogs/agregadores, no fiable; "⏳" = sin verificar.
 
 | Proveedor / modelo | Uso actual | Costo | Límite (verificado) | Privacidad (verificada) | Verificado | Fuente |

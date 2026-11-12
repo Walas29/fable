@@ -84,9 +84,25 @@ class TestCascada(unittest.TestCase):
             router.responder("x", system="S", motores=motores, llamador=self.llamador_que_falla({"a", "b"}))
         self.assertIn("Ningún motor disponible", str(cm.exception))
 
+    def test_consulta_sensible_salta_motores_que_entrenan(self):
+        motores = [motor("gemini", solo_no_sensible=True), motor("local")]
+        ll = self.llamador_que_falla(set())
+        self.assertEqual(router.responder("x", system="S", motores=motores, llamador=ll).motor, "gemini")
+        r = router.responder("x", system="S", motores=motores, llamador=ll, sensible=True)
+        self.assertEqual(r.motor, "local")
+        self.assertIn("sensible", r.intentos[0])
+
+    def test_config_real_local_primero_y_openrouter_reservado(self):
+        motores, orden = router.cargar_config()
+        self.assertEqual(orden[0], "ollama-local", "local-first (§4): Ollama va primero")
+        por_nombre = {m["nombre"]: m for m in motores}
+        self.assertIs(por_nombre["openrouter-free"].get("activo"), False, "la cuota de OpenRouter es de Hermes")
+        self.assertTrue(por_nombre["gemini-free"].get("solo_no_sensible"), "Gemini gratis solo para no sensible")
+        self.assertFalse(por_nombre["groq-free"].get("verificado"), "Groq condicionado hasta que Walter lea límites y active ZDR")
+
     def test_config_real_es_valida_y_termina_en_ollama(self):
         motores, orden = router.cargar_config()
-        self.assertEqual(orden[-1], "ollama-local", "el último escalón debe ser el motor local")
+        self.assertIn("ollama-local", orden, "el motor local debe estar en la cascada")
         for m in motores:
             self.assertIn("tipo", m)
             self.assertNotIn("clave", m, "modelos.json no debe contener claves")

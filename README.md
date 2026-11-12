@@ -41,4 +41,4 @@ scripts/                 Utilidades (p. ej. preparar-permisos.sh: muestra, no ej
 
 ## Estado
 
-Fase 1 hecha (12 nov 2026). Plan en `docs/plan-fase-0.md`; propuestas para producción en `docs/propuestas-produccion.md`.
+Fase 1 cerrada (12 nov 2026): sandbox de Hermes probado (78/78), proveedores verificados, router objetivo. Índice: `docs/` (informe, propuestas, aislamiento, plan-validacion-A6, auditoria-seguridad, proveedores-modelos, arquitectura-router).

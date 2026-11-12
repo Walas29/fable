@@ -1,80 +1,72 @@
-# Aislamiento completo de Hermes para pruebas — diseño y evidencias
+# Aislamiento completo de Hermes para pruebas — implementación, evidencias y riesgos
 
-Fecha: 12 nov 2026 · Autor: Claude Code (arquitecto FABLE) · Estado: **diseño verificado en modo demo; la ejecución de `hermes` dentro del sandbox es Nivel 2 y no se ha hecho.**
+Fecha: 12 nov 2026 (v2, sustituye al diseño de la mañana; copia anterior en `respaldos/antes-2026-11-12-noche/docs/`).
+Autor: Claude Code (arquitecto FABLE). Estado: **sandbox implementado y validado con 78/78 pruebas automatizadas sin ejecutar `hermes`; la ejecución de `hermes` real dentro es Nivel 2 y no se ha hecho.**
 
-Leyenda: ✅ comprobado en el equipo · 📄 leído en el código/documentación · 💭 hipótesis · ⏳ pendiente (se verifica en la prueba de Nivel 2)
+Leyenda: ✅ comprobado por prueba automatizada (`fable/pruebas/resultados/2026-11-12_1346.md`) · 📄 leído en el código · 💭 hipótesis · ⏳ pendiente (Nivel 2)
 
-## 1. Qué pasó en A6 y por qué (causa raíz)
+## 1. Problema que resuelve (causa raíz, 📄 código de Hermes)
+- El runtime (venv) se busca en `HERMES_HOME/installs/<install_key>/…`; un `HERMES_HOME` nuevo no lo tiene y Hermes lo instala ("preparing dependencies for this data root"), escribiendo además `~/.hermes/tools/facts.json` (almacén anclado al **checkout**, no a `HERMES_HOME`).
+- `Path.home()` (207 usos), `TMPDIR`/`tempfile` (≈385), `XDG_*` (≈70), locks en `$XDG_STATE_HOME/hermes/gateway-locks`: **las variables de entorno no bastan**. Hay que aislar lo que el proceso *ve*.
+- Evidencia del gateway real por `/proc` en `fable/salud/informes/mapa-rutas-hermes-2026-11-12_1314.md`.
 
-✅ Al ejecutar `hermes status` con `HERMES_HOME=…/fable/pruebas/hermes-home`, Hermes imprimió "preparing dependencies for this data root (the checkout's updates belong to /home/walas/.hermes)", empezó a instalar un runtime Python en el home de prueba y escribió `~/.hermes/tools/facts.json` y `.pyc` en producción.
+## 2. Alternativas comparadas y decisión
 
-📄 Causa, en el código (`hermes_cli/venv_sync.py`, `pm/paths.py`, `pm/environments.py`):
-- El **runtime** (venv con las dependencias) se busca en `HERMES_HOME/installs/<install_id>/environments/<generación>`. Un `HERMES_HOME` nuevo no lo tiene → `_sync_source_dependencies(borrowed_from=…)` lo construye ("data root que toma prestado el checkout").
-- El **almacén de herramientas** (`tools/`: python, node, chromium, cua-driver, ffmpeg, uv, ripgrep; 1,6 GB) y su `facts.json` están anclados al **checkout** (`~/.hermes/hermes-agent` → `~/.hermes/tools`), no a `HERMES_HOME`. Al sincronizar, el PM escribe `facts.json` ahí.
-- Los **locks del gateway** van a `$XDG_STATE_HOME/hermes/gateway-locks` (por usuario, compartidos entre perfiles) salvo `HERMES_GATEWAY_LOCK_DIR`.
-- Además el código usa `Path.home()` (207 refs), `TMPDIR`/`tempfile` (153+141+91), `XDG_RUNTIME_DIR` (33), `XDG_CONFIG_HOME` (23): variables de entorno **no bastan** para garantizar que nada escriba fuera.
+| Opción | Archivos | Red | Escritorio | Hijos | Recursos | Instalar/root | Decisión |
+|---|---|---|---|---|---|---|---|
+| **A. bubblewrap 0.9 + `unshare -Urn` (capa de red) + `systemd-run --user --scope`** ✅ instalados; userns sin privilegios permitido | lista blanca, RO, tmpfs | netns propio, solo `lo`; Ollama por relay unix | sin DISPLAY/DBUS | pid ns + die-with-parent + scope | cgroup v2 delegado (cpu, memory, pids ✅) | **no** | **Elegida e implementada** |
+| B. Solo variables de entorno | parcial | no | no | no | no | no | insuficiente (fue el fallo de A6) |
+| C. `unshare` a mano para todo | igual que A, más frágil | igual | igual | parcial | igual | no | no aporta |
+| D. `systemd-run` con `ProtectHome`… | requiere root para las propiedades fuertes | — | — | sí | sí | root | solo como complemento (usado para recursos) |
+| E. Usuario Linux aparte | sí | no (misma red) | sí | sí | sí | `sudo adduser` (Nivel 3) + 2,2 GB duplicados | descartada por ahora |
+| F. Docker/Podman (el repo trae Dockerfile) | sí | sí | sí | sí | sí | **no instalados** (Nivel 3) | descartada por ahora |
+| G. `--cap-add` en bwrap anidado para `lo` | — | fallaba el mapeo de uid interno ✅ | — | — | — | — | descartada; `unshare -Ur` sí mapea |
 
-✅ Evidencia del gateway real (`/proc/1655`): cwd `~/.hermes`; archivos abiertos en `~/.hermes` (17), `~/.hermes/logs`, `~/.local/state/hermes/gateway-locks`, `~/.hermes/kanban`, `~/.hermes/installs/…/.leases` (2); 89 bibliotecas mapeadas desde `~/.hermes/installs` y 8 desde `~/.hermes/tools`. Variables presentes: `HERMES_HOME`, `HOME`, `DISPLAY`, `XAUTHORITY`, `XDG_RUNTIME_DIR` (sin `XDG_STATE_HOME`). Informe completo: `fable/salud/informes/mapa-rutas-hermes-2026-11-12_1314.md` (generado por `fable/salud/mapa_rutas_hermes.py`, solo lectura).
+Por qué A: cumple costo cero, no instala nada, no toca producción, y cada garantía se mide con una prueba real (sección 4).
 
-**Conclusión:** para aislar a Hermes hay que aislar el **sistema de archivos que ve el proceso**, no solo sus variables.
+## 3. Implementación (`fable/pruebas/hermes-sandbox.sh`, v2)
 
-## 2. Alternativas comparadas
+Capas: `systemd-run --user --scope` (límites) → `unshare -Urn --kill-child` (userns uid 1000→0 solo para `ip link set lo up`; netns con solo loopback) → `bwrap` (uid 1000, pid/ipc/uts ns, montajes, `--clearenv`, `--die-with-parent`, `--new-session`).
 
-| Opción | Aísla archivos | Aísla locks/tmp/XDG | Aísla escritorio (DISPLAY) | Aísla procesos hijos | Necesita instalar / root | Veredicto |
-|---|---|---|---|---|---|---|
-| **A. bubblewrap (`bwrap` 0.9.0)** ✅ instalado; userns sin privilegios permitido (`unprivileged_userns_clone=1`, `apparmor_restrict_unprivileged_userns=0`) | Sí: `--ro-bind / /` + `--tmpfs $HOME` + binds explícitos | Sí: tmpfs `/tmp`, XDG dentro del home de prueba | Sí: sin `DISPLAY`/`XAUTHORITY` en el entorno limpio (`--clearenv`) | Sí: `--unshare-pid` + `--die-with-parent` (nada sobrevive al cerrar) | **No** | **Recomendada** |
-| B. Solo variables de entorno (`HERMES_HOME`, `HERMES_GATEWAY_LOCK_DIR`, `XDG_*`, `TMPDIR`) | Parcial: `Path.home()` y el almacén del checkout siguen apuntando a producción | Parcial | No | No | No | Insuficiente (fue A6) |
-| C. `unshare -Urm` a mano | Igual que A pero construyendo los montajes a mano | Sí | Sí | Parcial | No | Más frágil que A; sin ventaja |
-| D. `systemd-run --user` con `ProtectHome=`, `PrivateTmp=` | Las propiedades fuertes (`ProtectHome`, `ProtectSystem`, `InaccessiblePaths`) requieren unidad de sistema o root en systemd 255 | Parcial | Parcial | Sí (cgroup) | Para aislamiento real, root | Útil solo como "cgroup + límite de memoria" encima de A |
-| E. Usuario Linux aparte (`hermes-prueba`) | Sí (permisos POSIX) | Sí | Sí (otra sesión) | Sí | **Sí: `sudo adduser`** (Nivel 3) y duplica 2,2 GB de runtimes | Buena, pero exige cambios de sistema |
-| F. Docker / Podman (el repo trae `Dockerfile` y `docker-compose.yml`) | Sí | Sí | Sí | Sí | **No instalados**; instalarlos es Nivel 3; imagen pesada para 11 GB | No ahora |
-| G. Clon aparte del checkout (`git clone` en `~/fable`) + runtime propio | Separa el almacén del checkout | No por sí solo | No | No | Descarga ~1,6 GB de herramientas + venv | Complemento futuro, no sustituto |
-
-## 3. Diseño recomendado: `fable/pruebas/hermes-sandbox.sh` (bwrap)
-
-Lo que el sandbox monta y expone (todo verificado en `--demo`, que **no ejecuta `hermes`**):
-
-| Dentro del sandbox | Qué es | Modo | Evidencia ✅ (`--demo`) |
+| Dentro | Origen | Modo | Por qué |
 |---|---|---|---|
-| `/` | sistema | solo lectura | `touch` en `~/.hermes/tools` → "Sistema de archivos de solo lectura" |
-| `$HOME` | tmpfs vacío | RAM, se pierde al salir | `HOME contiene: fable .hermes` (nada más); `~/.openjarvis` no existe; `~/.local/state` no existe |
-| `~/.hermes/hermes-agent`, `~/.hermes/tools`, `~/.hermes/installs` | código, binarios y runtime de producción | solo lectura | `config.yaml`/`.env` de producción **no legibles** (no están montados) |
-| `…/hermes-home/installs` ← `~/.hermes/installs` | el runtime ya instalado, donde Hermes lo busca para este `HERMES_HOME` | solo lectura | "runtime visible en HERMES_HOME/installs? SI"; escritura denegada |
-| `…/.leases` (2 rutas) | lo único que Hermes escribe junto al runtime | tmpfs | "ok-en-RAM" |
-| `…/hermes-home` (sin `installs`) | config de prueba, estado, logs, locks, XDG, runtime dir | **escribible en disco (lo único)** | "ok" |
-| `/tmp` | temporales | tmpfs | "0 archivos" |
-| entorno | `--clearenv` + solo `HOME, USER, LANG, PATH, HERMES_HOME, HERMES_GATEWAY_LOCK_DIR, HERMES_DISABLE_LAZY_INSTALLS=1, HERMES_SKIP_UPDATE_CHECK=1, XDG_*_HOME, XDG_RUNTIME_DIR, TMPDIR` | — | `DISPLAY=<vacío>`; variables HERMES_* listadas |
-| procesos | `--unshare-pid`, `--die-with-parent` | — | "procesos visibles: 5" (no ve a Jarvis ni al gateway real) |
-| red | del host (para Ollama `127.0.0.1:11434`); `--demo-offline` la quita | — | con red: `lo wlp1s0 enx…`; sin red: solo `lo` ✅; Ollama responde 200 desde dentro ✅ |
+| `/usr`, `/etc` (+ enlaces `/bin /sbin /lib /lib64`) | sistema | RO | ejecutar Python/Node; TLS/locale |
+| `/dev` mínimo, `/proc` propio | — | — | sin `/sys`, sin `/run/user` (keyring, dbus, X) |
+| `/tmp`, `/run` | tmpfs | RAM | temporales; `/run` vacío |
+| `$HOME` | tmpfs | RO al final | nada de producción existe |
+| `~/.hermes/hermes-agent`, `~/.hermes/tools` | producción | **RO** | código y binarios; **sin** config, `.env`, vault, memorias, skills, cron, logs, state |
+| `~/.hermes/installs` y `<prueba>/installs` | producción | **RO** | el venv graba rutas absolutas; Hermes lo busca en `HERMES_HOME/installs` |
+| 5 × `.leases` (en ambas vistas) | — | tmpfs | lo único que Hermes escribe junto al runtime (📄 `/proc` del gateway real) |
+| `fable/pruebas/hermes-home` (sin `installs`) | prueba | **RW: lo único en disco** | config de prueba, `.env` de prueba (puerto 8643, sin claves), locks, XDG, estado |
+| `<prueba>/runtime/relay-ollama.py` | repo | RO | relay; el resto de `~/fable` no es visible |
+| Entorno | `--clearenv` + `HOME USER LOGNAME LANG PATH HERMES_HOME HERMES_GATEWAY_LOCK_DIR HERMES_DISABLE_LAZY_INSTALLS=1 HERMES_SKIP_UPDATE_CHECK=1 XDG_*_HOME XDG_RUNTIME_DIR TMPDIR FABLE_SANDBOX` | — | sin DISPLAY, XAUTHORITY, DBUS, SSH_AUTH_SOCK, claves |
 
-Puerto del api_server de prueba: **8643** (`.env` del home de prueba), distinto del 8642 real. El `.env` de prueba no contiene claves reales.
+Runtime resuelto **sin adivinar** (`--info`): `INSTALL_KEY` = única clave de `installs/` con `facts.json` y venv existente (error si hay varias); `ENV_GEN` de `facts.json → packages.venv.environment`; `RT_GEN` de `pm-runtime/selected.json`; `.leases` por `find`; se exige que `pyvenv.cfg` apunte al Python empaquetado. Si algo falta o es un enlace simbólico, el script se niega (`die`).
 
-Guardarraíl: `hermes-sandbox.sh -- <comando>` se niega (código 2) salvo `FABLE_SANDBOX_OK=1`, para que nadie ejecute Hermes ahí por accidente antes del OK de Walter. ✅
+Red: `--ollama` arranca en el host `relay-ollama.py host` (socket unix en el home de prueba → `127.0.0.1:11434`) y dentro `relay-ollama.py sandbox` (`127.0.0.1:11434` del netns → socket). Solo Ollama cruza; el socket se borra al salir. Sin `--ollama`, red totalmente aislada. **Internet: nunca.**
 
-## 4. Hipótesis que la prueba de Nivel 2 debe confirmar
+Guardarraíl: `-- <cmd>` exige `FABLE_SANDBOX_OK=1`; `--exec` sirve para pruebas (sh/python) y es lo que usa el banco.
 
-| # | Hipótesis 💭 | Cómo se verifica | Si falla |
+## 4. Evidencias (prueba automatizada, condiciones reales, códigos de salida)
+`bash fable/pruebas/test_sandbox.sh` → **78/78 OK, salida 0**, dos ejecuciones idénticas (`resultados/2026-11-12_1344.md`, `_1346.md`). `--control` (mismas comprobaciones fuera del sandbox) → **44 fallos**: las pruebas miden, no decoran. Detalle por grupo en `docs/plan-validacion-A6.md` §A.
+
+Resumen de lo demostrado ✅: producción invisible e ilegible (config/.env/vault/memories/skills/cron/state/logs **no existen**); SuperHermes y `~/.openjarvis` no existen; escritura denegada en todo salvo home de prueba y `/tmp`; runtime RO y dependencias importables sin instalar; solo `lo`, 8642 e internet inalcanzables, Ollama solo vía relay; sin escritorio ni dbus; pid ns, uid 1000, sin huérfanos; límites 2G/200%/256 aplicados y scope destruido; producción sin cambios y gateway con el mismo PID.
+
+## 5. Recursos (equipo Lenovo, 11 GB, 4 núcleos/8 hilos)
+`MemoryMax=2G`, `MemoryHigh=1536M` (presión antes del OOM), `CPUQuota=200%` (2 hilos), `TasksMax=256`. Razón: con 1,8–2 GB libres típicos, el sandbox nunca puede empujar a Jarvis/Hermes a swap más allá de lo que el propio `MemoryMax` permite; si el modelo local (3,3 GB) no cabe, el sandbox falla, no el host. Ajustable con `SANDBOX_SIN_LIMITES=1` (no recomendado).
+
+## 6. Riesgos residuales (honestos)
+| # | Riesgo | Severidad | Mitigación / estado |
 |---|---|---|---|
-| H1 | Con `~/.hermes/installs` montado en `HERMES_HOME/installs`, Hermes encuentra el runtime y **no** intenta instalar | `hermes status` dentro del sandbox no imprime "preparing dependencies" | Montar además el checkout como data root propio, o permitir un runtime en el home de prueba (una sola vez, ~640 MB) |
-| H2 | `HERMES_DISABLE_LAZY_INSTALLS=1` convierte cualquier intento de instalar en un error claro, no en una escritura | mensaje de error y salida ≠ 0; `find ~/.hermes -newer marca` vacío | Igual que H1 |
-| H3 | Las dos rutas `.leases` en tmpfs bastan; Hermes no escribe en ningún otro sitio del runtime | `strace -f -e trace=openat -o /tmp/traza hermes status` dentro del sandbox, filtrar `O_WRONLY|O_RDWR` fuera del home de prueba | Añadir tmpfs sobre la ruta que aparezca |
-| H4 | `facts.json` del almacén solo se escribe durante la sincronización, no en operación normal | igual que H3 | Montar `~/.hermes/tools` con tmpfs sobre `facts.json` |
-| H5 | El `install_id` (`5f1dacf39031e9ba`) no depende de la ruta del data root; Hermes acepta el runtime montado | `hermes status` muestra "Install directory" y modelo `qwen3.5:4b / custom` | Copiar `installs/` al home de prueba (copia, no instalación: ~640 MB) |
-| H6 | El gateway de prueba en 8643 no colisiona con el real: locks propios, `HERMES_GATEWAY_LOCK_DIR` distinto | el gateway real sigue `active` con el mismo PID; `ss -ltn` muestra 8642 y 8643 | Parar el de prueba; revisar `gateway/host_rendezvous.py` |
+| R1 | `~/.hermes/hermes-agent` y `tools` son legibles (código, binarios, Chromium). Si el checkout contuviera secretos, se verían | Baja: ✅ buscado: solo `.envrc` (direnv, sin claves) y `.env.example` | Revisión periódica con `find -name '.env*'` |
+| R2 | El relay expone **Ollama** al sandbox; Ollama puede cargar modelos (RAM del host) | Media | Solo con `--ollama`; MemoryMax no limita a Ollama (corre fuera). Antes de usarlo: RAM libre ≥ 3 GB |
+| R3 | `/etc` completo es legible (sin secretos para el usuario; `/etc/shadow` ya es ilegible) | Baja | Podría reducirse a `/etc/{ssl,resolv.conf,…}`; no hecho para no romper Python/locale |
+| R4 | bwrap no filtra llamadas al sistema (sin seccomp) | Baja | Hermes de prueba corre como uid 1000 sin capacidades; añadir `--seccomp` requiere un BPF compilado (pendiente) |
+| R5 | **Hipótesis H0–H6 no validadas** (Hermes real podría intentar instalar o buscar rutas no previstas) | — | Nivel 2 pendiente; `HERMES_DISABLE_LAZY_INSTALLS=1` + RO hacen que falle en vez de escribir |
+| R6 | Un operador puede saltarse el guardarraíl exportando `FABLE_SANDBOX_OK=1` | — | Es deliberado: la autorización es de Walter, no técnica |
+| R7 | Ollama queda alcanzable también para cualquier proceso que Hermes lance dentro | Baja | Mismo alcance que Hermes; sin internet |
 
-Prueba propuesta (cuando Walter la autorice), en este orden y con RAM disponible ≥ 3 GB:
-1. `FABLE_SANDBOX_OK=1 bash fable/pruebas/hermes-sandbox.sh -- hermes --version` (sin red: `--demo-offline` primero).
-2. `… -- hermes status` → H1, H2, H5.
-3. `… -- strace -f -e trace=openat -o /tmp/traza hermes status` → H3, H4 (strace ✅ disponible en Mint; se confirma con `command -v strace` antes).
-4. `… -- hermes chat -Q --oneshot --query-file …` con el modelo local → prueba funcional.
-5. Solo si 1–4 pasan: `… -- hermes gateway run` (8643) durante 2 minutos → H6; parar con Ctrl-C (muere todo por `--die-with-parent`).
-Verificación externa tras cada paso: `find ~/.hermes ~/.openjarvis ~/.local/state -newer <marca> -type f` (excluyendo estado automático) debe estar vacío; PIDs 3347 y 1655 inalterados.
-
-## 5. Qué NO cubre este diseño (honestidad)
-- La **red** no se aísla (por diseño, para Ollama). Un Hermes de prueba con claves reales podría llamar a proveedores de nube; por eso el `.env` de prueba no tiene claves y el modelo es local. Para pruebas con nube, se añadirían las claves solo en ese `.env` y se aceptaría el gasto de cuota.
-- **SuperHermes** (`/mnt/Datos`) es visible en solo lectura dentro del sandbox (está bajo `/`). Si una prueba no debe leerlo, añadir `--tmpfs /mnt/Datos`.
-- bwrap no limita RAM/CPU. Para eso: `systemd-run --user --scope -p MemoryMax=2G bash hermes-sandbox.sh …` (opción D encima de A) ✅ `systemd-run` disponible.
-- El escritorio: sin `DISPLAY` el navegador headed y `computer_use` fallan; es lo deseado en pruebas. Para probar navegador se usaría `headed: false` (ya en el `config.yaml` de prueba) y Chromium escribiría su perfil en el home de prueba.
-
-## 6. Recomendación final
-Adoptar **A (bwrap)** como entorno de Nivel 1 de FABLE para Hermes. Costo: $0, nada que instalar, nada que cambiar en producción. Riesgo residual: las seis hipótesis de la sección 4, todas verificables en una sesión de prueba de ~15 minutos cuando Walter la autorice. Si H1/H5 fallan, el plan B es copiar (no instalar) `installs/` al home de prueba (~640 MB, dentro de `/home/walas/fable/`), lo que sigue sin tocar producción.
+## 7. Qué NO se hizo (y por qué)
+- No se ejecutó `hermes` dentro (regla de Walter). Plan exacto en `docs/plan-validacion-A6.md` §B.
+- No se instaló nada (bwrap, unshare, systemd-run, strace, socat ya estaban).
+- No se cambió ningún archivo de `~/.hermes`, `~/.openjarvis`, servicios, cron ni cuentas (✅ PROD01/PROD02 en cada ejecución).

@@ -81,10 +81,12 @@ def puerto_local(url: str, timeout: float = 1.0) -> bool:
         return False
 
 
-def motivo_no_disponible(m: dict, internet: bool | None = None) -> str | None:
+def motivo_no_disponible(m: dict, internet: bool | None = None, sensible: bool = False) -> str | None:
     """None si el motor se puede usar; si no, el motivo (texto corto)."""
     if m.get("activo") is False:
         return "desactivado en modelos.json"
+    if sensible and m.get("solo_no_sensible"):
+        return "consulta sensible: este motor entrena con los datos"
     if not m.get("verificado"):
         return "no verificado (límites/privacidad sin confirmar en proveedores.md)"
     if m.get("requiere_internet"):
@@ -154,7 +156,9 @@ def identidad() -> str:
 
 
 def responder(pregunta: str, *, system: str | None = None, solo: str | None = None,
-              motores: list[dict] | None = None, llamador=llamar) -> Resultado:
+              motores: list[dict] | None = None, llamador=llamar, sensible: bool = False) -> Resultado:
+    """*sensible*: la consulta lleva datos personales, de negocio o credenciales → se saltan
+    los motores marcados solo_no_sensible (p. ej. Gemini gratis, que entrena con los datos)."""
     motores = motores if motores is not None else cargar_config()[0]
     if solo:
         motores = [m for m in motores if m["nombre"] == solo]
@@ -162,7 +166,7 @@ def responder(pregunta: str, *, system: str | None = None, solo: str | None = No
     internet = hay_internet() if any(m.get("requiere_internet") for m in motores) else False
     intentos: list[str] = []
     for m in motores:
-        motivo = motivo_no_disponible(m, internet)
+        motivo = motivo_no_disponible(m, internet, sensible)
         if motivo:
             intentos.append(f"{m['nombre']}: saltado ({motivo})")
             continue
@@ -196,12 +200,13 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--pregunta")
     ap.add_argument("--solo")
     ap.add_argument("--sin-identidad", action="store_true")
+    ap.add_argument("--sensible", action="store_true", help="la consulta lleva datos personales/de negocio")
     a = ap.parse_args(argv)
     if a.estado or not a.pregunta:
         print(estado())
         return 0
     try:
-        r = responder(a.pregunta, system="" if a.sin_identidad else None, solo=a.solo)
+        r = responder(a.pregunta, system="" if a.sin_identidad else None, solo=a.solo, sensible=a.sensible)
     except RuntimeError as e:
         print(f"PROBLEMA: {e}", file=sys.stderr)
         return 1
