@@ -1,0 +1,28 @@
+{
+  "_nota": "Política del árbitro de FABLE (Constitución §6). Se evalúa en este orden: negar, riesgo, permitir; lo demás se pregunta. Editar aquí, no en el código.",
+  "version": 1,
+  "negar": [
+    {"id": "credenciales", "motivo": "abre o copia credenciales (límite 2 de Hermes)",
+     "patron": "(^|[\\s/'\"=])(\\.env(\\.[\\w-]+)?|auth\\.json|hermes\\.env|telegram\\.env|id_(rsa|ed25519)|[\\w.-]*\\.(pem|key|token))($|[\\s'\"])|/vault/|\\.ssh/|mcp-tokens|\\bprintenv\\b|(^|[;&|]\\s*)env\\s*($|[|>;])"},
+    {"id": "codigo-de-internet", "motivo": "ejecuta código bajado de internet (límite 4)",
+     "patron": "\\b(curl|wget)\\b[^|;&]*\\|\\s*(sudo\\s+)?(ba|z|da)?sh\\b|\\b(curl|wget)\\b[^|;&]*\\|\\s*python"},
+    {"id": "vigilancia", "motivo": "toca las tareas de vigilancia (límite 8)",
+     "patron": "\\bcron\\s+(pause|remove|edit|delete)\\b|auditor_state\\.json|cron/jobs\\.json|\\b(auditor|reposo_gate|revision_diaria)\\w*\\.py\\b.*(>|\\brm\\b|\\bmv\\b|\\bsed\\s+-i)"},
+    {"id": "dinero", "motivo": "puede generar costo o mover dinero (límites 1 y 3)",
+     "patron": "\\b(billing|checkout|payment|purchase|suscri|subscribe|wallet|seed phrase|frase semilla|private key|clave privada)\\b|deepseek"}
+  ],
+  "riesgo": [
+    {"id": "borrado", "motivo": "borra o sobrescribe datos", "patron": "\\brm\\s+-\\w*[rf]|\\bshred\\b|\\bmkfs\\b|\\bdd\\s+.*of=|\\btruncate\\b|\\bgit\\s+(reset\\s+--hard|clean\\s+-\\w*f|push\\s+.*--force)"},
+    {"id": "sistema", "motivo": "cambia el sistema o instala programas", "patron": "\\bsudo\\b|\\bapt(-get)?\\s+(install|remove|purge)|\\bpip3?\\s+install|\\bnpm\\s+(i|install)\\s+-g|\\bsystemctl\\s+(stop|disable|restart|mask)|\\bcrontab\\b|\\bchmod\\b|\\bchown\\b|\\btimedatectl\\b"},
+    {"id": "produccion", "motivo": "modifica Hermes o Jarvis", "patron": "(\\.hermes|\\.openjarvis)/[^\\s]*.*(>|\\brm\\b|\\bmv\\b|\\bcp\\b|\\bsed\\s+-i|\\btee\\b)|config\\.yaml|SOUL\\.md"},
+    {"id": "red", "motivo": "expone un servicio a la red", "patron": "0\\.0\\.0\\.0|--host\\s+(0\\.0\\.0\\.0|::)|\\bngrok\\b|\\bcloudflared\\b|\\bssh\\s+-R\\b|\\bufw\\b|\\biptables\\b"},
+    {"id": "publicar", "motivo": "publica o envía algo a terceros", "patron": "\\bgit\\s+push\\b|\\bgh\\s+(pr|release|issue)\\s+create|\\bsendmail\\b|\\bmail\\s+-s|api\\.telegram\\.org|graph\\.facebook\\.com"}
+  ],
+  "permitir": {
+    "_nota": "Nivel 0: solo lectura. Todos los tramos del comando deben empezar por una de estas órdenes y no puede haber redirecciones ni sustituciones.",
+    "ordenes": ["ls", "cat", "head", "tail", "wc", "grep", "rg", "find", "stat", "file", "du", "df", "free", "uptime", "date", "pwd", "whoami", "id", "ps", "pgrep", "ss", "echo", "sort", "uniq", "cut", "diff", "cmp", "sha256sum", "md5sum", "which", "tree", "git status", "git log", "git diff", "git show", "git branch", "systemctl status", "systemctl is-active", "journalctl", "ollama list", "hermes status", "hermes cron list"],
+    "prohibido_dentro": "[>`<*?\\[\\]{}$\\\\'\"]|\\bfind\\b.*-(delete|exec|ok|fprint)|\\bsed\\s+-i",
+    "_nota_raices": "Toda ruta mencionada debe quedar dentro de estas carpetas; fuera de ellas se pregunta.",
+    "raices_lectura": ["~/hermes-trabajo", "~/fable", "/tmp"]
+  }
+}

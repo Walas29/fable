@@ -96,3 +96,4 @@
 
 ## Experimentos
 (ninguno todavía)
+- v0.14 (13 nov 2026): C3, B8, B1 y B5 aplicados; B4 y B6 preparados; chequeo con vigilancia de dependencias; árbitro de permisos (Fase 3, prototipo).
