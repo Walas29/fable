@@ -329,6 +329,52 @@ def chequear_cron(inf: Informe) -> None:
     inf.secciones.append("\n".join(lineas))
 
 
+TRABAJO = HOME / "hermes-trabajo"
+PY_SISTEMA = "/usr/bin/python3"
+REPOSO_GRACIA_H = 3      # una sesión dura menos de 1 h; pasado esto debería haber informe
+REPOSO_MAX_DIAS = 3      # días sin ninguna sesión estando activa
+
+
+def chequear_dependencias(inf: Informe, ahora: datetime | None = None) -> None:
+    """Cosas de las que depende la vigilancia y que nadie más mira (13 nov 2026)."""
+    import subprocess
+    lineas = ["## Dependencias de la vigilancia"]
+    # 1) Los cron reparados por B11 caen al PyYAML del sistema vía yaml_compat.py
+    if (HERMES / "scripts" / "yaml_compat.py").exists():
+        try:
+            rc = subprocess.run([PY_SISTEMA, "-I", "-c", "import yaml"], capture_output=True, timeout=10).returncode
+        except (OSError, subprocess.SubprocessError):
+            rc = -1
+        if rc == 0:
+            lineas.append(f"- PyYAML en {PY_SISTEMA}: disponible ✓ (lo usan auditor, revision-diaria y el validador)")
+        else:
+            lineas.append(f"- PyYAML en {PY_SISTEMA}: FALTA")
+            inf.critico(f"Falta PyYAML en {PY_SISTEMA}: auditor, revision-diaria y autoevaluacion fallarán "
+                        "(reinstalar: sudo apt install python3-yaml)")
+    # 2) sesion-reposo activa pero sin producir informes
+    reposo = ultima = None
+    try:
+        d = json.loads((HERMES / "cron" / "jobs.json").read_text())
+        jobs = d.get("jobs", d) if isinstance(d, dict) else d
+        reposo = next((j for j in jobs if j.get("name") == "sesion-reposo"), None)
+        ultima = datetime.fromisoformat(json.loads((HERMES / "cron" / "reposo_state.json").read_text())["ultima"])
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        pass
+    if reposo and ultima and reposo.get("enabled", True):
+        ahora = ahora or datetime.now()
+        d_inf = TRABAJO / "informes"
+        marcas = [f.stat().st_mtime for f in d_inf.glob("*.md")] if d_inf.is_dir() else []
+        ult_inf = datetime.fromtimestamp(max(marcas)) if marcas else None
+        horas = (ahora - ultima).total_seconds() / 3600
+        lineas.append(f"- Sesión de reposo: última {ultima:%d/%m %H:%M} · último informe "
+                      f"{ult_inf.strftime('%d/%m %H:%M') if ult_inf else 'ninguno'}")
+        if horas > REPOSO_MAX_DIAS * 24:
+            inf.aviso(f"sesion-reposo está activa pero no hay sesiones desde hace {horas / 24:.0f} días")
+        elif horas > REPOSO_GRACIA_H and (ult_inf is None or ult_inf < ultima):
+            inf.aviso(f"La sesión de reposo del {ultima:%d/%m %H:%M} no dejó informe en ~/hermes-trabajo/informes")
+    inf.secciones.append("\n".join(lineas))
+
+
 def chequear_modelos(inf: Informe) -> None:
     """Lee solo nombres de modelos/proveedores del config de Hermes (nunca claves)."""
     lineas = ["## Modelos configurados (Hermes)"]
@@ -352,7 +398,8 @@ def chequear() -> Informe:
     """Corre todos los chequeos (solo lectura) y devuelve el informe. Reutilizable (B7)."""
     inf = Informe()
     for f in (chequear_hardware, chequear_discos, chequear_servicios, chequear_procesos,
-              chequear_puertos, chequear_permisos, chequear_cron, chequear_modelos):
+              chequear_puertos, chequear_permisos, chequear_cron, chequear_dependencias,
+              chequear_modelos):
         try:
             f(inf)
         except Exception as e:  # noqa: BLE001

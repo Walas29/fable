@@ -58,5 +58,51 @@ class TestCron(unittest.TestCase):
         self.assertFalse(any(("falló" in t or "futuro" in t) for _, t in inf.hallazgos))
 
 
+
+def dep(yaml_ok=True, enabled=True, ultima=None, informe=None, ahora=None):
+    """Monta un Hermes y un hermes-trabajo de mentira y corre chequear_dependencias."""
+    import os
+    with tempfile.TemporaryDirectory() as t:
+        h = Path(t) / "h"; (h / "cron").mkdir(parents=True); (h / "scripts").mkdir()
+        (h / "scripts" / "yaml_compat.py").write_text("")
+        (h / "cron" / "jobs.json").write_text(json.dumps({"jobs": [{"name": "sesion-reposo", "enabled": enabled}]}))
+        if ultima:
+            (h / "cron" / "reposo_state.json").write_text(json.dumps({"ultima": ultima.isoformat(timespec="seconds")}))
+        w = Path(t) / "w"; (w / "informes").mkdir(parents=True)
+        if informe:
+            f = w / "informes" / "x.md"; f.write_text("x"); os.utime(f, (informe.timestamp(), informe.timestamp()))
+        o = (ch.HERMES, ch.TRABAJO, ch.PY_SISTEMA)
+        ch.HERMES, ch.TRABAJO, ch.PY_SISTEMA = h, w, ("/usr/bin/python3" if yaml_ok else "/bin/false")
+        try:
+            inf = ch.Informe(); ch.chequear_dependencias(inf, ahora)
+        finally:
+            ch.HERMES, ch.TRABAJO, ch.PY_SISTEMA = o
+    return inf.hallazgos
+
+
+class TestDependencias(unittest.TestCase):
+    T = datetime(2026, 11, 13, 20, 0)
+
+    def test_falta_pyyaml_es_critico(self):
+        self.assertTrue(any(n == "CRÍTICO" and "PyYAML" in t for n, t in dep(yaml_ok=False)))
+
+    def test_todo_bien_no_avisa(self):
+        self.assertEqual(dep(ultima=self.T - timedelta(hours=5), informe=self.T - timedelta(hours=4.5), ahora=self.T), [])
+
+    def test_sesion_sin_informe_avisa_tras_la_gracia(self):
+        h = dep(ultima=self.T - timedelta(hours=4), informe=self.T - timedelta(days=13), ahora=self.T)
+        self.assertTrue(any(n == "ATENCIÓN" and "no dejó informe" in t for n, t in h), h)
+
+    def test_sesion_reciente_aun_en_gracia_no_avisa(self):
+        self.assertEqual(dep(ultima=self.T - timedelta(hours=1), informe=None, ahora=self.T), [])
+
+    def test_dias_sin_sesiones_avisa(self):
+        h = dep(ultima=self.T - timedelta(days=5), informe=self.T - timedelta(days=5) + timedelta(hours=1), ahora=self.T)
+        self.assertTrue(any("no hay sesiones desde hace 5 días" in t for _, t in h), h)
+
+    def test_reposo_pausada_no_avisa(self):
+        self.assertEqual(dep(enabled=False, ultima=self.T - timedelta(days=9), ahora=self.T), [])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
