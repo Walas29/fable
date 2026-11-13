@@ -48,3 +48,5 @@ FABLE_B1_OK=1 bash ~/fable/propuestas/B1/permisos-b1.sh --aplicar
 - ✅ **B5** instalado 17:06 (rollback: copiar `~/.claude/backups/limpiar_navegadores.py.20261113-170658.pre-B5` a `~/.hermes/scripts/limpiar_navegadores.py`).
 - ✅ **C3** `sesion-reposo` reanudada 15:23, entrega a local desde 17:01. Falta ver la primera sesión real.
 - Pendientes: B12 (Walter), B2, B4, B6.
+- **B4** preparado 17:24: `propuestas/B4/b4.sh` + 4 pruebas (con el Python de Jarvis), probado en copia con vuelta atrás. Solo cambia `hermes_cliente.py` de Jarvis; entra en el siguiente arranque de Jarvis. Mientras `hermes.env` conserve su clave, no cambia nada.
+- **B6** preparado 17:25: `propuestas/B6/b6.sh` mueve solo `~/jarvis_voz.py` viejo. **Corrección:** el venv `~/.openjarvis/.venv` lo usa el comando `jarvis` y ocupa 390 MB (no 1 GB): recomiendo NO tocarlo.
