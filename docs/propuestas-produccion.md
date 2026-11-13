@@ -111,7 +111,7 @@ El venv del CLI solo después de confirmar que nadie lo usa: `grep -rl "openjarv
 **Rollback:** `bash ~/fable/propuestas/B10/b10.sh --revertir ~/.claude/backups/config-validator.<fecha>.pre-B10.tar.gz`
 **Probado sobre copia (13 nov):** sin autorización → código 2; aplicar → 6/6 OK; revertir → idéntico en contenido y permisos; hook simulado con PATH del gateway y config con FALLO → JSON válido en 2 sesiones y 1 solo aviso en el buzón. Con la config real hoy: código 0 (3 AVISOS) → no escribe en el buzón ni en el contexto. Duración 0,13 s (límite del hook 10 s). 31 pruebas + 12 negativas OK.
 
-## B11 — Reparar los cron de vigilancia (auditor caído desde el 12 nov 12:40)  — ⚠ PRIORIDAD 1, PREPARADO Y PROBADO
+## B11 — Reparar los cron de vigilancia (auditor caído desde el 12 nov 12:40)  — ✅ APLICADO 13 nov 07:49 (v2 con yaml_compat; auditor `ok` 07:50)
 `auditor` y `revision-diaria` fallan en cada ejecución por `import yaml`; lo causó la prueba A6. Detalle, pruebas y comandos en `docs/B11-B12-cron-rotos-y-reloj.md`. `FABLE_B11_OK=1 bash ~/fable/propuestas/B11/b11.sh --aplicar`, y para confirmar `hermes cron run d35fc1f2ca80`.
 
 ## B12 — Reloj del sistema 5 h adelantado al arrancar  — lo hace Walter (configuración del sistema)

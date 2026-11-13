@@ -8,8 +8,10 @@
 # (la copia anterior quedó como `.previous-…` y luego se borró). Esa copia anterior tenía PyYAML
 # instalado a mano; la nueva, no. Ninguna venv de Hermes trae PyYAML.
 #
-# Arreglo: en los 3 scripts, `import yaml` -> intenta PyYAML y si no existe usa `hermes_yaml`
-# (el cargador de Hermes; comprobado: da EXACTAMENTE el mismo resultado sobre config.yaml).
+# Arreglo (v2, 13 nov 07:50): en los 3 scripts, `import yaml` -> PyYAML y, si falta, `yaml_compat` (se instala
+# junto a ellos): PyYAML -> hermes_yaml -> /usr/bin/python3 (python3-yaml del sistema) vía JSON.
+# La v1 usaba hermes_yaml directo y FALLÓ en producción: Hermes lanza los cron con su Python BASE
+# (sin hermes_yaml ni ruamel), no con la venv como supuse al probar.
 # No instala nada (instalar PyYAML en el Python de Hermes se perdería en la próxima re-materialización).
 # Además restaura `congelado: true` en auditor_state.json si sesion-reposo sigue pausada (lo borró el
 # `--aceptar` de B9; sin esto, el auditor revivido dispara una alarma falsa). --sin-congelado lo omite.
@@ -31,10 +33,12 @@ PY_HERMES="$(cd "$REPO" 2>/dev/null && "$HOME"/.hermes/tools/python-3.14.7+20260
   'import sys;sys.path.insert(0,".");from pathlib import Path;from pm.environments import project_python;print(project_python(Path(".").resolve()))' 2>/dev/null)"
 
 VIEJO='import yaml'
-NUEVO='try:  # B11 (FABLE, 13 nov 2026): el Python de Hermes no trae PyYAML; hermes_yaml da el mismo resultado
+NUEVO='try:  # B11 (FABLE, 13 nov 2026): el Python de Hermes no trae PyYAML; yaml_compat busca un cargador
     import yaml
 except ModuleNotFoundError:
-    import hermes_yaml as yaml'
+    import yaml_compat as yaml'
+AQUI="$(cd "$(dirname "$0")" && pwd)"
+PY_BASE="$(ls "$HOME"/.hermes/tools/python-*/bin/python3 2>/dev/null | head -1)"   # con este lanza Hermes los cron (comprobado 13 nov)
 
 cuenta() { python3 -I - "$1" "$VIEJO" <<'PY'
 import sys
@@ -69,13 +73,18 @@ verificar() {
     # Compila con el Python real de los cron (sin escribir .pyc en producción)
     if "$PY_HERMES" -I -c "import sys;compile(open(sys.argv[1]).read(),sys.argv[1],'exec')" "$SCRIPTS/$f"; then echo "OK  $f compila en el Python de Hermes"; else echo "MAL $f no compila"; ok=1; fi
   done
-  # El bloque de import, ejecutado en el Python real de los cron con el checkout en sys.path (como el bootstrap de Hermes)
-  if (cd "$REPO" && "$PY_HERMES" -I -c "
-import sys; sys.path.insert(0, '.')
-exec('''$NUEVO''')
+  cmp -s "$AQUI/yaml_compat.py" "$SCRIPTS/yaml_compat.py" && echo "OK  yaml_compat.py instalado" || { echo "MAL yaml_compat.py"; ok=1; }
+  # El import real, lanzado como lo lanza Hermes (intérprete + script en el directorio de scripts), con los 3 Python posibles
+  local py
+  for py in "$PY_BASE" "$PY_HERMES" /usr/bin/python3; do
+    [ -x "$py" ] || continue
+    if (cd / && "$py" -c "
+import sys; sys.path.insert(0, sys.argv[2]); sys.dont_write_bytecode = True
+exec(sys.argv[3])
 cfg = yaml.safe_load(open(sys.argv[1]).read()) or {}
-assert isinstance(cfg, dict) and 'model' in cfg
-print('OK  import + safe_load de config.yaml en el Python de los cron (', yaml.__name__, ')')" "${HERMES_CONFIG:-$HOME/.hermes/config.yaml}"); then :; else echo "MAL import en el Python de los cron"; ok=1; fi
+assert isinstance(cfg, dict) and 'model' in cfg and 'fallback_providers' in cfg
+" "${HERMES_CONFIG:-$HOME/.hermes/config.yaml}" "$SCRIPTS" "$NUEVO" 2>/dev/null); then echo "OK  carga config.yaml con $py"; else echo "MAL no carga con $py"; ok=1; fi
+  done
   [ "$ok" -eq 0 ] && echo "OK B11 (confirmación final: el próximo cron 'auditor', cada 10 min, queda last_status=ok)" || echo "ATENCIÓN B11: revisar"
   return "$ok"
 }
@@ -90,6 +99,8 @@ aplicar() {
   local extra=(); [ -f "$STATE" ] && extra=(-C "$(dirname "$STATE")" "$(basename "$STATE")")
   tar -czf "$BAK1" -C "$SCRIPTS" "${ARCHIVOS[@]}" "${extra[@]}" && cp -p "$BAK1" "$BAK2" || { echo "PROBLEMA: respaldo" >&2; exit 3; }
   echo "Respaldo: $BAK1  y  $BAK2"
+  [ -e "$SCRIPTS/yaml_compat.py" ] && ! cmp -s "$AQUI/yaml_compat.py" "$SCRIPTS/yaml_compat.py" && { echo "PROBLEMA: ya existe un yaml_compat.py distinto" >&2; exit 3; }
+  cp "$AQUI/yaml_compat.py" "$SCRIPTS/yaml_compat.py" && chmod 600 "$SCRIPTS/yaml_compat.py" || { echo "PROBLEMA copiando yaml_compat.py" >&2; exit 4; }
   for f in "${ARCHIVOS[@]}"; do
     python3 -I - "$SCRIPTS/$f" "$VIEJO" "$NUEVO" <<'PY' || { echo "PROBLEMA en $f; revierte con --revertir $BAK1" >&2; exit 4; }
 import os, sys
@@ -125,6 +136,7 @@ PY
 revertir() {
   local bak="${1:-}"; [ -f "$bak" ] || { echo "Uso: $0 --revertir <respaldo.tar.gz>" >&2; exit 2; }
   tar -xzpf "$bak" -C "$SCRIPTS" "${ARCHIVOS[@]}" && echo "Scripts restaurados desde $bak"
+  if [ -f "$SCRIPTS/yaml_compat.py" ]; then mkdir -p "$(dirname "$BAK1")"; mv "$SCRIPTS/yaml_compat.py" "$(dirname "$BAK1")/yaml_compat.py.$FECHA.retirado-B11" && echo "yaml_compat.py movido a respaldos (no borrado)"; fi
   if tar -tzf "$bak" | grep -qx "$(basename "$STATE")"; then
     tar -xzpf "$bak" -C "$(dirname "$STATE")" "$(basename "$STATE")" && echo "auditor_state restaurado"
   fi

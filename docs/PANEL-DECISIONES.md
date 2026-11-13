@@ -6,7 +6,7 @@ Antes de cada una compruebo que Hermes esté ocioso. Si algo sale mal, cada una 
 
 | # | Qué | Por qué ahora | Riesgo | Requiere reinicio |
 |---|---|---|---|---|
-| 1 | **B11** reparar `auditor` y `revision-diaria` | **El auditor no vigila nada desde el 12 nov 12:40**. Lo causó mi A6 | Bajo: cambio de import; resultado idéntico comprobado | No |
+| ✅ | **B11 APLICADO 13 nov 07:49** (auditor `ok` 07:50) reparar `auditor` y `revision-diaria` | **El auditor no vigila nada desde el 12 nov 12:40**. Lo causó mi A6 | Bajo: cambio de import; resultado idéntico comprobado | No |
 | 2 | **B12** reloj (`timedatectl set-local-rtc 0`) | Cada arranque, unas 5 h sin cron de vigilancia ni limpieza | Solo si en este equipo arranca Windows | No |
 | 3 | **B10** validador v2.1 | La v1 no valida de verdad y su ayuda dice cosas falsas | Bajo; no toca `config.yaml` | No |
 | 4 | **B7** salud FABLE cada hora → Jarvis | Que un fallo como el de B11 avise solo (hoy lo detectaría como CRÍTICO) | Bajo; sin modelo, costo cero | No |

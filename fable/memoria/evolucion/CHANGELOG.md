@@ -1,5 +1,9 @@
 # Evolución de FABLE (capa 7) — una línea por cambio importante, más reciente arriba
 
+## 2026-11-13 — v0.12 B11 APLICADO: auditor de Hermes vuelve a vigilar
+- v1 (hermes_yaml) falló en la ejecución real: los cron usan el Python base de Hermes. v2 con `yaml_compat.py` (cae al python3-yaml del sistema) aplicada 07:49; planificador real 07:50:06 → auditor `ok`, en silencio, `congelado` conservado.
+- Pendiente de ver: revision-diaria (14 nov 08:00) y autoevaluacion-semanal (15 nov).
+
 ## 2026-11-13 — v0.11 Diagnóstico de cron rotos (B11), reloj (B12), B7 y B8 listos
 - **Hallazgo grave (y error propio):** `auditor` y `revision-diaria` fallan desde el 12 nov 12:40 por `import yaml`: A6 hizo re-materializar el Python empaquetado de Hermes y se perdieron los paquetes instalados a mano. B11 (`b11.sh`): import compatible con `hermes_yaml` (resultado idéntico a PyYAML), restaura `congelado`; probado con control negativo en el Python real de los cron.
 - B12: el RTC guarda UTC pero el sistema lo lee como local → +5 h en cada arranque; los cron quedan desfasados. Lo arregla Walter (`timedatectl set-local-rtc 0`).
