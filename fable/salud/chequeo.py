@@ -294,8 +294,31 @@ def chequear_cron(inf: Informe) -> None:
         inf.datos["cron_hermes"] = {"activos": activos, "pausados": pausados}
         if "limpiar-navegadores" in pausados:
             inf.aviso("Cron 'limpiar-navegadores' pausado: los Chromium huérfanos no se limpian solos (propuesta B5)")
+        # Trabajos activos cuya última ejecución falló (13 nov: el auditor llevaba ~19 h roto sin que nadie lo viera)
+        vigilancia = {"auditor", "revision-diaria", "autoevaluacion-semanal"}
+        ahora = datetime.now().astimezone()
+        futuros = []
+        for j in jobs:
+            if not j.get("enabled", True):
+                continue
+            if j.get("last_status") == "error":
+                err = j.get("last_error") or ""
+                m = re.search(r"No module named '([^']+)'", err)
+                causa = f"falta el módulo {m.group(1)}" if m else (err.strip().splitlines() or ["sin detalle"])[0][:80]
+                txt = f"Cron '{j['name']}' falló en su última ejecución: {causa}" + (" (propuesta B11)" if m and m.group(1) == "yaml" else "")
+                (inf.critico if j["name"] in vigilancia else inf.aviso)(txt)
+            try:
+                lr = datetime.fromisoformat(str(j.get("last_run_at")))
+                if lr.tzinfo and (lr - ahora).total_seconds() > 600:
+                    futuros.append(j["name"])
+            except ValueError:
+                pass
+        if futuros:
+            inf.aviso(f"Reloj: {len(futuros)} cron registran su última ejecución en el futuro; quedan desfasados hasta esa hora (propuesta B12)")
     except Exception as e:  # noqa: BLE001
         lineas.append(f"- Cron de Hermes: no se pudo leer ({e.__class__.__name__})")
+    if sh(["timedatectl", "show", "-p", "LocalRTC", "--value"]) == "yes":
+        inf.aviso("Reloj: el sistema lee el reloj de hardware como hora local; si guarda UTC, cada arranque empieza adelantado (propuesta B12)")
     ct = sh(["crontab", "-l"])
     lineas.append(f"- puente_cron.py en crontab del usuario: {'sí' if 'puente_cron.py' in ct else 'NO'}")
     if "puente_cron.py" not in ct:
