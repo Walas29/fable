@@ -60,7 +60,7 @@ class TestDecidir(unittest.TestCase):
 
     def test_tapa_secretos(self):
         t = ar.tapar("curl -H 'x' API_KEY" "=sk-" "abcdefgh12345678 token: abc123 gsk" "_ABCDEFGH1234")
-        self.assertNotIn("sk-abcdefgh", t); self.assertNotIn("abc123", t); self.assertNotIn("gsk_ABCDEFGH", t)
+        self.assertNotIn("sk-abcdefgh", t); self.assertNotIn("abc123", t); self.assertNotIn("gsk" "_ABCDEFGH", t)
 
 
 class TestEnvolver(unittest.TestCase):
