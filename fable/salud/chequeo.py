@@ -301,7 +301,7 @@ def chequear_cron(inf: Informe) -> None:
         for j in jobs:
             if not j.get("enabled", True):
                 continue
-            if j.get("last_status") == "error":
+            if j.get("last_status") not in (None, "", "ok"):  # error, blocked_config, etc. (13 nov: sesion-reposo bloqueada sin aviso)
                 err = j.get("last_error") or ""
                 m = re.search(r"No module named '([^']+)'", err)
                 causa = f"falta el módulo {m.group(1)}" if m else (err.strip().splitlines() or ["sin detalle"])[0][:80]

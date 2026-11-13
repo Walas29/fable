@@ -33,6 +33,11 @@ class TestCron(unittest.TestCase):
         crit = [t for n, t in inf.hallazgos if n == "CRÍTICO"]
         self.assertTrue(any("auditor" in t and "yaml" in t and "B11" in t for t in crit), inf.hallazgos)
 
+    def test_cron_bloqueado_por_config_avisa(self):
+        inf = correr([{"id": "r", "name": "sesion-reposo", "enabled": True, "last_status": "blocked_config",
+                       "last_error": "[blocked_config] delivery platform 'telegram' has no gateway credentials", "last_run_at": AHORA.isoformat()}])
+        self.assertTrue(any(n == "ATENCIÓN" and "sesion-reposo" in t and "blocked_config" in t for n, t in inf.hallazgos), inf.hallazgos)
+
     def test_otro_cron_fallido_es_atencion(self):
         inf = correr([{"id": "b", "name": "facebook-plan-lunes", "enabled": True, "last_status": "error",
                        "last_error": "timeout", "last_run_at": AHORA.isoformat()}])
