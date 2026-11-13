@@ -210,6 +210,36 @@ class TestEntornoYSalida(unittest.TestCase):
         self.assertEqual(rc, 0); self.assertEqual(out, ""); self.assertEqual(buzon, [])
 
 
+PY_BASE = sorted(Path.home().glob(".hermes/tools/python-*/bin/python3"))
+
+
+@unittest.skipUnless(PY_BASE, "sin Python base de Hermes en este equipo")
+class TestPythonBaseHermes(unittest.TestCase):
+    """v2.2 (lección B11): Hermes puede lanzar el hook con su Python BASE, sin PyYAML/hermes_yaml/ruamel."""
+    def correr(self, texto):
+        with tempfile.TemporaryDirectory() as t:
+            Path(f"{t}/c.yaml").write_text(texto)
+            env = {"HOME": str(Path.home()), "PATH": "/usr/bin:/bin", "HERMES_HOME": t, "HERMES_CONFIG": f"{t}/c.yaml",
+                   "CV_LISTA_BLANCA": str(AQUI / "lista-blanca.json"), "CV_HOY": "2026-11-12", "CV_JOBS": f"{t}/no.json"}
+            p = subprocess.run([str(PY_BASE[0]), str(AQUI / "validate.py"), "--sin-log", "--sin-buzon"], cwd="/",
+                               capture_output=True, text=True, env=env, timeout=60)
+            return p.returncode, p.stdout + p.stderr
+
+    def test_valida_con_python_base(self):
+        rc, out = self.correr("model:\n  default: qwen3.5:4b\n  provider: custom\n  base_url: http://127.0.0.1:11434/v1\n"
+                              "approvals: {mode: smart, timeout: 1800}\nskills: {guard_agent_created: true}\n")
+        self.assertEqual(rc, 0, out)
+
+    def test_detecta_fallo_con_python_base(self):
+        rc, out = self.correr("model:\n  default: nvidia/nemotron-3-ultra-550b-a55b:free\n  provider: openrouter\nfallback_providers:\n"
+                              "  - provider: gemini\n    model: gemini-3.8-flash\napprovals: {mode: smart, timeout: 1800}\nskills: {guard_agent_created: true}\n")
+        self.assertEqual(rc, 1, out); self.assertIn("gemini", out)
+
+    def test_yaml_invalido_sin_filtrar_secretos_con_python_base(self):
+        rc, out = self.correr("model:\n  default: 'abierto\n  provider: [\nk: sk-or-v1-ABCDEFGHIJKLMNOPQRSTUVWXYZ123456\n")
+        self.assertEqual(rc, 2); self.assertIn("YAML inválido", out); self.assertNotIn("ABCDEFGHIJKLMNOP", out)
+
+
 class TestAntirrepeticion(unittest.TestCase):
     """v2.1: el hook corre en cada sesión; el buzón de Jarvis no debe repetir el mismo aviso."""
     GEMINI = ("model:\n  default: nvidia/nemotron-3-ultra-550b-a55b:free\n  provider: openrouter\nfallback_providers:\n"

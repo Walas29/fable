@@ -24,6 +24,7 @@ BAK2="$BAK2_DIR/config-validator.$FECHA.pre-B10.tar.gz"
 ARCHIVOS=(validate.py lista-blanca.json SKILL.md)
 # Intérpretes con los que Hermes puede lanzar el hook (#!/usr/bin/env python3 según el PATH del momento)
 PY_SISTEMA=/usr/bin/python3
+PY_BASE="$(ls "$HOME"/.hermes/tools/python-*/bin/python3 2>/dev/null | head -1)"   # lección B11: también puede lanzarlo este
 PY_HERMES="$(ls -d "$HOME"/.hermes/installs/*/environments/*/venv/bin/python3 2>/dev/null | head -1)"
 
 version() { grep -q 'config-validator v2' "$1" 2>/dev/null && echo v2 || echo v1; }
@@ -39,9 +40,9 @@ analizar() {
   echo "Versión instalada: $(version "$DEST/validate.py")"
   echo "Hook en config.yaml: $(grep -c 'skills/config-validator/validate.py' "${HERMES_CONFIG:-$HOME/.hermes/config.yaml}" 2>/dev/null) línea(s)"
   echo "Prueba en seco de la propuesta con la config real (sin log ni buzón):"
-  for py in "$PY_SISTEMA" "$PY_HERMES"; do
+  for py in "$PY_SISTEMA" "$PY_HERMES" "$PY_BASE"; do
     [ -x "$py" ] || continue
-    "$py" -I "$ORIGEN/validate.py" --sin-log --sin-buzon >/dev/null 2>&1; echo "  $py -> código $?"
+    (cd / && "$py" "$ORIGEN/validate.py" --sin-log --sin-buzon >/dev/null 2>&1); echo "  $py -> código $?"
   done
 }
 
@@ -52,10 +53,10 @@ verificar() {
     if cmp -s "$ORIGEN/$f" "$DEST/$f"; then echo "OK  $f instalado"; else echo "MAL $f distinto o ausente"; ok=1; fi
   done
   [ "$(stat -c %a "$DEST/validate.py" 2>/dev/null)" = 700 ] && echo "OK  validate.py 700" || { echo "MAL permisos de validate.py"; ok=1; }
-  for py in "$PY_SISTEMA" "$PY_HERMES"; do
+  for py in "$PY_SISTEMA" "$PY_HERMES" "$PY_BASE"; do
     [ -x "$py" ] || continue
     # Ejecutable instalado, con la config real, sin escribir log ni buzón
-    CV_LISTA_BLANCA="$DEST/lista-blanca.json" "$py" -I "$DEST/validate.py" --sin-log --sin-buzon >/dev/null 2>&1; rc=$?
+    (cd / && CV_LISTA_BLANCA="$DEST/lista-blanca.json" "$py" -B "$DEST/validate.py" --sin-log --sin-buzon >/dev/null 2>&1); rc=$?
     if [ "$rc" -le 1 ]; then echo "OK  $py -> código $rc (0 = sin fallos, 1 = fallos de política)"
     else echo "MAL $py -> código $rc (error de entorno)"; ok=1; fi
   done

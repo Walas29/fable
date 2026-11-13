@@ -44,7 +44,7 @@ cat ~/fable/propuestas/B2/SOUL-bloque-fable.md ~/.hermes/SOUL.md > /tmp/SOUL.nue
 ## B7 — Chequeo de salud de FABLE como cron de Hermes  (prioridad 4)
 
 **Qué:** que `fable/salud/chequeo.py` corra cada hora como trabajo `no_agent` y deje su informe en el buzón de Jarvis cuando el estado no sea OK.
-**Estado: PREPARADO Y PROBADO (13 nov).** Envoltorio `propuestas/B7/salud_fable_jarvis.py` (10 pruebas con el Python del sistema y el de Hermes) + instalador `propuestas/B7/b7.sh`.
+**Estado: ✅ APLICADO 13 nov 10:53 (trabajo `0dd5ea349484`); primera ejecución real 11:00 ok y aviso entregado a Jarvis.** Envoltorio `propuestas/B7/salud_fable_jarvis.py` (10 pruebas con el Python del sistema y el de Hermes) + instalador `propuestas/B7/b7.sh`.
 **Antirrepetición:** avisa a Jarvis solo con hallazgos nuevos (PIDs/MB/minutos normalizados), CRÍTICO cada 6 h, "volvió a OK" una vez; un fallo del propio chequeo cuenta como CRÍTICO. Sin modelo: costo cero.
 **Sintaxis real** (leída en `hermes_cli/subcommands/cron.py`; el horario es posicional, no `--schedule`): `hermes cron add "0 * * * *" --name salud-fable --script salud_fable_jarvis.py --no-agent --deliver local`.
 **Instalar:** `FABLE_B7_OK=1 bash ~/fable/propuestas/B7/b7.sh --aplicar` · **Rollback:** `bash ~/fable/propuestas/B7/b7.sh --revertir` (elimina el trabajo y mueve el script a `~/.claude/backups/`, no lo borra).
@@ -103,7 +103,7 @@ El venv del CLI solo después de confirmar que nadie lo usa: `grep -rl "openjarv
 **Rollback:** restaurar el respaldo.
 **Hipótesis a confirmar antes:** que Hermes no mantiene el daemon caliente a propósito. Si lo hace, el único costo es relanzarlo (segundos).
 
-## B10 — config-validator v2.1 (costo cero y privacidad reales)  (prioridad 1 tras B9) — PREPARADO Y PROBADO
+## B10 — config-validator v2.1 (costo cero y privacidad reales)  — ✅ APLICADO 13 nov 10:52 (v2.2: también funciona con el Python base de Hermes)
 **Qué:** sustituye `validate.py` y `SKILL.md` de `~/.hermes/skills/config-validator/` y añade `lista-blanca.json`. La v1 acepta cualquier modelo `custom`, no mira stt/tts/delegation/cron, su texto plano lo descarta Hermes y su `SKILL.md` afirma que avisa por Telegram (falso). La v2.1 valida todas las rutas, entrega `{"context"}` + buzón de Jarvis (**una vez por aviso distinto o cada 24 h**, no en cada sesión) + log.
 **No toca `config.yaml` ni requiere reinicio:** el hook ya existe con el mismo comando; la aprobación (`shell-hooks-allowlist.json`, clave evento+comando) sigue válida. `hermes hooks` mostrará "modificado desde la aprobación" (solo informativo).
 **Ver:** `bash ~/fable/propuestas/B10/b10.sh --analizar`

@@ -1,5 +1,11 @@
 # Evolución de FABLE (capa 7) — una línea por cambio importante, más reciente arriba
 
+## 2026-11-13 — v0.13 B10 y B7 APLICADOS
+- B10: validador v2.2 (añade caída a /usr/bin/python3 porque con el Python base de Hermes la v2.1 daba error de entorno; +3 pruebas, 34 OK). Instalado 10:52; `hermes hooks test on_session_start` → exit 0, sin salida al modelo, log escrito, buzón intacto. `hooks doctor`: aviso de mtime (esperado; re-aprobar es de Walter).
+- B7: trabajo `salud-fable` (0dd5ea349484). Ejecución real 11:00:06 → ok; aviso a Jarvis entregado; auditor avisó (leve) la tarea nueva sin congelar nada.
+- revision-diaria ejecutada a mano 10:53 → ok: B11 confirmado también ahí.
+- Corrección: chequeo.py decía "cron limpiar-navegadores hoy pausado" (texto fijo del 12 nov, falso); ahora remite a B5.
+
 ## 2026-11-13 — v0.12 B11 APLICADO: auditor de Hermes vuelve a vigilar
 - v1 (hermes_yaml) falló en la ejecución real: los cron usan el Python base de Hermes. v2 con `yaml_compat.py` (cae al python3-yaml del sistema) aplicada 07:49; planificador real 07:50:06 → auditor `ok`, en silencio, `congelado` conservado.
 - Pendiente de ver: revision-diaria (14 nov 08:00) y autoevaluacion-semanal (15 nov).

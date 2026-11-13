@@ -8,8 +8,8 @@ Antes de cada una compruebo que Hermes esté ocioso. Si algo sale mal, cada una 
 |---|---|---|---|---|
 | ✅ | **B11 APLICADO 13 nov 07:49** (auditor `ok` 07:50) reparar `auditor` y `revision-diaria` | **El auditor no vigila nada desde el 12 nov 12:40**. Lo causó mi A6 | Bajo: cambio de import; resultado idéntico comprobado | No |
 | 2 | **B12** reloj (`timedatectl set-local-rtc 0`) | Cada arranque, unas 5 h sin cron de vigilancia ni limpieza | Solo si en este equipo arranca Windows | No |
-| 3 | **B10** validador v2.1 | La v1 no valida de verdad y su ayuda dice cosas falsas | Bajo; no toca `config.yaml` | No |
-| 4 | **B7** salud FABLE cada hora → Jarvis | Que un fallo como el de B11 avise solo (hoy lo detectaría como CRÍTICO) | Bajo; sin modelo, costo cero | No |
+| ✅ | **B10 APLICADO 13 nov 10:52** validador v2.2 | La v1 no valida de verdad y su ayuda dice cosas falsas | Bajo; no toca `config.yaml` | No |
+| ✅ | **B7 APLICADO 13 nov 10:53** (1.er aviso real 11:00) salud FABLE cada hora → Jarvis | Que un fallo como el de B11 avise solo (hoy lo detectaría como CRÍTICO) | Bajo; sin modelo, costo cero | No |
 | 5 | **B8** desactivar MCP canva (o usted ejecuta `hermes mcp login canva`) | Falla cada ~5 min | Bajo | Gateway |
 | 6 | **B1** permisos 777 de skills | Higiene; hoy no es explotable | Mínimo | No |
 | — | B2 (FABLE en el SOUL) | Primero, prueba de Nivel 2 en el sandbox | — | — |

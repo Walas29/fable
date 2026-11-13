@@ -62,6 +62,37 @@ class ErrorEntorno(Exception):
     pass
 
 
+class _YamlInvalido(Exception):
+    problem_mark = None
+
+
+PY_SISTEMA = os.environ.get("CV_PY_SISTEMA", "/usr/bin/python3")
+_CONVERSOR = ("import sys,json\ntry:\n import yaml\nexcept ImportError:\n sys.exit(4)\n"
+              "try:\n d=yaml.safe_load(sys.stdin.read())\nexcept yaml.YAMLError as e:\n"
+              " m=getattr(e,'problem_mark',None); sys.stderr.write(str(m.line+1) if m else ''); sys.exit(3)\n"
+              "json.dump(d,sys.stdout,default=str)")
+
+
+def _cargador_sistema():
+    import subprocess
+
+    def cargar(f):
+        try:
+            r = subprocess.run([PY_SISTEMA, "-I", "-c", _CONVERSOR], input=f.read(), capture_output=True,
+                               text=True, timeout=20)
+        except (OSError, subprocess.SubprocessError) as e:
+            raise ErrorEntorno(f"dependencia faltante: ni PyYAML, ni hermes_yaml, ni {PY_SISTEMA} ({e.__class__.__name__})") from e
+        if r.returncode == 3:
+            e = _YamlInvalido()
+            if r.stderr.strip().isdigit():
+                e.problem_mark = type("M", (), {"line": int(r.stderr.strip()) - 1})()
+            raise e
+        if r.returncode != 0:
+            raise ErrorEntorno(f"dependencia faltante: ni PyYAML, ni hermes_yaml, ni PyYAML en {PY_SISTEMA}")
+        return json.loads(r.stdout)
+    return cargar
+
+
 def cargar_yaml(ruta: Path) -> dict:
     """PyYAML si está; si no, el cargador propio de Hermes (ruamel); si no, error de entorno."""
     if not ruta.exists():
@@ -76,8 +107,10 @@ def cargar_yaml(ruta: Path) -> dict:
             import hermes_yaml  # type: ignore
             loader = hermes_yaml.safe_load
             errores_parse = (Exception,)
-        except Exception as e:  # noqa: BLE001
-            raise ErrorEntorno(f"dependencia faltante: ni PyYAML ni hermes_yaml disponibles ({e.__class__.__name__})") from e
+        except Exception:  # noqa: BLE001
+            # v2.2 (13 nov): el Python BASE de Hermes no trae PyYAML, hermes_yaml ni ruamel (lección de B11).
+            # Último recurso: /usr/bin/python3 (python3-yaml de la distribución), resultado por JSON.
+            loader, errores_parse = _cargador_sistema(), (_YamlInvalido,)
     try:
         with open(ruta, encoding="utf-8") as f:
             datos = loader(f)

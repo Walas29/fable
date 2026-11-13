@@ -199,7 +199,7 @@ def chequear_procesos(inf: Informe) -> None:
         viejos = [p for p in harness if p["segundos"] > 1800]
         if viejos:
             inf.aviso(f"{len(viejos)} browser_harness.daemon con más de 30 min y 0 agentes activos: posibles navegadores huérfanos "
-                      f"(los limpia ~/.hermes/scripts/limpiar_navegadores.py; cron 'limpiar-navegadores' hoy pausado)")
+                      f"(el limpiador actual no cubre browser_harness.daemon; propuesta B5)")
     inf.secciones.append("\n".join(lineas))
 
 
