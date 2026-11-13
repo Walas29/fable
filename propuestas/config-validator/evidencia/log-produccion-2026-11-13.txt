@@ -1,0 +1,26 @@
+
+============================================================
+2026-11-13T01:02:17 | código 1
+CONFIG-VALIDATOR: 2 FALLO(S) de costo cero / privacidad
+  - FALLO fallback_providers[0]: PRIVACIDAD — 'gemini' entrena con los datos y esta ruta recibe datos sensibles (Términos de servicios no pagados: Google usa prompts y respuestas para mejorar productos y)
+  - FALLO tts.provider: PRIVACIDAD — 'gemini' entrena con los datos y esta ruta recibe datos sensibles (Términos de servicios no pagados: Google usa prompts y respuestas para mejorar productos y)
+  - AVISO model.default: privacidad de 'openrouter' desconocida y sin confirmar en la cuenta (El endpoint :free lo sirve 'Nvidia' sin política publicada. OpenRouter ofrece opt-out de e)
+  - AVISO fallback_providers[1]: privacidad de 'openrouter' desconocida y sin confirmar en la cuenta (El endpoint :free lo sirve 'Nvidia' sin política publicada. OpenRouter ofrece opt-out de e)
+  - AVISO fallback_providers[2]: 'groq' es gratis solo en su plan Free; falta confirmar que la cuenta está en ese plan y sin método de pago (Pendiente: Walter abre console.groq.com → Settings → Billing y confirma 'Free ti)
+  - AVISO auxiliary.approval: 'groq' es gratis solo en su plan Free; falta confirmar que la cuenta está en ese plan y sin método de pago (Pendiente: Walter abre console.groq.com → Settings → Billing y confirma 'Free ti)
+  - AVISO auxiliary.title_generation: 'groq' es gratis solo en su plan Free; falta confirmar que la cuenta está en ese plan y sin método de pago (Pendiente: Walter abre console.groq.com → Settings → Billing y confirma 'Free ti)
+  - AVISO auxiliary.mcp: 'groq' es gratis solo en su plan Free; falta confirmar que la cuenta está en ese plan y sin método de pago (Pendiente: Walter abre console.groq.com → Settings → Billing y confirma 'Free ti)
+  - AVISO stt.provider: 'groq' es gratis solo en su plan Free; falta confirmar que la cuenta está en ese plan y sin método de pago (Pendiente: Walter abre console.groq.com → Settings → Billing y confirma 'Free ti)
+  - AVISO providers.groq.default_model: 'groq' es gratis solo en su plan Free; falta confirmar que la cuenta está en ese plan y sin método de pago (Pendiente: Walter abre console.groq.com → Settings → Billing y confirma 'Free ti)
+rutas auditadas:
+  model.default: openrouter / nvidia/nemotron-3-ultra-550b-a55b:free
+  fallback_providers[0]: gemini / gemini-3.8-flash
+  fallback_providers[1]: openrouter / nvidia/nemotron-3.5-lightning:free
+  fallback_providers[2]: groq / qwen/qwen3.8-27b
+  auxiliary.approval: groq / qwen/qwen3.8-27b
+  auxiliary.title_generation: groq / qwen/qwen3.8-27b
+  auxiliary.mcp: groq / qwen/qwen3.8-27b
+  delegation: hereda de model.* (sin modelo propio)
+  stt.provider: groq / whisper-large-v3-turbo
+  tts.provider: gemini / gemini-3.1-flash-tts-preview
+  providers.groq.default_model: groq / qwen/qwen3.8-27b

@@ -196,6 +196,9 @@ def evaluar_ruta(res: Resultado, lista: dict, hoy: date, ruta: str, provider: st
         d = dias_desde(prov.get("verificado", ""), hoy)
         if d is None or d > max_dias:
             res.fallo(f"{ruta}: evidencia del proveedor '{pid}' vencida o sin fecha: revalidar")
+        if prov.get("requiere_cuenta") and not prov.get("cuenta_confirmada"):
+            res.aviso(f"{ruta}: '{pid}' es gratis solo en su plan {prov.get('plan', 'Free')}; falta confirmar que la cuenta "
+                      f"está en ese plan y sin método de pago ({prov.get('cuenta_nota', '')[:80]})")
     else:
         res.fallo(f"{ruta}: proveedor '{pid}' con costo '{costo}' no reconocido")
     # ---- PRIVACIDAD (independiente del costo)

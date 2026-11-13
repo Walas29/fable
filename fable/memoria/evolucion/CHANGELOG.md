@@ -1,5 +1,13 @@
 # Evolución de FABLE (capa 7) — una línea por cambio importante, más reciente arriba
 
+## 2026-11-13 — v0.7 Dictamen 2 del config-validator (Groq corregido, bloqueo real, pruebas negativas)
+- **Corrección de error propio:** Groq tiene plan Free con `qwen/qwen3.8-27b` y Whisper (pestañas leídas en el DOM); límites Free y Developer registrados con fecha. Groq pasa a gratis-verificado con AVISO hasta que Walter confirme el plan de su cuenta (`cuenta_confirmada`).
+- Evidencia oficial: subir a Developer exige método de pago (no automático); Spend Limits solo en pago; Model Permissions "Only Allow" = 403 real.
+- Hecho comprobado en código: ningún hook de Hermes bloquea inferencias (`_BLOCKING_EVENTS={"pre_tool_call"}`, `pre_llm_call` solo contexto, `pre_api_request` ignora el resultado); iron-proxy no instalado.
+- `guardia.py` + `test_bloqueo.py` (12 negativas): proveedor desconocido/pago/no listado/vencido no recibe petición; costo y sensibles por separado. `test_validate.py` 26/26.
+- Hallazgo: `DEEPSEEK_API_KEY` presente en `~/.hermes/.env` (proveedor de pago, sin ruta configurada).
+- Config real 13 nov: 2 fallos (Gemini) + 8 avisos. `docs/config-validator-dictamen-2.md`.
+
 ## 2026-11-12 — v0.6 config-validator v2 y revisión de B1 (rama `fase-0-cimiento`)
 - B1 revisado por FABLE 5.1: APROBADO (reproducción con ruta con espacio, enlace roto y 644; stderr limpio; hook por ruta directa confirmado).
 - `propuestas/config-validator/`: `validate.py` v2 (11 rutas, lista blanca con evidencia, costo ≠ privacidad, fallo seguro, sin claves, entrega JSON+buzón+log), `lista-blanca.json` (16 proveedores), `test_validate.py` (24 pruebas OK), `evidencia/` (ejecución contra la config real: 8 fallos, 2 avisos).

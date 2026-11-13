@@ -1,5 +1,7 @@
 # Auditoría y corrección del config-validator de Hermes
 
+> **Actualizado el 13 nov 2026:** la clasificación de Groq de este documento ("no verificado como gratuito") era un **error mío**: la página oficial tiene una pestaña *Free Plan Limits* que cubre `qwen/qwen3.8-27b` y Whisper. Corrección, límites Free/Developer, análisis de bloqueo real y pruebas negativas en **`docs/config-validator-dictamen-2.md`**. Las cifras de §4 (8 fallos) pasan a 2 fallos + 8 avisos.
+
 Fecha: 12 nov 2026 · Auditor: FABLE 5.1 (Claude Code) · Estado: **CORREGIDO, PENDIENTE DE AUTORIZACIÓN** (instalar en `~/.hermes` es Nivel 3).
 Entregables: `propuestas/config-validator/validate.py` (v2), `lista-blanca.json`, `test_validate.py` (24 pruebas), `evidencia/` (ejecución contra la configuración real). Original conservado en `hermes/skills/config-validator/validate.py`.
 

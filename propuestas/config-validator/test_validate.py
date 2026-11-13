@@ -42,11 +42,24 @@ class TestCosto(unittest.TestCase):
         self.assertEqual(f, [], f)
         self.assertTrue(any("privacidad de 'openrouter' desconocida" in x for x in a), a)
 
-    def test_groq_por_custom_NO_se_acepta(self):
+    def test_groq_modelo_del_plan_free_pasa_con_aviso_de_cuenta(self):
         c = cfg(providers={"groq": {"api": "https://api.groq.com/openai/v1", "key_env": "GROQ_API_KEY"}},
                 fallback_providers=[{"provider": "custom:groq", "model": "qwen/qwen3.8-27b"}])
+        f, a = fallos(c)
+        self.assertFalse(any("fallback_providers[0]" in x for x in f), f)
+        self.assertTrue(any("fallback_providers[0]" in x and "plan Free" in x for x in a), a)
+
+    def test_groq_por_custom_NO_acepta_cualquier_modelo(self):
+        c = cfg(providers={"groq": {"api": "https://api.groq.com/openai/v1", "key_env": "GROQ_API_KEY"}},
+                fallback_providers=[{"provider": "custom:groq", "model": "llama-3.3-70b-versatile"}])
         f, _ = fallos(c)
-        self.assertTrue(any("fallback_providers[0]" in x and "NO VERIFICADO" in x for x in f), f)
+        self.assertTrue(any("fallback_providers[0]" in x and "NO está en la lista blanca" in x for x in f), f)
+
+    def test_groq_cuenta_confirmada_quita_el_aviso(self):
+        lista = json.loads(json.dumps(LISTA)); lista["proveedores"]["groq"]["cuenta_confirmada"] = True
+        c = cfg(fallback_providers=[{"provider": "groq", "model": "qwen/qwen3.8-27b"}])
+        f, a = fallos(c, lista)
+        self.assertFalse(any("fallback_providers[0]" in x for x in f + a), f + a)
 
     def test_modelo_de_pago(self):
         f, _ = fallos(cfg(fallback_providers=[{"provider": "openai", "model": "gpt-5.5"}]))
@@ -85,8 +98,9 @@ class TestPrivacidad(unittest.TestCase):
     def test_stt_y_tts_son_rutas_sensibles(self):
         c = cfg(stt={"enabled": True, "provider": "groq", "groq": {"model": "whisper-large-v3-turbo"}},
                 tts={"provider": "gemini", "gemini": {"model": "gemini-3.1-flash-tts-preview"}})
-        f, _ = fallos(c)
-        self.assertTrue(any("stt.provider" in x and "NO VERIFICADO" in x for x in f), f)
+        f, a = fallos(c)
+        self.assertTrue(any("stt.provider" in x and "plan Free" in x for x in a), a)
+        self.assertFalse(any("stt.provider" in x for x in f), f)
         self.assertTrue(any("tts.provider" in x and "PRIVACIDAD" in x for x in f), f)
 
 
@@ -113,7 +127,7 @@ class TestRutasYDesconocidos(unittest.TestCase):
         self.assertTrue(any("mi_agente.model" in x and "DESCONOCIDA" in x for x in f), f)
 
     def test_delegation_y_cron_jobs(self):
-        c = cfg(delegation={"model": "qwen/qwen3.8-27b", "provider": "groq"})
+        c = cfg(delegation={"model": "llama-3.3-70b-versatile", "provider": "groq"})
         jobs = [{"name": "noche", "model": "gpt-5.5", "provider": "openai"}]
         f, _ = fallos(c, jobs=jobs)
         self.assertTrue(any(x.startswith("delegation:") for x in f), f)
@@ -173,8 +187,9 @@ class TestEntornoYSalida(unittest.TestCase):
              "providers:\n  groq:\n    api: https://api.groq.com/openai/v1\n    key_env: GROQ_API_KEY\n    api_key: gsk_SECRETOSECRETOSECRETO12345678\n    default_model: qwen/qwen3.8-27b\n"
              "approvals: {mode: smart, timeout: 1800}\nskills: {guard_agent_created: true}\n")
         rc, out, err, buzon, log = self.ejecutar(y, {"OPENROUTER_API_KEY": "sk-or-v1-ENVSECRETO0000000000000000"})
-        self.assertEqual(rc, 1)
+        self.assertIn(rc, (0, 1))  # hay avisos (Groq plan Free sin confirmar); lo que se prueba es que nada se filtra
         todo = out + err + "".join(buzon) + log
+        self.assertIn("plan Free", err)
         for s in ("SECRETOSECRETO", "ENVSECRETO"):
             self.assertNotIn(s, todo)
 
