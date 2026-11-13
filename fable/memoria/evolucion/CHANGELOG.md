@@ -1,5 +1,11 @@
 # Evolución de FABLE (capa 7) — una línea por cambio importante, más reciente arriba
 
+## 2026-11-13 — v0.8 B9 preparado (Gemini fuera de rutas sensibles)
+- `propuestas/B9/b9.sh` (analizar/aplicar con FABLE_B9_OK/verificar/revertir): quita Gemini del fallback (Groq primero, OpenRouter después) y cambia tts.provider gemini→edge; reemplazo por bloques exactos, respaldo doble, valida el YAML y corre el validador v2.
+- Probado sobre copia de config.yaml (scratchpad): aplicar → 0 fallos del validador y 0 menciones de gemini; revertir → config idéntica; sin autorización → código 2.
+- edge reclasificado: gratis-verificado (sin cuenta ni clave = sin cobro posible), privacidad desconocida → AVISO.
+- Groq plan Free confirmado en la cuenta el 13 nov. docs/B9-gemini.md.
+
 ## 2026-11-13 — v0.7 Dictamen 2 del config-validator (Groq corregido, bloqueo real, pruebas negativas)
 - **Corrección de error propio:** Groq tiene plan Free con `qwen/qwen3.8-27b` y Whisper (pestañas leídas en el DOM); límites Free y Developer registrados con fecha. Groq pasa a gratis-verificado con AVISO hasta que Walter confirme el plan de su cuenta (`cuenta_confirmada`).
 - Evidencia oficial: subir a Developer exige método de pago (no automático); Spend Limits solo en pago; Model Permissions "Only Allow" = 403 real.

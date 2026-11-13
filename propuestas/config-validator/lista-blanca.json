@@ -223,13 +223,14 @@
       "modelos": {}
     },
     "edge": {
-      "costo": "no-verificado",
+      "costo": "gratis-verificado",
       "privacidad": "desconocida",
-      "privacidad_nota": "edge-tts usa un servicio interno de Microsoft Edge sin contrato, sin precio publicado ni términos (README oficial del proyecto). Solo apto para texto no sensible y sin garantía de continuidad.",
+      "privacidad_nota": "edge-tts usa el servicio interno de voz de Microsoft Edge SIN cuenta ni clave API: no existe mecanismo de cobro, así que el costo cero es verificable por ausencia de facturación. El texto a sintetizar sí viaja a Microsoft (sin contrato); privacidad desconocida → AVISO, no apto para datos sensibles. Para privacidad total: TTS local (requiere instalar un motor, Nivel 3).",
       "confirmado_por_walter": false,
-      "verificado": "2026-11-12",
+      "verificado": "2026-11-13",
       "fuente": [
-        "github.com/rany2/edge-tts (README: sin coste, límites ni términos documentados)"
+        "github.com/rany2/edge-tts (sin auth, sin cuenta, sin coste)",
+        "config_defaults de Hermes: 'edge' es el provider TTS por defecto (free)"
       ],
       "cualquier_modelo": true,
       "modelos": {}

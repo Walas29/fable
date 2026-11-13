@@ -21,24 +21,11 @@ FABLE_B1_OK=1 bash ~/fable/propuestas/B1/permisos-b1.sh --aplicar
 **Rollback:** `bash ~/fable/propuestas/B1/permisos-b1.sh --revertir ~/.claude/backups/permisos-hermes-<fecha>.txt`
 **Riesgo:** mínimo; conserva los bits de ejecución y no toca enlaces. Probado en copia local: aplicar 7/7 y revertir al estado exacto.
 
-## B9 — Gemini gratis fuera del primer fallback  (prioridad 2, privacidad)
+## B9 — Retirar Gemini de las rutas sensibles (fallback + TTS)  (prioridad 1: único FALLO activo)
 
-**Qué:** `fallback_providers` de `~/.hermes/config.yaml` (línea ~2400) pone `gemini-3.8-flash` primero. Términos oficiales del nivel gratis: Google usa prompts/respuestas para mejorar productos y pueden revisarlos humanos. Hermes maneja datos de negocio y una bóveda con acceso a dinero real.
-**Respaldo:** `cp -p ~/.hermes/config.yaml ~/.claude/backups/config.yaml.$(date +%Y%m%d-%H%M%S).pre-B9`
-**Instalar (edición manual del bloque, dejando Groq primero y Gemini último):**
-```yaml
-fallback_providers:
-  - provider: custom:groq
-    model: qwen/qwen3.8-27b
-  - provider: openrouter
-    model: nvidia/nemotron-3.5-lightning:free
-  - provider: gemini
-    model: gemini-3.8-flash
-```
-Antes, Walter activa **Zero Data Retention** en console.groq.com → Data Controls (ajuste de su cuenta; FABLE no puede hacerlo).
-**Aplicar:** Hermes relee `config.yaml` al reiniciar el gateway: `systemctl --user restart hermes-gateway` (corta turnos en curso; hacerlo con Hermes ocioso). El `auditor` avisará "config.yaml cambió" y congelará `sesion-reposo` si no está ya congelada: después, `hermes-reanudar` o `python3 ~/.hermes/scripts/auditor.py --aceptar` para aceptar el nuevo estado como bueno.
-**Verificar:** `hermes status` muestra el modelo principal; `grep -n -A6 '^fallback_providers' ~/.hermes/config.yaml` muestra el orden nuevo; una pregunta por Jarvis responde.
-**Rollback:** restaurar el respaldo y reiniciar el gateway.
+**Qué:** Gemini gratis entrena con los datos y es el primer fallback de razonamiento y el TTS de Hermes. B9 lo quita de ambos: fallback pasa a Groq (no entrena) + OpenRouter; `tts.provider` gemini→edge. Detalle y prueba: `docs/B9-gemini.md`.
+**Instalar:** `FABLE_B9_OK=1 bash ~/fable/propuestas/B9/b9.sh --aplicar` + `systemctl --user restart hermes-gateway` + `auditor.py --aceptar`. **Rollback:** `b9.sh --revertir <bak>`.
+**Probado** sobre copia: validador a 0 fallos; revertir deja la config idéntica.
 
 ## B2 — FABLE dentro de Hermes (SOUL.md)  (prioridad 3)
 
