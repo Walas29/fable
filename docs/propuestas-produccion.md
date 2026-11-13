@@ -104,10 +104,13 @@ El venv del CLI solo después de confirmar que nadie lo usa: `grep -rl "openjarv
 **Rollback:** restaurar el respaldo.
 **Hipótesis a confirmar antes:** que Hermes no mantiene el daemon caliente a propósito. Si lo hace, el único costo es relanzarlo (segundos).
 
-## B10 — config-validator v2 (costo cero y privacidad reales)  (prioridad 2, junto a B9)
-
-**Qué:** el validador actual acepta cualquier modelo de Groq por ser `custom`, no mira `stt`/`tts`/`delegation`/`cron`, y su alerta no llega a nadie (Hermes parsea el stdout del hook como JSON). La v2 valida 11 rutas contra `lista-blanca.json` con evidencia fechada, separa costo de privacidad y entrega por `{"context"}` + buzón de Jarvis + log. 24 pruebas. Contra la config real: 8 fallos (6 Groq no verificado, 2 Gemini entrena).
-**Detalle e instalación:** `docs/config-validator-auditoria.md` §6. **Rollback:** restaurar `validate.py.pre-B10`.
+## B10 — config-validator v2.1 (costo cero y privacidad reales)  (prioridad 1 tras B9) — PREPARADO Y PROBADO
+**Qué:** sustituye `validate.py` y `SKILL.md` de `~/.hermes/skills/config-validator/` y añade `lista-blanca.json`. La v1 acepta cualquier modelo `custom`, no mira stt/tts/delegation/cron, su texto plano lo descarta Hermes y su `SKILL.md` afirma que avisa por Telegram (falso). La v2.1 valida todas las rutas, entrega `{"context"}` + buzón de Jarvis (**una vez por aviso distinto o cada 24 h**, no en cada sesión) + log.
+**No toca `config.yaml` ni requiere reinicio:** el hook ya existe con el mismo comando; la aprobación (`shell-hooks-allowlist.json`, clave evento+comando) sigue válida. `hermes hooks` mostrará "modificado desde la aprobación" (solo informativo).
+**Ver:** `bash ~/fable/propuestas/B10/b10.sh --analizar`
+**Instalar:** `FABLE_B10_OK=1 bash ~/fable/propuestas/B10/b10.sh --aplicar` (corre las pruebas antes, respalda el directorio en tar, instala, verifica con los dos intérpretes posibles).
+**Rollback:** `bash ~/fable/propuestas/B10/b10.sh --revertir ~/.claude/backups/config-validator.<fecha>.pre-B10.tar.gz`
+**Probado sobre copia (13 nov):** sin autorización → código 2; aplicar → 6/6 OK; revertir → idéntico en contenido y permisos; hook simulado con PATH del gateway y config con FALLO → JSON válido en 2 sesiones y 1 solo aviso en el buzón. Con la config real hoy: código 0 (3 AVISOS) → no escribe en el buzón ni en el contexto. Duración 0,13 s (límite del hook 10 s). 31 pruebas + 12 negativas OK.
 
 ## B8 — MCP canva  (prioridad 9, ruido)
 

@@ -1,5 +1,12 @@
 # Evolución de FABLE (capa 7) — una línea por cambio importante, más reciente arriba
 
+## 2026-11-13 — v0.10 B10 preparado (validador v2.1 listo para instalar)
+- `validate.py` v2.1: antirrepetición del buzón (aviso nuevo o cada 24 h; el `{"context"}` sigue en cada sesión). 31 pruebas OK (+5).
+- `SKILL.md` v2 (el instalado describe la v1 y dice que avisa por Telegram: falso). `propuestas/B10/b10.sh` analizar/aplicar(FABLE_B10_OK)/verificar/revertir, probado sobre copia: idéntico al revertir.
+- Comprobado: la v2 funciona con el Python del sistema (PyYAML) y con el de Hermes (hermes_yaml); 0,13 s. La aprobación del hook es por evento+comando: no se re-aprueba.
+- Post-B9: gateway estable; los avisos "Nous" del log ya existían antes (cadena auto de auxiliares), no los causó B9.
+- Error propio: 4 entradas en el log real del validador por verificar sin `--sin-log` (trampa #24).
+
 ## 2026-11-13 — v0.9 B9 APLICADO en producción (primer cambio Nivel 3)
 - Autorización: "Sí, aplica B9". `b9.sh --aplicar` → código 0; gateway reiniciado (PID 1639 → 15742, /health 200); `auditor.py --aceptar`.
 - Resultado: sin `provider: gemini`; fallback Groq → OpenRouter; tts edge. Validador v2 sobre la config real: 0 FALLOS, 3 AVISOS (privacidad OpenRouter/Edge). Jarvis sin reinicio. `sesion-reposo` sigue pausado (C3).

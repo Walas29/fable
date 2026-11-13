@@ -210,5 +210,59 @@ class TestEntornoYSalida(unittest.TestCase):
         self.assertEqual(rc, 0); self.assertEqual(out, ""); self.assertEqual(buzon, [])
 
 
+class TestAntirrepeticion(unittest.TestCase):
+    """v2.1: el hook corre en cada sesión; el buzón de Jarvis no debe repetir el mismo aviso."""
+    GEMINI = ("model:\n  default: nvidia/nemotron-3-ultra-550b-a55b:free\n  provider: openrouter\nfallback_providers:\n"
+              "  - provider: gemini\n    model: gemini-3.8-flash\napprovals: {mode: smart, timeout: 1800}\nskills: {guard_agent_created: true}\n")
+    OTRO = GEMINI.replace("timeout: 1800", "timeout: 5")  # añade un FALLO distinto -> texto distinto
+
+    def setUp(self):
+        self._t = tempfile.TemporaryDirectory(); self.t = Path(self._t.name)
+        (self.t / "buzon").mkdir()
+
+    def tearDown(self):
+        self._t.cleanup()
+
+    def correr(self, config: str, estado: str | None = None):
+        (self.t / "config.yaml").write_text(config)
+        env = {**os.environ, "HERMES_HOME": str(self.t), "HERMES_CONFIG": str(self.t / "config.yaml"),
+               "CV_LOG": str(self.t / "log.txt"), "CV_BUZON": str(self.t / "buzon"), "CV_JOBS": str(self.t / "no.json"),
+               "CV_LISTA_BLANCA": str(AQUI / "lista-blanca.json"), "CV_HOY": "2026-11-12",
+               "CV_ESTADO": str(self.t / "estado.json") if estado is None else estado}
+        p = subprocess.run([sys.executable, "-I", str(AQUI / "validate.py")], capture_output=True, text=True, env=env, timeout=60)
+        return p.returncode, p.stdout, len(list((self.t / "buzon").glob("*.txt")))
+
+    def test_mismo_fallo_dos_sesiones_un_solo_aviso_pero_contexto_siempre(self):
+        rc1, out1, n1 = self.correr(self.GEMINI)
+        rc2, out2, n2 = self.correr(self.GEMINI)
+        self.assertEqual((rc1, rc2), (1, 1)); self.assertEqual((n1, n2), (1, 1))
+        self.assertIn("context", json.loads(out2))  # el modelo de la sesión lo sigue viendo
+
+    def test_fallo_distinto_avisa_de_nuevo(self):
+        self.correr(self.GEMINI)
+        import time; time.sleep(1.1)  # nombres de archivo del buzón tienen resolución de segundos
+        _, _, n = self.correr(self.OTRO)
+        self.assertEqual(n, 2)
+
+    def test_pasadas_24h_avisa_de_nuevo(self):
+        self.correr(self.GEMINI)
+        e = json.loads((self.t / "estado.json").read_text()); e["ts"] -= 24 * 3600 + 1
+        (self.t / "estado.json").write_text(json.dumps(e))
+        import time; time.sleep(1.1)
+        _, _, n = self.correr(self.GEMINI)
+        self.assertEqual(n, 2)
+
+    def test_estado_corrupto_avisa(self):
+        (self.t / "estado.json").write_text("{no es json")
+        _, _, n = self.correr(self.GEMINI)
+        self.assertEqual(n, 1)
+
+    def test_estado_vacio_desactiva_antirrepeticion(self):
+        self.correr(self.GEMINI, estado="")
+        import time; time.sleep(1.1)
+        _, _, n = self.correr(self.GEMINI, estado="")
+        self.assertEqual(n, 2)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

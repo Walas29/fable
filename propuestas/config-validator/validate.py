@@ -17,7 +17,10 @@ Sustituye al validate.py del 30 oct 2026. Cambios de fondo:
 
 Códigos de salida: 0 todo bien (puede haber AVISOS) · 1 FALLOS de política · 2 error de entorno.
 Variables (para pruebas, no hace falta tocarlas en producción):
-  HERMES_CONFIG, CV_LISTA_BLANCA, CV_LOG, CV_BUZON (dir; vacío = sin buzón), CV_JOBS (jobs.json), CV_HOY (AAAA-MM-DD)
+  HERMES_CONFIG, CV_LISTA_BLANCA, CV_LOG, CV_BUZON (dir; vacío = sin buzón), CV_JOBS (jobs.json), CV_HOY (AAAA-MM-DD),
+  CV_ESTADO (json de antirrepetición del buzón; vacío = avisar siempre)
+Antirrepetición (v2.1, 13 nov): el hook corre en CADA sesión de Hermes (cada orden de voz abre una).
+El {"context"} se entrega siempre; el buzón de Jarvis solo si el texto cambió o pasaron 24 h.
 """
 from __future__ import annotations
 
@@ -36,6 +39,8 @@ LISTA = Path(os.environ.get("CV_LISTA_BLANCA", AQUI / "lista-blanca.json"))
 LOG = Path(os.environ.get("CV_LOG", HERMES / "logs" / "config-validator.log"))
 BUZON = os.environ.get("CV_BUZON", str(Path.home() / ".openjarvis" / "avisos"))
 JOBS = Path(os.environ.get("CV_JOBS", HERMES / "cron" / "jobs.json"))
+ESTADO = os.environ.get("CV_ESTADO", str(HERMES / "logs" / "config-validator.estado.json"))
+REAVISO_SEG = 24 * 3600
 
 AUX_CONOCIDAS = {"vision", "web_extract", "tts_audio_tags", "title_generation", "session_search",
                  "compression", "background_review", "approval", "mcp", "review"}
@@ -340,6 +345,38 @@ def _get(d: dict, *ks):
 
 
 # ------------------------------------------------------------------ entrega
+def _huella(texto: str) -> str:
+    import hashlib
+    return hashlib.sha256(texto.encode("utf-8")).hexdigest()
+
+
+def _toca_avisar(texto: str) -> bool:
+    """True si el buzón debe recibir este texto: distinto del último aviso o último aviso hace >24 h.
+    Ante cualquier duda (sin estado, estado ilegible) avisa: fallo seguro hacia avisar."""
+    if not ESTADO:
+        return True
+    try:
+        d = json.loads(Path(ESTADO).read_text(encoding="utf-8"))
+        if d.get("huella") != _huella(texto):
+            return True
+        return (datetime.now().timestamp() - float(d.get("ts", 0))) >= REAVISO_SEG
+    except (OSError, ValueError, TypeError):
+        return True
+
+
+def _marcar_avisado(texto: str) -> None:
+    if not ESTADO:
+        return
+    try:
+        p = Path(ESTADO)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        tmp = p.with_suffix(".tmp")
+        tmp.write_text(json.dumps({"huella": _huella(texto), "ts": datetime.now().timestamp()}), encoding="utf-8")
+        os.replace(tmp, p)
+    except OSError:
+        print("config-validator: no se pudo guardar el estado de antirrepetición", file=sys.stderr)
+
+
 def entregar(res: Resultado | None, error: str | None, hoy: date, *, con_buzon: bool = True, con_log: bool = True) -> int:
     ahora = datetime.now().isoformat(timespec="seconds")
     if error:
@@ -364,9 +401,10 @@ def entregar(res: Resultado | None, error: str | None, hoy: date, *, con_buzon: 
         # 1) Hermes solo entiende JSON: {"context": ...} llega al modelo de la sesión.
         print(json.dumps({"context": "[config-validator] " + texto.replace("\n", " | ")}, ensure_ascii=False))
         # 2) Buzón de Jarvis: lo lee en voz alta y lo manda a Telegram (Hermes no tiene Telegram).
-        if con_buzon and BUZON and Path(BUZON).is_dir():
+        if con_buzon and BUZON and Path(BUZON).is_dir() and _toca_avisar(texto):
             try:
                 (Path(BUZON) / f"{datetime.now():%Y%m%d-%H%M%S}-config-validator.txt").write_text(texto, encoding="utf-8")
+                _marcar_avisado(texto)
             except OSError:
                 print("config-validator: no se pudo escribir en el buzón", file=sys.stderr)
     # 3) stderr: legible en el log del gateway
