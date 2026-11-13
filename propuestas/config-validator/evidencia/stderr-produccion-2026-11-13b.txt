@@ -1,0 +1,5 @@
+CONFIG-VALIDATOR: 2 FALLO(S) de costo cero / privacidad
+  - FALLO fallback_providers[0]: PRIVACIDAD — 'gemini' entrena con los datos y esta ruta recibe datos sensibles (Términos de servicios no pagados: Google usa prompts y respuestas para mejorar productos y)
+  - FALLO tts.provider: PRIVACIDAD — 'gemini' entrena con los datos y esta ruta recibe datos sensibles (Términos de servicios no pagados: Google usa prompts y respuestas para mejorar productos y)
+  - AVISO model.default: privacidad de 'openrouter' desconocida y sin confirmar en la cuenta (El endpoint :free lo sirve 'Nvidia' sin política publicada. OpenRouter ofrece opt-out de e)
+  - AVISO fallback_providers[1]: privacidad de 'openrouter' desconocida y sin confirmar en la cuenta (El endpoint :free lo sirve 'Nvidia' sin política publicada. OpenRouter ofrece opt-out de e)

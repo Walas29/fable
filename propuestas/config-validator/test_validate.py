@@ -21,6 +21,10 @@ import validate as v  # noqa: E402
 HOY = date(2026, 11, 12)
 LISTA = json.loads((AQUI / "lista-blanca.json").read_text())
 
+def _sin_confirmar():
+    l = json.loads(json.dumps(LISTA)); l["proveedores"]["groq"]["cuenta_confirmada"] = False; return l
+
+
 BASE = {
     "model": {"default": "nvidia/nemotron-3-ultra-550b-a55b:free", "provider": "openrouter"},
     "approvals": {"mode": "smart", "timeout": 1800},
@@ -45,7 +49,7 @@ class TestCosto(unittest.TestCase):
     def test_groq_modelo_del_plan_free_pasa_con_aviso_de_cuenta(self):
         c = cfg(providers={"groq": {"api": "https://api.groq.com/openai/v1", "key_env": "GROQ_API_KEY"}},
                 fallback_providers=[{"provider": "custom:groq", "model": "qwen/qwen3.8-27b"}])
-        f, a = fallos(c)
+        f, a = fallos(c, _sin_confirmar())
         self.assertFalse(any("fallback_providers[0]" in x for x in f), f)
         self.assertTrue(any("fallback_providers[0]" in x and "plan Free" in x for x in a), a)
 
@@ -98,7 +102,7 @@ class TestPrivacidad(unittest.TestCase):
     def test_stt_y_tts_son_rutas_sensibles(self):
         c = cfg(stt={"enabled": True, "provider": "groq", "groq": {"model": "whisper-large-v3-turbo"}},
                 tts={"provider": "gemini", "gemini": {"model": "gemini-3.1-flash-tts-preview"}})
-        f, a = fallos(c)
+        f, a = fallos(c, _sin_confirmar())
         self.assertTrue(any("stt.provider" in x and "plan Free" in x for x in a), a)
         self.assertFalse(any("stt.provider" in x for x in f), f)
         self.assertTrue(any("tts.provider" in x and "PRIVACIDAD" in x for x in f), f)
@@ -187,9 +191,8 @@ class TestEntornoYSalida(unittest.TestCase):
              "providers:\n  groq:\n    api: https://api.groq.com/openai/v1\n    key_env: GROQ_API_KEY\n    api_key: gsk_SECRETOSECRETOSECRETO12345678\n    default_model: qwen/qwen3.8-27b\n"
              "approvals: {mode: smart, timeout: 1800}\nskills: {guard_agent_created: true}\n")
         rc, out, err, buzon, log = self.ejecutar(y, {"OPENROUTER_API_KEY": "sk-or-v1-ENVSECRETO0000000000000000"})
-        self.assertIn(rc, (0, 1))  # hay avisos (Groq plan Free sin confirmar); lo que se prueba es que nada se filtra
+        self.assertIn(rc, (0, 1))  # lo que se prueba es que NINGÚN secreto se filtra, pase lo que pase
         todo = out + err + "".join(buzon) + log
-        self.assertIn("plan Free", err)
         for s in ("SECRETOSECRETO", "ENVSECRETO"):
             self.assertNotIn(s, todo)
 

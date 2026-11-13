@@ -79,3 +79,14 @@ Código **1** · **2 FALLOS**: `fallback_providers[0]` (Gemini entrena, primer f
 - Ocurrencias desde el 30 oct: 1 fallo por `yaml`; 0 avisos "stdout was not valid JSON" (nunca llegó a imprimir).
 - **Reinicios:** la lista de arranques muestra que el equipo se apagó y reinició (último arranque 13 nov 00:56; el reloj del sistema arranca ~5 h adelantado y NTP lo corrige, por eso algunos sellos del journal se cruzan). Los PIDs 3347 (Jarvis) y 1655 (gateway) que figuran en documentos anteriores pertenecen al arranque del 12 nov; los actuales son Jarvis 4026 y gateway 1628. El ledger de Hermes anota que el gateway 1655 terminó "UNCLEANLY" (último latido 15:25 del 12 nov); mi última acción sobre procesos fue la batería del sandbox a las 13:46, cuya prueba PROD02 verificó el gateway vivo al terminar. Lo señalo para que Walter lo tenga en cuenta (posible OOM con 1,8 GB libres), sin atribuirlo a nada en concreto.
 - Ambos servicios están `active` tras el reinicio; `~/.hermes` sin cambios de configuración ni código por mi parte (solo salidas de los propios cron de Hermes).
+
+## 10. Plan de la cuenta de Groq — CONFIRMADO (13 nov 2026, cuenta real de Walter, solo lectura)
+Leído en `console.groq.com` con la sesión de Walter (Claude in Chrome; no se modificó nada):
+- **`settings/billing/plans`: "Free · Current Plan".** El upgrade a Developer aparece "temporarily unavailable due to high demand" (hoy ni siquiera es posible subir de plan).
+- **`settings/billing/manage` redirige a `plans`:** no hay panel de método de pago que gestionar → sin tarjeta conectada → sin facturación posible.
+- **`settings/limits` (límites reales de la organización) coinciden con la tabla Free:** `qwen/qwen3.8-27b` 30 RPM / 1K RPD / 8K TPM / 200K TPD; `whisper-large-v3` y `-turbo` 20 RPM / 2K RPD / 7.2K ASH / 28.8K ASD. (También `allam-2-7b` y los `gpt-oss`; Hermes solo usa qwen y whisper.)
+- **Model Permissions** ("Allow or Block Models") está disponible y **sin restricción activa** — el bloqueo real recomendado aún no está puesto.
+
+**Efecto en la lista blanca:** `groq.cuenta_confirmada = true` (13 nov). Las 6 rutas de Groq pasan de AVISO a limpias. **Resultado del validador contra la config real: 2 FALLOS (Gemini en `fallback_providers[0]` y `tts.provider`) + 2 AVISOS (OpenRouter, privacidad desconocida).** Groq ya no genera ninguna alerta.
+
+**Conclusión:** Groq es, hoy, costo cero verificado y confirmado para Walter, con contrato que prohíbe entrenar (SA §4.2). Queda, como mejora opcional, activar Model Permissions → Only Allow (bloqueo real) y, por privacidad, el ajuste ZDR. El único FALLO de costo-cero/privacidad activo en toda la configuración es **Gemini como fallback y TTS (B9)**.

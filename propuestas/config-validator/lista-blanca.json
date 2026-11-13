@@ -128,8 +128,8 @@
       "costo": "gratis-verificado",
       "plan": "Free",
       "requiere_cuenta": true,
-      "cuenta_confirmada": false,
-      "cuenta_nota": "Pendiente: Walter abre console.groq.com → Settings → Billing y confirma 'Free tier' sin método de pago. Entonces cuenta_confirmada: true y fecha.",
+      "cuenta_confirmada": true,
+      "cuenta_nota": "Confirmado el 13 nov 2026 en la cuenta de Walter (Chrome, solo lectura): plan 'Free · Current Plan'; el upgrade a Developer aparece 'temporarily unavailable'; Settings→Billing→Manage redirige a Plans (no hay método de pago que gestionar); los límites de la organización coinciden con la tabla Free (qwen/qwen3.8-27b 30/1K/8K/200K; whisper 20/2K/7.2K/28.8K). Sin facturación posible sin tarjeta.",
       "privacidad": "contrato-no-entrena",
       "privacidad_nota": "Services Agreement §4.2: Groq no puede usar Inputs/Outputs para entrenar; sin retención por defecto; ZDR activable (ajuste de cuenta, independiente del plan y de los límites).",
       "confirmado_por_walter": false,
@@ -204,7 +204,8 @@
           "fuente": "Free Plan Limits: 30 RPM, 1K RPD, 8K TPM, 200K TPD"
         }
       },
-      "modelos_excluidos_nota": "llama-3.3-70b-versatile y llama-3.1-8b-instant NO aparecen en la tabla Free (en docs/models figuran como Enterprise / contact sales): cualquier modelo fuera de esta lista falla."
+      "modelos_excluidos_nota": "llama-3.3-70b-versatile y llama-3.1-8b-instant NO aparecen en la tabla Free (en docs/models figuran como Enterprise / contact sales): cualquier modelo fuera de esta lista falla.",
+      "cuenta_confirmada_fecha": "2026-11-13"
     },
     "local": {
       "costo": "local",
