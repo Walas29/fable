@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+"""Pruebas del config-validator v2. Sin llamadas de red; configs temporales; nunca toca ~/.hermes.
+Ejecutar: python3 -I propuestas/config-validator/test_validate.py
+"""
+from __future__ import annotations
+
+import io
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from datetime import date
+from pathlib import Path
+
+AQUI = Path(__file__).resolve().parent
+sys.path.insert(0, str(AQUI))
+import validate as v  # noqa: E402
+
+HOY = date(2026, 11, 12)
+LISTA = json.loads((AQUI / "lista-blanca.json").read_text())
+
+BASE = {
+    "model": {"default": "nvidia/nemotron-3-ultra-550b-a55b:free", "provider": "openrouter"},
+    "approvals": {"mode": "smart", "timeout": 1800},
+    "skills": {"guard_agent_created": True},
+}
+
+
+def cfg(**extra):
+    d = json.loads(json.dumps(BASE)); d.update(extra); return d
+
+
+def fallos(c, lista=LISTA, hoy=HOY, jobs=None):
+    r = v.validar(c, lista, hoy, jobs); return r.fallos, r.avisos
+
+
+class TestCosto(unittest.TestCase):
+    def test_config_base_pasa_costo_y_solo_avisa_privacidad(self):
+        f, a = fallos(cfg())
+        self.assertEqual(f, [], f)
+        self.assertTrue(any("privacidad de 'openrouter' desconocida" in x for x in a), a)
+
+    def test_groq_por_custom_NO_se_acepta(self):
+        c = cfg(providers={"groq": {"api": "https://api.groq.com/openai/v1", "key_env": "GROQ_API_KEY"}},
+                fallback_providers=[{"provider": "custom:groq", "model": "qwen/qwen3.8-27b"}])
+        f, _ = fallos(c)
+        self.assertTrue(any("fallback_providers[0]" in x and "NO VERIFICADO" in x for x in f), f)
+
+    def test_modelo_de_pago(self):
+        f, _ = fallos(cfg(fallback_providers=[{"provider": "openai", "model": "gpt-5.5"}]))
+        self.assertTrue(any("DE PAGO" in x for x in f), f)
+
+    def test_openrouter_free_no_listado_es_no_verificado(self):
+        f, _ = fallos(cfg(model={"default": "meta/llama-99:free", "provider": "openrouter"}))
+        self.assertTrue(any("NO está en la lista blanca" in x for x in f), f)
+
+    def test_local_cualquier_modelo_pasa(self):
+        c = cfg(model={"default": "qwen3.5:4b", "provider": "custom", "base_url": "http://127.0.0.1:11434/v1"})
+        f, a = fallos(c); self.assertEqual(f, []); self.assertEqual(a, [])
+
+    def test_evidencia_vencida(self):
+        lista = json.loads(json.dumps(LISTA))
+        lista["proveedores"]["openrouter"]["modelos"]["nvidia/nemotron-3-ultra-550b-a55b:free"]["verificado"] = "2026-01-01"
+        f, _ = fallos(cfg(), lista)
+        self.assertTrue(any("vencida" in x for x in f), f)
+
+    def test_proveedor_y_modelo_se_validan_juntos(self):
+        # mismo modelo gratis de Gemini, pero declarado en openrouter → no existe ahí
+        f, _ = fallos(cfg(model={"default": "gemini-3.8-flash", "provider": "openrouter"}))
+        self.assertTrue(any("NO está en la lista blanca" in x for x in f), f)
+
+
+class TestPrivacidad(unittest.TestCase):
+    def test_gemini_costo_ok_pero_privacidad_falla_en_ruta_sensible(self):
+        f, _ = fallos(cfg(fallback_providers=[{"provider": "gemini", "model": "gemini-3.8-flash"}]))
+        self.assertFalse(any("fallback_providers[0]" in x and ("NO VERIFICADO" in x or "DE PAGO" in x) for x in f), f)
+        self.assertTrue(any("fallback_providers[0]" in x and "PRIVACIDAD" in x for x in f), f)
+
+    def test_privacidad_confirmada_quita_el_aviso(self):
+        lista = json.loads(json.dumps(LISTA)); lista["proveedores"]["openrouter"]["confirmado_por_walter"] = True
+        _, a = fallos(cfg(), lista); self.assertEqual(a, [])
+
+    def test_stt_y_tts_son_rutas_sensibles(self):
+        c = cfg(stt={"enabled": True, "provider": "groq", "groq": {"model": "whisper-large-v3-turbo"}},
+                tts={"provider": "gemini", "gemini": {"model": "gemini-3.1-flash-tts-preview"}})
+        f, _ = fallos(c)
+        self.assertTrue(any("stt.provider" in x and "NO VERIFICADO" in x for x in f), f)
+        self.assertTrue(any("tts.provider" in x and "PRIVACIDAD" in x for x in f), f)
+
+
+class TestRutasYDesconocidos(unittest.TestCase):
+    def test_proveedor_desconocido(self):
+        f, _ = fallos(cfg(fallback_providers=[{"provider": "misterio", "model": "x:free"}]))
+        self.assertTrue(any("NO AUTORIZADO 'misterio'" in x for x in f), f)
+
+    def test_custom_con_host_desconocido(self):
+        c = cfg(providers={"raro": {"api": "https://api.raro.example/v1", "key_env": "K"}},
+                fallback_providers=[{"provider": "custom:raro", "model": "m:free"}])
+        f, _ = fallos(c); self.assertTrue(any("custom:raro" in x and "NO AUTORIZADO" in x for x in f), f)
+
+    def test_auxiliar_desconocida(self):
+        f, _ = fallos(cfg(auxiliary={"telepatia": {"provider": "openrouter", "model": "x:free"}}))
+        self.assertTrue(any("auxiliary.telepatia" in x and "DESCONOCIDA" in x for x in f), f)
+
+    def test_auxiliar_conocida_hereda(self):
+        r = v.validar(cfg(auxiliary={"approval": {"provider": "auto", "model": ""}}), LISTA, HOY)
+        self.assertEqual(r.fallos, [])
+
+    def test_ruta_de_inferencia_no_prevista_falla(self):
+        f, _ = fallos(cfg(mi_agente={"model": "gpt-5.5", "provider": "openai"}))
+        self.assertTrue(any("mi_agente.model" in x and "DESCONOCIDA" in x for x in f), f)
+
+    def test_delegation_y_cron_jobs(self):
+        c = cfg(delegation={"model": "qwen/qwen3.8-27b", "provider": "groq"})
+        jobs = [{"name": "noche", "model": "gpt-5.5", "provider": "openai"}]
+        f, _ = fallos(c, jobs=jobs)
+        self.assertTrue(any(x.startswith("delegation:") for x in f), f)
+        self.assertTrue(any("cron.jobs[noche]" in x and "DE PAGO" in x for x in f), f)
+
+    def test_config_incompleta(self):
+        f, _ = fallos({"approvals": {"mode": "smart", "timeout": 1800}, "skills": {"guard_agent_created": True}})
+        self.assertTrue(any("model.default" in x for x in f) and any("model.provider" in x for x in f), f)
+
+    def test_politicas_de_seguridad(self):
+        f, _ = fallos(cfg(approvals={"mode": "yolo", "timeout": 5}, skills={}, hooks_auto_accept=True))
+        for s in ("approvals.mode", "approvals.timeout", "guard_agent_created", "hooks_auto_accept"):
+            self.assertTrue(any(s in x for x in f), s)
+
+
+class TestEntornoYSalida(unittest.TestCase):
+    def ejecutar(self, texto_config: str | None, extra_env=None):
+        with tempfile.TemporaryDirectory() as t:
+            env = {**os.environ, "CV_LOG": f"{t}/log.txt", "CV_BUZON": f"{t}/buzon", "CV_JOBS": f"{t}/no.json",
+                   "CV_LISTA_BLANCA": str(AQUI / "lista-blanca.json"), "CV_HOY": "2026-11-12", "HERMES_HOME": t}
+            os.mkdir(f"{t}/buzon")
+            if texto_config is not None:
+                Path(f"{t}/config.yaml").write_text(texto_config); env["HERMES_CONFIG"] = f"{t}/config.yaml"
+            else:
+                env["HERMES_CONFIG"] = f"{t}/no-existe.yaml"
+            env.update(extra_env or {})
+            p = subprocess.run([sys.executable, "-I", str(AQUI / "validate.py")], capture_output=True, text=True, env=env, timeout=60)
+            buzon = list(Path(f"{t}/buzon").glob("*.txt"))
+            log = Path(f"{t}/log.txt").read_text() if Path(f"{t}/log.txt").exists() else ""
+            return p.returncode, p.stdout, p.stderr, [b.read_text() for b in buzon], log
+
+    def test_archivo_ausente_codigo_2(self):
+        rc, out, err, buzon, _ = self.ejecutar(None)
+        self.assertEqual(rc, 2); self.assertIn("ERROR DE ENTORNO", err); self.assertIn("no existe", err)
+        self.assertEqual(json.loads(out)["context"][:19], "[config-validator] ")
+
+    def test_yaml_invalido_codigo_2_sin_contenido(self):
+        rc, out, err, _, _ = self.ejecutar("model:\n  default: 'abierto\n  provider: [\nsecreto_api_key: sk-or-v1-ABCDEFGHIJKLMNOPQRSTUVWXYZ123456\n")
+        self.assertEqual(rc, 2); self.assertIn("YAML inválido", err)
+        self.assertNotIn("ABCDEFGHIJKLMNOPQRSTUVWXYZ", out + err)
+
+    def test_dependencia_faltante_codigo_2(self):
+        import validate as vv
+        orig = vv.cargar_yaml
+        def roto(_): raise vv.ErrorEntorno("dependencia faltante: ni PyYAML ni hermes_yaml disponibles")
+        vv.cargar_yaml = roto
+        try:
+            buf = io.StringIO(); so, se = sys.stdout, sys.stderr; sys.stdout, sys.stderr = buf, io.StringIO()
+            try: rc = vv.main(["--sin-log", "--sin-buzon"])
+            finally: sys.stdout, sys.stderr = so, se
+            self.assertEqual(rc, 2); self.assertIn("dependencia faltante", json.loads(buf.getvalue())["context"])
+        finally:
+            vv.cargar_yaml = orig
+
+    def test_nunca_imprime_claves(self):
+        y = ("model:\n  default: nvidia/nemotron-3-ultra-550b-a55b:free\n  provider: openrouter\n  api_key: sk-or-v1-SECRETOSECRETOSECRETO123456\n"
+             "providers:\n  groq:\n    api: https://api.groq.com/openai/v1\n    key_env: GROQ_API_KEY\n    api_key: gsk_SECRETOSECRETOSECRETO12345678\n    default_model: qwen/qwen3.8-27b\n"
+             "approvals: {mode: smart, timeout: 1800}\nskills: {guard_agent_created: true}\n")
+        rc, out, err, buzon, log = self.ejecutar(y, {"OPENROUTER_API_KEY": "sk-or-v1-ENVSECRETO0000000000000000"})
+        self.assertEqual(rc, 1)
+        todo = out + err + "".join(buzon) + log
+        for s in ("SECRETOSECRETO", "ENVSECRETO"):
+            self.assertNotIn(s, todo)
+
+    def test_fallo_entrega_json_context_buzon_y_log(self):
+        y = "model:\n  default: nvidia/nemotron-3-ultra-550b-a55b:free\n  provider: openrouter\nfallback_providers:\n  - provider: gemini\n    model: gemini-3.8-flash\napprovals: {mode: smart, timeout: 1800}\nskills: {guard_agent_created: true}\n"
+        rc, out, err, buzon, log = self.ejecutar(y)
+        self.assertEqual(rc, 1)
+        self.assertIn("PRIVACIDAD", json.loads(out)["context"])
+        self.assertEqual(len(buzon), 1); self.assertIn("FALLO", buzon[0])
+        self.assertIn("rutas auditadas", log)
+
+    def test_ok_no_imprime_json_ni_buzon(self):
+        y = "model:\n  default: qwen3.5:4b\n  provider: custom\n  base_url: http://127.0.0.1:11434/v1\napprovals: {mode: smart, timeout: 1800}\nskills: {guard_agent_created: true}\n"
+        rc, out, _, buzon, _ = self.ejecutar(y)
+        self.assertEqual(rc, 0); self.assertEqual(out, ""); self.assertEqual(buzon, [])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

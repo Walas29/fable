@@ -117,6 +117,11 @@ El venv del CLI solo después de confirmar que nadie lo usa: `grep -rl "openjarv
 **Rollback:** restaurar el respaldo.
 **Hipótesis a confirmar antes:** que Hermes no mantiene el daemon caliente a propósito. Si lo hace, el único costo es relanzarlo (segundos).
 
+## B10 — config-validator v2 (costo cero y privacidad reales)  (prioridad 2, junto a B9)
+
+**Qué:** el validador actual acepta cualquier modelo de Groq por ser `custom`, no mira `stt`/`tts`/`delegation`/`cron`, y su alerta no llega a nadie (Hermes parsea el stdout del hook como JSON). La v2 valida 11 rutas contra `lista-blanca.json` con evidencia fechada, separa costo de privacidad y entrega por `{"context"}` + buzón de Jarvis + log. 24 pruebas. Contra la config real: 8 fallos (6 Groq no verificado, 2 Gemini entrena).
+**Detalle e instalación:** `docs/config-validator-auditoria.md` §6. **Rollback:** restaurar `validate.py.pre-B10`.
+
 ## B8 — MCP canva  (prioridad 9, ruido)
 
 **Qué:** falla OAuth no interactivo en cada arranque del gateway.

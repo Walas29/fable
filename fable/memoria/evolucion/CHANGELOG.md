@@ -1,5 +1,11 @@
 # Evolución de FABLE (capa 7) — una línea por cambio importante, más reciente arriba
 
+## 2026-11-12 — v0.6 config-validator v2 y revisión de B1 (rama `fase-0-cimiento`)
+- B1 revisado por FABLE 5.1: APROBADO (reproducción con ruta con espacio, enlace roto y 644; stderr limpio; hook por ruta directa confirmado).
+- `propuestas/config-validator/`: `validate.py` v2 (11 rutas, lista blanca con evidencia, costo ≠ privacidad, fallo seguro, sin claves, entrega JSON+buzón+log), `lista-blanca.json` (16 proveedores), `test_validate.py` (24 pruebas OK), `evidencia/` (ejecución contra la config real: 8 fallos, 2 avisos).
+- Hallazgos: Groq `qwen/qwen3.8-27b` es preview con precio y sin plan Free público → NO VERIFICADO en 6 rutas; la alerta del validador v1 nunca llegaba (stdout no JSON); PyYAML no existe en el Python de Hermes.
+- `docs/config-validator-auditoria.md`; B10 añadido a `docs/propuestas-produccion.md`.
+
 ## 2026-11-12 — v0.5 B1 analizado, preparado y probado (rama `fase-0-cimiento`)
 - `propuestas/B1/permisos-b1.sh`: `--analizar` / `--aplicar` (exige `FABLE_B1_OK=1`) / `--revertir <snapshot>` / `--verificar` (7 comprobaciones). Snapshot doble antes de tocar nada; conserva bits de ejecución; nunca toca enlaces.
 - Probado en árbol de prueba local: negativa sin autorización (código 2), aplicar 7/7, revertir al estado exacto.

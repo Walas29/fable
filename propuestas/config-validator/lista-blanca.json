@@ -1,0 +1,101 @@
+{
+  "_doc": "Lista blanca de proveedores y modelos de inferencia para config-validator v2 (FABLE). Regla §3: solo cuenta como gratis lo que tenga evidencia oficial con fecha. costo: gratis-verificado | no-verificado | pago | local. privacidad: local | contrato-no-entrena | entrena | desconocida. Una entrada vence a los max_dias_evidencia días y debe revalidarse.",
+  "max_dias_evidencia": 60,
+  "hosts": {
+    "openrouter.ai": "openrouter",
+    "api.groq.com": "groq",
+    "generativelanguage.googleapis.com": "gemini",
+    "api.openai.com": "openai",
+    "api.anthropic.com": "anthropic",
+    "api.mistral.ai": "mistral",
+    "api.x.ai": "xai",
+    "api.deepinfra.com": "deepinfra",
+    "127.0.0.1": "local", "localhost": "local", "::1": "local", "[::1]": "local"
+  },
+  "alias": {
+    "google": "gemini", "google-gemini": "gemini", "google-ai-studio": "gemini",
+    "ollama": "local", "edge-tts": "edge"
+  },
+  "proveedores": {
+    "openrouter": {
+      "costo": "gratis-verificado",
+      "privacidad": "desconocida",
+      "privacidad_nota": "El endpoint :free lo sirve 'Nvidia' sin política publicada. OpenRouter ofrece opt-out de entrenamiento en los ajustes de cuenta: pendiente de que Walter lo confirme.",
+      "confirmado_por_walter": false,
+      "verificado": "2026-11-12",
+      "fuente": ["openrouter.ai/docs/api/reference/limits (20 req/min, 50 req/día sin créditos)", "openrouter.ai/docs/features/privacy-and-logging"],
+      "modelos": {
+        "nvidia/nemotron-3-ultra-550b-a55b:free": {"costo": "gratis-verificado", "verificado": "2026-11-12", "fuente": "GET /api/v1/models/nvidia/nemotron-3-ultra-550b-a55b:free/endpoints → pricing prompt 0, completion 0, provider Nvidia, contexto 1000000"},
+        "nvidia/nemotron-3.5-lightning:free": {"costo": "gratis-verificado", "verificado": "2026-11-12", "fuente": "GET /api/v1/models/nvidia/nemotron-3.5-lightning:free/endpoints → pricing prompt 0, completion 0, provider Nvidia"}
+      }
+    },
+    "gemini": {
+      "costo": "gratis-verificado",
+      "privacidad": "entrena",
+      "privacidad_nota": "Términos de servicios no pagados: Google usa prompts y respuestas para mejorar productos y pueden revisarlos humanos. La página de precios marca 'Used to improve our products: Yes' en el nivel gratis.",
+      "confirmado_por_walter": false,
+      "verificado": "2026-11-12",
+      "fuente": ["aistudio.google.com/docs/pricing (columna Free Tier 'Free of charge')", "aistudio.google.com/docs/terms"],
+      "modelos": {
+        "gemini-3.8-flash": {"costo": "gratis-verificado", "verificado": "2026-11-12", "fuente": "pricing: Free of charge (Standard/Priority/Contributor)"},
+        "gemini-3.6-flash": {"costo": "gratis-verificado", "verificado": "2026-11-12", "fuente": "pricing: Free of charge"},
+        "gemini-3.5-flash-lite": {"costo": "gratis-verificado", "verificado": "2026-11-12", "fuente": "pricing: Free of charge (sin caché en Free)"},
+        "gemini-3.1-flash-lite": {"costo": "gratis-verificado", "verificado": "2026-11-12", "fuente": "pricing: Free of charge"},
+        "gemini-3-flash-preview": {"costo": "gratis-verificado", "verificado": "2026-11-12", "fuente": "pricing: Free of charge"},
+        "gemini-2.5-flash": {"costo": "gratis-verificado", "verificado": "2026-11-12", "fuente": "pricing: Free of charge (deprecado, enruta a 3.5-flash-lite desde 2026-12-01)"},
+        "gemini-2.5-flash-lite": {"costo": "gratis-verificado", "verificado": "2026-11-12", "fuente": "pricing: Free of charge (deprecado)"},
+        "gemini-3.8-flash-tts": {"costo": "gratis-verificado", "verificado": "2026-11-12", "fuente": "pricing: Free of charge"},
+        "gemini-3.8-flash-lite-tts": {"costo": "gratis-verificado", "verificado": "2026-11-12", "fuente": "pricing: Free of charge"},
+        "gemini-3.1-flash-tts-preview": {"costo": "gratis-verificado", "verificado": "2026-11-12", "fuente": "pricing: Free of charge (Standard)"},
+        "gemini-2.5-flash-preview-tts": {"costo": "gratis-verificado", "verificado": "2026-11-12", "fuente": "pricing: Free of charge (deprecado)"},
+        "gemini-3.5-transcribe": {"costo": "gratis-verificado", "verificado": "2026-11-12", "fuente": "pricing: Free of charge"},
+        "gemini-4-hydrogen": {"costo": "gratis-verificado", "verificado": "2026-11-12", "fuente": "pricing: Free of charge; 'used to improve: Yes' en Free"}
+      }
+    },
+    "groq": {
+      "costo": "no-verificado",
+      "privacidad": "contrato-no-entrena",
+      "privacidad_nota": "Services Agreement §4.2: Groq no puede usar Inputs/Outputs para entrenar; sin retención por defecto; ZDR activable (pendiente de Walter).",
+      "confirmado_por_walter": false,
+      "verificado": "2026-11-12",
+      "fuente": ["console.groq.com/docs/models: qwen/qwen3.8-27b es PREVIEW con precio $0.80/$4.00 por 1M tokens; whisper-large-v3-turbo $0.04/h", "console.groq.com/docs/rate-limits: la tabla pública está etiquetada 'Developer plan'; no se publica ningún plan Free ni qué modelos cubre", "groq.com/pricing: sin información de plan gratis"],
+      "pendiente": "Walter comprueba en console.groq.com → Settings → Limits si su organización está en plan Free y qué modelos cubre; con esa captura se cambia costo a gratis-verificado.",
+      "modelos": {
+        "qwen/qwen3.8-27b": {"costo": "no-verificado", "verificado": "2026-11-12", "fuente": "docs/models: preview, $0.80 in / $4.00 out por 1M"},
+        "whisper-large-v3-turbo": {"costo": "no-verificado", "verificado": "2026-11-12", "fuente": "docs/models: $0.04 por hora"},
+        "whisper-large-v3": {"costo": "no-verificado", "verificado": "2026-11-12", "fuente": "docs/models: $0.111 por hora"}
+      }
+    },
+    "local": {
+      "costo": "local",
+      "privacidad": "local",
+      "privacidad_nota": "Inferencia en 127.0.0.1 (Ollama 11434, llama.cpp 8084, faster-whisper, Kokoro): nada sale del equipo. Costo 0 por definición: no hay tercero que cobre.",
+      "confirmado_por_walter": true,
+      "verificado": "2026-11-12",
+      "fuente": ["ollama list (qwen3.5:4b, qwen3.5:2b instalados)", "Qwen3.5 Apache-2.0 (huggingface.co/Qwen/Qwen3.5-4B)", "Kokoro-82M Apache-2.0", "faster-whisper MIT"],
+      "cualquier_modelo": true,
+      "modelos": {}
+    },
+    "edge": {
+      "costo": "no-verificado",
+      "privacidad": "desconocida",
+      "privacidad_nota": "edge-tts usa un servicio interno de Microsoft Edge sin contrato, sin precio publicado ni términos (README oficial del proyecto). Solo apto para texto no sensible y sin garantía de continuidad.",
+      "confirmado_por_walter": false,
+      "verificado": "2026-11-12",
+      "fuente": ["github.com/rany2/edge-tts (README: sin coste, límites ni términos documentados)"],
+      "cualquier_modelo": true,
+      "modelos": {}
+    },
+    "kokoro": {"costo": "local", "privacidad": "local", "verificado": "2026-11-12", "fuente": ["Kokoro-82M Apache-2.0, ejecución local"], "cualquier_modelo": true, "modelos": {}},
+    "kittentts": {"costo": "local", "privacidad": "local", "verificado": "2026-11-12", "fuente": ["modelo local según config_defaults de Hermes"], "cualquier_modelo": true, "modelos": {}},
+    "neutts": {"costo": "local", "privacidad": "local", "verificado": "2026-11-12", "fuente": ["modelo local según config_defaults de Hermes"], "cualquier_modelo": true, "modelos": {}},
+    "openwakeword": {"costo": "local", "privacidad": "local", "verificado": "2026-11-12", "fuente": ["motor local de palabra de activación"], "cualquier_modelo": true, "modelos": {}},
+    "openai":    {"costo": "pago", "privacidad": "desconocida", "verificado": "2026-11-12", "fuente": ["API de pago; sin nivel gratis"], "modelos": {}},
+    "anthropic": {"costo": "pago", "privacidad": "desconocida", "verificado": "2026-11-12", "fuente": ["API de pago; sin nivel gratis"], "modelos": {}},
+    "mistral":   {"costo": "pago", "privacidad": "desconocida", "verificado": "2026-11-12", "fuente": ["API de pago (no verificado nivel gratis)"], "modelos": {}},
+    "xai":       {"costo": "pago", "privacidad": "desconocida", "verificado": "2026-11-12", "fuente": ["API de pago"], "modelos": {}},
+    "deepinfra": {"costo": "pago", "privacidad": "desconocida", "verificado": "2026-11-12", "fuente": ["API de pago"], "modelos": {}},
+    "elevenlabs":{"costo": "pago", "privacidad": "desconocida", "verificado": "2026-11-12", "fuente": ["API de pago"], "modelos": {}},
+    "minimax":   {"costo": "pago", "privacidad": "desconocida", "verificado": "2026-11-12", "fuente": ["API de pago"], "modelos": {}}
+  }
+}

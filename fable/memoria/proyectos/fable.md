@@ -24,6 +24,9 @@
 - **A6: CORREGIDO, PENDIENTE DE PRUEBA (Nivel 2).** Sandbox v2 con 78/78 pruebas automatizadas y control negativo; producción demostradamente inalcanzable desde dentro. Falta solo ejecutar `hermes` real (OK de Walter).
 - **§3: terminado dentro de lo verificable.** 13 proveedores en `docs/proveedores-modelos.md`; quedan 🔒 ajustes de cuenta y límites Free de Groq (no públicos).
 
+## Estado 2026-11-12 (config-validator)
+- B1 APROBADO por FABLE (pendiente FABLE_B1_OK). B10 (validador v2) listo con 24 pruebas; contra producción: 8 fallos (Groq no verificado ×6, Gemini entrena ×2).
+
 ## Siguiente paso
 Walter decide: (a) prueba de Nivel 2 del sandbox (`docs/plan-validacion-A6.md` §B, ~15 min), (b) B1 permisos, (c) B9 Gemini al final, (d) 3 ajustes de cuenta. Una por vez, con respaldo y verificación.
 
