@@ -26,7 +26,7 @@ from pathlib import Path
 BINARIO = "/.hermes/tools/chromium-1208/chrome-linux64/chrome"
 PERFIL = re.compile(r"--user-data-dir=(\S+)")
 HARNESS = "browser_harness.daemon"
-HARNESS_MAX_SEG = 1800  # 30 min sin agentes activos
+HARNESS_MAX_SEG = int(os.environ.get("B5_HARNESS_MAX_SEG", "1800"))  # 30 min sin agentes activos
 HERMES_HOME = Path(os.environ.get("HERMES_HOME", Path.home() / ".hermes"))
 
 
@@ -72,9 +72,32 @@ def candidatos():
     return res
 
 
+def pid_gateway():
+    try:
+        return int(json.loads((HERMES_HOME / "gateway_state.json").read_text()).get("pid"))
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def grupo_protegido(pgid):
+    """True si matar el grupo entero se llevaría por delante al gateway o a este script."""
+    protegidos = {os.getpgid(0)}
+    gw = pid_gateway()
+    if gw:
+        try:
+            protegidos.add(os.getpgid(gw))
+        except OSError:
+            pass
+    return pgid in protegidos
+
+
 def matar(pid):
     try:
-        os.killpg(os.getpgid(pid), signal.SIGTERM)
+        pgid = os.getpgid(pid)
+        if grupo_protegido(pgid):  # comparte grupo con el gateway: solo ese proceso
+            os.kill(pid, signal.SIGTERM)
+        else:
+            os.killpg(pgid, signal.SIGTERM)
     except (ProcessLookupError, PermissionError):
         try:
             os.kill(pid, signal.SIGTERM)

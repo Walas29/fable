@@ -40,3 +40,11 @@ FABLE_B1_OK=1 bash ~/fable/propuestas/B1/permisos-b1.sh --aplicar
 - A6 (12 nov) rompió el auditor y `revision-diaria` (B11). Debí revisar todos los cron después de ese incidente.
 - `--aceptar` en B9 borró la marca `congelado`. B11 la restaura, y `comun/aceptar_config.py` evita que se repita.
 - 4 entradas mías en el log real del validador (13 nov 06:23).
+
+## Estado al 13 nov 17:10
+
+- ✅ **B8** aplicado 17:04 (Canva desactivado; rollback: `b8.sh --revertir ~/.claude/backups/config.yaml.20261113-170453.pre-B8` + reinicio + `aceptar_config.py`).
+- ✅ **B1** aplicado 17:05 (rollback: `permisos-b1.sh --revertir <snapshot en ~/.claude/backups/permisos-hermes-*.txt>`).
+- ✅ **B5** instalado 17:06 (rollback: copiar `~/.claude/backups/limpiar_navegadores.py.20261113-170658.pre-B5` a `~/.hermes/scripts/limpiar_navegadores.py`).
+- ✅ **C3** `sesion-reposo` reanudada 15:23, entrega a local desde 17:01. Falta ver la primera sesión real.
+- Pendientes: B12 (Walter), B2, B4, B6.
