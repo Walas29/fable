@@ -325,8 +325,8 @@ def chequear_modelos(inf: Informe) -> None:
 
 
 # ------------------------------------------------------------------ principal
-def main(argv: list[str]) -> int:
-    inicio = time.time()
+def chequear() -> Informe:
+    """Corre todos los chequeos (solo lectura) y devuelve el informe. Reutilizable (B7)."""
     inf = Informe()
     for f in (chequear_hardware, chequear_discos, chequear_servicios, chequear_procesos,
               chequear_puertos, chequear_permisos, chequear_cron, chequear_modelos):
@@ -334,8 +334,10 @@ def main(argv: list[str]) -> int:
             f(inf)
         except Exception as e:  # noqa: BLE001
             inf.aviso(f"Chequeo {f.__name__} falló: {e.__class__.__name__}: {e}")
+    return inf
 
-    ahora = datetime.now()
+
+def renderizar(inf: Informe, ahora: datetime, segundos: float) -> str:
     cab = [f"# Salud FABLE — {ahora:%Y-%m-%d %H:%M}", "", f"**Estado global: {inf.estado}**", ""]
     for nivel in ("CRÍTICO", "ATENCIÓN"):
         items = [t for n, t in inf.hallazgos if n == nivel]
@@ -348,7 +350,14 @@ def main(argv: list[str]) -> int:
         cab.append("### OK")
         cab += [f"- {t}" for t in oks]
         cab.append("")
-    md = "\n".join(cab + inf.secciones) + f"\n\n_Chequeo en {time.time()-inicio:.1f} s. Solo lectura; nada fue modificado._\n"
+    return "\n".join(cab + inf.secciones) + f"\n\n_Chequeo en {segundos:.1f} s. Solo lectura; nada fue modificado._\n"
+
+
+def main(argv: list[str]) -> int:
+    inicio = time.time()
+    inf = chequear()
+    ahora = datetime.now()
+    md = renderizar(inf, ahora, time.time() - inicio)
     print(md)
     if "--json" in argv:
         print(json.dumps({"estado": inf.estado, "hallazgos": inf.hallazgos, **inf.datos}, ensure_ascii=False, indent=1))
