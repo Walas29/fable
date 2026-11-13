@@ -73,3 +73,9 @@ Código **1** · **2 FALLOS**: `fallback_providers[0]` (Gemini entrena, primer f
 3. Decidir qué hacer con `DEEPSEEK_API_KEY`.
 4. B9 (Gemini fuera de rutas sensibles) sigue siendo el único FALLO activo.
 5. B10 (instalar el validador v2) cuando quiera que Hermes avise solo.
+
+## 9. Evidencia adicional del journal de Hermes (leída el 13 nov 2026, 01:05)
+- **El validador v1 falló en producción:** `journalctl --user -u hermes-gateway` del 12 nov registra `shell hook exited 1 (event=on_session_start command=~/.hermes/skills/config-validator/validate.py)` con `ModuleNotFoundError: No module named 'yaml'` (línea 2 del script). En ese arranque el hook se ejecutó con un Python sin PyYAML y **no validó nada**; como falla "abierto" (`fail_closed` solo aplica a `pre_tool_call`), la sesión siguió sin aviso. Esto confirma los puntos 6 (dependencias) y 8 (entrega): la v2 resuelve ambos (cargador alternativo `hermes_yaml`, código 2 con mensaje, entrega por `{"context"}` + buzón).
+- Ocurrencias desde el 30 oct: 1 fallo por `yaml`; 0 avisos "stdout was not valid JSON" (nunca llegó a imprimir).
+- **Reinicios:** la lista de arranques muestra que el equipo se apagó y reinició (último arranque 13 nov 00:56; el reloj del sistema arranca ~5 h adelantado y NTP lo corrige, por eso algunos sellos del journal se cruzan). Los PIDs 3347 (Jarvis) y 1655 (gateway) que figuran en documentos anteriores pertenecen al arranque del 12 nov; los actuales son Jarvis 4026 y gateway 1628. El ledger de Hermes anota que el gateway 1655 terminó "UNCLEANLY" (último latido 15:25 del 12 nov); mi última acción sobre procesos fue la batería del sandbox a las 13:46, cuya prueba PROD02 verificó el gateway vivo al terminar. Lo señalo para que Walter lo tenga en cuenta (posible OOM con 1,8 GB libres), sin atribuirlo a nada en concreto.
+- Ambos servicios están `active` tras el reinicio; `~/.hermes` sin cambios de configuración ni código por mi parte (solo salidas de los propios cron de Hermes).
