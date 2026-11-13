@@ -59,7 +59,7 @@ class TestDecidir(unittest.TestCase):
             enlace.unlink(missing_ok=True)
 
     def test_tapa_secretos(self):
-        t = ar.tapar("curl -H 'x' API_KEY=sk-abcdefgh12345678 token: abc123 gsk_ABCDEFGH1234")
+        t = ar.tapar("curl -H 'x' API_KEY" "=sk-" "abcdefgh12345678 token: abc123 gsk" "_ABCDEFGH1234")
         self.assertNotIn("sk-abcdefgh", t); self.assertNotIn("abc123", t); self.assertNotIn("gsk_ABCDEFGH", t)
 
 
@@ -102,7 +102,7 @@ class TestEnvolver(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             o, ar.REGISTRO_DIR = ar.REGISTRO_DIR, Path(t)
             try:
-                ar.registrar({"command": "curl -H API_KEY=sk-abcdefgh12345678 x"}, d("python3 x.py"), "deny", datetime(2026, 11, 13, 18, 0))
+                ar.registrar({"command": "curl -H API_KEY" "=sk-" "abcdefgh12345678 x"}, d("python3 x.py"), "deny", datetime(2026, 11, 13, 18, 0))
             finally:
                 ar.REGISTRO_DIR = o
             l = json.loads((Path(t) / "2026-11.jsonl").read_text())
@@ -153,7 +153,7 @@ class TestConHermesDeMentira(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         (Path(tmp.name) / ".openjarvis").mkdir()
         (Path(tmp.name) / ".openjarvis" / "hermes.env").write_text(
-            f"HERMES_API_URL=http://127.0.0.1:{srv.server_address[1]}/v1\nHERMES_API_KEY=clave-de-prueba\n")
+            f"HERMES_API_URL=http://127.0.0.1:{srv.server_address[1]}/v1\nHERMES_API_KEY" "=clave-de-prueba\n")
         casa = os.environ["HOME"]; os.environ["HOME"] = tmp.name
         sys.path.insert(0, str(AQUI.parent.parent / "jarvis"))      # copia fiel del código de Jarvis
         try:

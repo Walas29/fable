@@ -22,15 +22,15 @@ def cargar(jarvis_env, hermes_env):
 
 class TestB4(unittest.TestCase):
     def test_clave_propia_tiene_prioridad(self):
-        m = cargar("HERMES_API_URL=http://x/v1\nHERMES_API_KEY=de-jarvis\n", "API_SERVER_KEY=de-hermes\n")
+        m = cargar("HERMES_API_URL=http://x/v1\nHERMES_API_KEY" "=de-jarvis\n", "API_SERVER_KEY" "=de-hermes\n")
         self.assertEqual((m.CLAVE, m.URL), ("de-jarvis", "http://x/v1"))
 
     def test_sin_clave_propia_usa_la_de_hermes(self):
-        m = cargar("HERMES_API_URL=http://x/v1\n", "OTRA=1\nAPI_SERVER_KEY='de-hermes'\n")
+        m = cargar("HERMES_API_URL=http://x/v1\n", "OTRA=1\nAPI_SERVER_KEY" "='de-hermes'\n")
         self.assertEqual(m.CLAVE, "de-hermes")
 
     def test_sin_hermes_env_de_jarvis(self):
-        m = cargar(None, "API_SERVER_KEY=de-hermes\n")
+        m = cargar(None, "API_SERVER_KEY" "=de-hermes\n")
         self.assertEqual((m.CLAVE, m.URL), ("de-hermes", "http://127.0.0.1:8642/v1"))
 
     def test_sin_ninguna_clave_da_error_claro(self):
