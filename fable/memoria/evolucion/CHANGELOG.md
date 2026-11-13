@@ -1,5 +1,10 @@
 # Evolución de FABLE (capa 7) — una línea por cambio importante, más reciente arriba
 
+## 2026-11-13 — v0.9 B9 APLICADO en producción (primer cambio Nivel 3)
+- Autorización: "Sí, aplica B9". `b9.sh --aplicar` → código 0; gateway reiniciado (PID 1639 → 15742, /health 200); `auditor.py --aceptar`.
+- Resultado: sin `provider: gemini`; fallback Groq → OpenRouter; tts edge. Validador v2 sobre la config real: 0 FALLOS, 3 AVISOS (privacidad OpenRouter/Edge). Jarvis sin reinicio. `sesion-reposo` sigue pausado (C3).
+- Rollback: `b9.sh --revertir ~/.claude/backups/config.yaml.20261113-062138.pre-B9`. Evidencia: `propuestas/B9/evidencia/aplicado-2026-11-13.txt`.
+
 ## 2026-11-13 — v0.8 B9 preparado (Gemini fuera de rutas sensibles)
 - `propuestas/B9/b9.sh` (analizar/aplicar con FABLE_B9_OK/verificar/revertir): quita Gemini del fallback (Groq primero, OpenRouter después) y cambia tts.provider gemini→edge; reemplazo por bloques exactos, respaldo doble, valida el YAML y corre el validador v2.
 - Probado sobre copia de config.yaml (scratchpad): aplicar → 0 fallos del validador y 0 menciones de gemini; revertir → config idéntica; sin autorización → código 2.

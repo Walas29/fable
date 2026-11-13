@@ -47,3 +47,6 @@ fable/salud/informes/
 # Editor / SO
 .DS_Store
 *.swp
+
+# Copias de la config de producción de Hermes (respaldo local, no se versionan)
+respaldos/B9/

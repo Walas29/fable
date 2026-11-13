@@ -44,3 +44,12 @@ Tras B9 quedan solo AVISOS de privacidad (OpenRouter sin opt-out confirmado; Edg
 ## Riesgo residual
 - Si OpenRouter (principal + fallback) se satura y Groq agota su cuota, Hermes se queda sin más escalones de nube (antes caía a Gemini). Es el precio de la privacidad; el modo local (Ollama) sigue disponible para Jarvis. Aceptable y reversible.
 - Edge TTS envía el texto a Microsoft sin contrato (AVISO). Solo relevante si se reactiva Telegram en Hermes.
+
+## Estado: APLICADO (13 nov 2026, 06:21) — autorización de Walter: "Sí, aplica B9"
+- `FABLE_B9_OK=1 b9.sh --aplicar` → código 0, YAML válido, validador 0 FALLOS.
+- `systemctl --user restart hermes-gateway` → active, MainPID 1639 → 15742, `/health` 200 al 4.º intento.
+- `auditor.py --aceptar` → estado aceptado; `congelado` desaparece del estado. `sesion-reposo` **sigue pausado** (reanudarlo es C3, no autorizado).
+- Jarvis no se tocó (PID 5346, sin reinicio). Journal del gateway sin errores nuevos tras el reinicio.
+- Evidencia: `propuestas/B9/evidencia/aplicado-2026-11-13.txt` (bloques resultantes, veredicto, sha256 de config y respaldo).
+- **Rollback:** `bash ~/fable/propuestas/B9/b9.sh --revertir ~/.claude/backups/config.yaml.20261113-062138.pre-B9` y reiniciar el gateway.
+- Pendiente de observar: primera caída real a fallback (Groq) y que no aparezcan 403/429 de Groq en el journal.

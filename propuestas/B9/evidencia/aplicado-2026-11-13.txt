@@ -1,0 +1,25 @@
+# Evidencia B9 aplicado — 2026-11-13T06:23:28-05:00
+respaldo: ~/.claude/backups/config.yaml.20261113-062138.pre-B9 (+ copia en respaldos/B9/)
+gateway MainPID nuevo: 15742 (antes 1639); /health 200
+--- fallback_providers ---
+fallback_providers:
+  # B9 (13 nov 2026): Gemini retirado — su nivel gratis entrena con los datos (términos oficiales).
+  # Orden por privacidad: Groq (Services Agreement §4.2: no entrena) primero, OpenRouter después.
+  - provider: custom:groq
+    model: qwen/qwen3.8-27b
+  - provider: openrouter
+    model: nvidia/nemotron-3.5-lightning:free
+
+--- tts ---
+tts:
+  # B9 (13 nov 2026): Gemini TTS -> Edge (gratis, sin cuenta ni clave; no entrena). El TTS de Hermes
+  # solo actúa con Telegram, hoy desactivado. Privacidad total: instalar un TTS local (Nivel 3).
+  provider: "edge"
+--- validador v2 (código 0, 0 FALLOS) ---
+  - AVISO model.default: privacidad de 'openrouter' desconocida y sin confirmar en la cuenta (El endpoint :free lo sirve 'Nvidia' sin política publicada. OpenRouter ofrece opt-out de e)
+  - AVISO fallback_providers[1]: privacidad de 'openrouter' desconocida y sin confirmar en la cuenta (El endpoint :free lo sirve 'Nvidia' sin política publicada. OpenRouter ofrece opt-out de e)
+  - AVISO tts.provider: privacidad de 'edge' desconocida y sin confirmar en la cuenta (edge-tts usa el servicio interno de voz de Microsoft Edge SIN cuenta ni clave API: no exis)
+--- cron ---
+sesion-reposo sigue pausado (C3 no autorizado); auditor_state sin 'congelado'
+d043ec51e51102bdfae9843379c4bc79e47bb0999fa65aaefc89f6eaee26040d  ~/.hermes/config.yaml
+2188bd6514c73c1670617ce3a0793d5125bd9edaeebdf4fb55afd3842bae0160  respaldos/B9/config.yaml.20261113-062138.pre-B9

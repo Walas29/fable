@@ -21,7 +21,7 @@ FABLE_B1_OK=1 bash ~/fable/propuestas/B1/permisos-b1.sh --aplicar
 **Rollback:** `bash ~/fable/propuestas/B1/permisos-b1.sh --revertir ~/.claude/backups/permisos-hermes-<fecha>.txt`
 **Riesgo:** mínimo; conserva los bits de ejecución y no toca enlaces. Probado en copia local: aplicar 7/7 y revertir al estado exacto.
 
-## B9 — Retirar Gemini de las rutas sensibles (fallback + TTS)  (prioridad 1: único FALLO activo)
+## B9 — Retirar Gemini de las rutas sensibles (fallback + TTS)  — ✅ APLICADO 13 nov 2026 06:21 (verificado; ver `docs/B9-gemini.md`)
 
 **Qué:** Gemini gratis entrena con los datos y es el primer fallback de razonamiento y el TTS de Hermes. B9 lo quita de ambos: fallback pasa a Groq (no entrena) + OpenRouter; `tts.provider` gemini→edge. Detalle y prueba: `docs/B9-gemini.md`.
 **Instalar:** `FABLE_B9_OK=1 bash ~/fable/propuestas/B9/b9.sh --aplicar` + `systemctl --user restart hermes-gateway` + `auditor.py --aceptar`. **Rollback:** `b9.sh --revertir <bak>`.
