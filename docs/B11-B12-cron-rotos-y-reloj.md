@@ -36,6 +36,11 @@ bash ~/fable/propuestas/B11/b11.sh --revertir ~/.claude/backups/scripts-hermes.<
 
 - No requiere reiniciar nada.
 - Confirmación final: la siguiente ejecución del cron `auditor` debe quedar `last_status: ok`. **Ojo con B12:** hoy esa ejecución no llega hasta las 10:20.
+- Para no esperar, se puede forzar una ejecución en el próximo ciclo del planificador:
+  ```bash
+  hermes cron run d35fc1f2ca80
+  ```
+  Después, `hermes cron list` (o `jobs.json`) debe mostrar `last_status: ok` para `auditor`.
 
 ## B12 — El equipo arranca con el reloj 5 h adelantado (no lo puede hacer FABLE)
 

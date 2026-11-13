@@ -44,15 +44,12 @@ cat ~/fable/propuestas/B2/SOUL-bloque-fable.md ~/.hermes/SOUL.md > /tmp/SOUL.nue
 ## B7 — Chequeo de salud de FABLE como cron de Hermes  (prioridad 4)
 
 **Qué:** que `fable/salud/chequeo.py` corra cada hora como trabajo `no_agent` y deje su informe en el buzón de Jarvis cuando el estado no sea OK.
-**Preparación (Nivel 0, ya hecha):** `chequeo.py` probado; salida en `fable/salud/informes/`.
-**Instalar:** los scripts de cron deben vivir en `~/.hermes/scripts/` y no aceptan argumentos → crear un envoltorio ahí, con respaldo del directorio:
-```bash
-cp -p ~/fable/propuestas/B7/salud_fable_jarvis.py ~/.hermes/scripts/
-hermes cron add --name salud-fable --schedule "0 * * * *" --script salud_fable_jarvis.py --deliver local --no-agent
-```
-(sintaxis exacta de `hermes cron add` ⏳ confirmar con `hermes cron add --help` antes de ejecutar; el envoltorio se escribe en la fase 2 sobre el patrón de `buzon_jarvis.py`).
-**Verificar:** `hermes status` → "7 active"; a la hora, aparece un aviso en `~/.openjarvis/avisos/` solo si hay ATENCIÓN/CRÍTICO.
-**Rollback:** `hermes cron remove <id>` y borrar el envoltorio.
+**Estado: PREPARADO Y PROBADO (13 nov).** Envoltorio `propuestas/B7/salud_fable_jarvis.py` (10 pruebas con el Python del sistema y el de Hermes) + instalador `propuestas/B7/b7.sh`.
+**Antirrepetición:** avisa a Jarvis solo con hallazgos nuevos (PIDs/MB/minutos normalizados), CRÍTICO cada 6 h, "volvió a OK" una vez; un fallo del propio chequeo cuenta como CRÍTICO. Sin modelo: costo cero.
+**Sintaxis real** (leída en `hermes_cli/subcommands/cron.py`; el horario es posicional, no `--schedule`): `hermes cron add "0 * * * *" --name salud-fable --script salud_fable_jarvis.py --no-agent --deliver local`.
+**Instalar:** `FABLE_B7_OK=1 bash ~/fable/propuestas/B7/b7.sh --aplicar` · **Rollback:** `bash ~/fable/propuestas/B7/b7.sh --revertir` (elimina el trabajo y mueve el script a `~/.claude/backups/`, no lo borra).
+**Probado con `hermes` simulado y copias:** sin autorización → 2; aplicar 4/4; reaplicar → 3; revertir limpio; producción y buzón intactos.
+**Efectos esperados:** un aviso leve del auditor ("Tarea programada nueva: salud-fable"), y en la primera hora un aviso de Jarvis con el ATENCIÓN de B1 (una sola vez). Con B12 sin resolver, tras cada arranque el trabajo no corre hasta ~5 h después.
 
 ## B4 — Una sola fuente para la clave del api_server  (prioridad 5)
 
@@ -64,9 +61,11 @@ hermes cron add --name salud-fable --schedule "0 * * * *" --script salud_fable_j
 **Rollback:** restaurar los dos archivos y relanzar Jarvis.
 **Nota:** `~/.hermes/.env` es 600 y Jarvis corre como el mismo usuario: puede leerlo. No se copia ni se imprime la clave.
 
-## B3 — STT de Hermes en local (faster-whisper)  (prioridad 6)
+## B3 — STT de Hermes en local (faster-whisper)  (prioridad 6) — ⏸ APLAZADO (13 nov)
 
-**Qué:** `stt.provider: "groq"` → `"local"`. `faster-whisper 1.2.1` ya está en el Python de Hermes. Valores admitidos por Hermes: `local | groq | openai | mistral | elevenlabs | deepinfra | xai`.
+**Corrección 13 nov (comprobado):** `faster_whisper` **ya no existe** en ningún Python de Hermes (empaquetado ni las 3 venv). Lo vi el 12 nov en el Python empaquetado que A6 hizo re-materializar (ver `docs/B11-B12-cron-rotos-y-reloj.md`). La vía correcta es el extra gestionado `voice` de Hermes (`pyproject.toml`), no un `pip install`, porque se perdería en la próxima re-materialización. Instalar es Nivel 3, y el valor es bajo: Hermes no recibe audio con Telegram apagado. Lo que sigue queda como referencia.
+
+**Qué:** `stt.provider: "groq"` → `"local"`. ~~`faster-whisper 1.2.1` ya está en el Python de Hermes.~~ Valores admitidos por Hermes: `local | groq | openai | mistral | elevenlabs | deepinfra | xai`.
 **Respaldo:** como B9.
 **Instalar (bloque `stt:` de `config.yaml`, línea ~1712):**
 ```yaml
@@ -112,9 +111,15 @@ El venv del CLI solo después de confirmar que nadie lo usa: `grep -rl "openjarv
 **Rollback:** `bash ~/fable/propuestas/B10/b10.sh --revertir ~/.claude/backups/config-validator.<fecha>.pre-B10.tar.gz`
 **Probado sobre copia (13 nov):** sin autorización → código 2; aplicar → 6/6 OK; revertir → idéntico en contenido y permisos; hook simulado con PATH del gateway y config con FALLO → JSON válido en 2 sesiones y 1 solo aviso en el buzón. Con la config real hoy: código 0 (3 AVISOS) → no escribe en el buzón ni en el contexto. Duración 0,13 s (límite del hook 10 s). 31 pruebas + 12 negativas OK.
 
-## B8 — MCP canva  (prioridad 9, ruido)
+## B11 — Reparar los cron de vigilancia (auditor caído desde el 12 nov 12:40)  — ⚠ PRIORIDAD 1, PREPARADO Y PROBADO
+`auditor` y `revision-diaria` fallan en cada ejecución por `import yaml`; lo causó la prueba A6. Detalle, pruebas y comandos en `docs/B11-B12-cron-rotos-y-reloj.md`. `FABLE_B11_OK=1 bash ~/fable/propuestas/B11/b11.sh --aplicar`, y para confirmar `hermes cron run d35fc1f2ca80`.
 
-**Qué:** falla OAuth no interactivo en cada arranque del gateway.
+## B12 — Reloj del sistema 5 h adelantado al arrancar  — lo hace Walter (configuración del sistema)
+`timedatectl set-local-rtc 0` (si no arranca Windows en este equipo). Detalle en el mismo documento.
+
+## B8 — MCP canva  (prioridad 9, ruido) — opción b PREPARADA Y PROBADA (13 nov): `propuestas/B8/b8.sh`
+
+**Qué:** falla OAuth no interactivo en cada arranque del gateway **y cada ~5 min** (13 en una hora, 13 nov). `FABLE_B8_OK=1 bash ~/fable/propuestas/B8/b8.sh --aplicar` + reinicio del gateway + `python3 ~/fable/propuestas/comun/aceptar_config.py` (acepta solo `config.yaml` en el auditor sin borrar `congelado`, a diferencia de `auditor.py --aceptar`). Probado sobre copia: cambio de 1 línea, validador 0 fallos, revertir idéntico.
 **Opción a (recomendada si Walter usa Canva desde Hermes):** en su terminal, `hermes mcp login canva` (abre navegador; lo hace él) y `systemctl --user reload hermes-gateway`.
 **Opción b:** `mcp_servers.canva.enabled: false` en `config.yaml` (respaldo como B9) y reinicio.
 **Verificar:** `journalctl --user -u hermes-gateway -n 50` sin `OAuthNonInteractiveError`.

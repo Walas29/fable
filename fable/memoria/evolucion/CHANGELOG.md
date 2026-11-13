@@ -1,5 +1,12 @@
 # Evolución de FABLE (capa 7) — una línea por cambio importante, más reciente arriba
 
+## 2026-11-13 — v0.11 Diagnóstico de cron rotos (B11), reloj (B12), B7 y B8 listos
+- **Hallazgo grave (y error propio):** `auditor` y `revision-diaria` fallan desde el 12 nov 12:40 por `import yaml`: A6 hizo re-materializar el Python empaquetado de Hermes y se perdieron los paquetes instalados a mano. B11 (`b11.sh`): import compatible con `hermes_yaml` (resultado idéntico a PyYAML), restaura `congelado`; probado con control negativo en el Python real de los cron.
+- B12: el RTC guarda UTC pero el sistema lo lee como local → +5 h en cada arranque; los cron quedan desfasados. Lo arregla Walter (`timedatectl set-local-rtc 0`).
+- B7: `salud_fable_jarvis.py` + `b7.sh` (sintaxis real de `hermes cron add`), antirrepetición, 10 pruebas; `chequeo.py` expone `chequear()`/`renderizar()`.
+- B8 opción b: `b8.sh`; `comun/aceptar_config.py` acepta solo config.yaml en el auditor sin borrar `congelado`.
+- B3 aplazado: faster-whisper ya no está instalado (extra `voice` = Nivel 3, valor bajo).
+
 ## 2026-11-13 — v0.10 B10 preparado (validador v2.1 listo para instalar)
 - `validate.py` v2.1: antirrepetición del buzón (aviso nuevo o cada 24 h; el `{"context"}` sigue en cada sesión). 31 pruebas OK (+5).
 - `SKILL.md` v2 (el instalado describe la v1 y dice que avisa por Telegram: falso). `propuestas/B10/b10.sh` analizar/aplicar(FABLE_B10_OK)/verificar/revertir, probado sobre copia: idéntico al revertir.
