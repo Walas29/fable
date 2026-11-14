@@ -44,6 +44,16 @@ y 0,003 por M con caché acertada, el doble en hora punta. Con su uso medido: **
 y un gasto de 13,21 USD en 30 días sin explicar en su panel. **B15** (`propuestas/B15/`): banco de 20 tareas con verificación por código y tope de gasto
 (peor caso 0,02 USD flash, 0,069 pro); probado contra un servidor de mentira (8/8), **no ejecutado contra ningún proveedor real**.
 
+## 1-quinquies. Banco B15 ejecutado (14 nov 2026, autorizado hasta 0,10 USD)
+
+| Modelo | Aciertos (20 tareas) | Costo | Mediana |
+|---|---|---|---|
+| `deepseek-flash` (DeepSeek directo) | **20/20** | **0,0049 USD** | 1,4 s |
+| Nemotron 3 Ultra gratuito (OpenRouter) | 18/20 (fallaron dos con restricciones de formato) | 0 | 2,9 s |
+
+Límites honestos: 20 tareas fáciles y cortas no separan modelos con confianza (la diferencia de 2 aciertos no es estadísticamente firme); no prueba bucles largos
+de agente ni contextos de 100 k+. Lo que sí muestra: DeepSeek es ~2× más rápido en este muestreo y una tarea cuesta ~0,0002 USD. Resultados en `fable/pruebas/resultados/`.
+
 ## 2. Qué está en producción (aplicado y verificado antes del 14 nov)
 
 B9 (Gemini fuera), B11 (cron reparados), B10 v2.2 (validador), B7 (salud cada hora), B8 (Canva fuera), B1 (permisos), B5 (limpiador), C3 (reposo).
