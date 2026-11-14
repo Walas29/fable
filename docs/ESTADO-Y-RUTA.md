@@ -78,6 +78,8 @@ Costo mensual = cálculo propio con el uso medido (178 M de tokens de entrada y 
 | **DeepSeek V4.1 Flash** | 33 | 61,2 | $0,05 / $0,20 | 1 – 15 USD |
 | Qwen 3.8 Flash | 29 | 60,7 | $0,15 / $0,47 | 7 – 45 USD |
 | GLM 5.3 Flash | 28 | 56,7 | $0,04 / $0,08 | 9 – 12 USD |
+| MiniMax M3 (pedido por Walter, 14 nov) | 19 | 38,6 (puesto 75) | $0,30 / $1,20 | 23 – 91 USD |
+| MiniMax M3.1 Flash (su versión nueva) | 29 | 54,3 | $0,15 / $0,60 | 7 – 45 USD |
 | Nemotron 3 Ultra (el actual, gratis) | — | **24,6** (puesto 113 de 135) | 0 | 0 |
 | Nemotron 3.5 Lightning (respaldo actual) | — | **15,9** (puesto 126) | 0 | 0 |
 
