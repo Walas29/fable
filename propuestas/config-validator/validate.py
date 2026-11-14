@@ -44,6 +44,7 @@ REAVISO_SEG = 24 * 3600
 
 AUX_CONOCIDAS = {"vision", "web_extract", "tts_audio_tags", "title_generation", "session_search",
                  "compression", "background_review", "approval", "mcp", "review"}
+AUX_AJUSTES = {"transient_retries", "free_only", "openrouter_model", "stream_only_base_urls"}  # v2.3: no son tareas
 # Claves que se recorren explícitamente; cualquier otro model/provider en el YAML es "ruta desconocida".
 RUTAS_CONOCIDAS = ("model", "fallback_providers", "auxiliary", "delegation", "cron", "stt", "tts",
                    "memory", "moa", "providers", "x_search", "wake_word")
@@ -294,7 +295,22 @@ def validar(cfg: dict, lista: dict, hoy: date, jobs: list | None = None) -> Resu
     aux = cfg.get("auxiliary") or {}
     if not isinstance(aux, dict):
         res.fallo("auxiliary: debe ser un mapa"); aux = {}
+    # v2.3 (B13, 13 nov 2026): `auxiliary` mezcla tareas (mapas) con ajustes generales de Hermes. Los ajustes no son
+    # tareas; `openrouter_model` SÍ es una ruta de inferencia (el reemplazo cuando un auxiliar falla) y se evalúa.
+    ajustes_ok = True
+    for k, tipo in (("free_only", bool), ("transient_retries", int), ("stream_only_base_urls", list), ("openrouter_model", str)):
+        if k in aux and not isinstance(aux[k], tipo):
+            res.fallo(f"auxiliary.{k}: tipo inválido (se esperaba {tipo.__name__})"); ajustes_ok = False
+    if ajustes_ok:
+        orm = (aux.get("openrouter_model") or "").strip()
+        if orm:
+            evaluar_ruta(res, lista, hoy, "auxiliary.openrouter_model", "openrouter", orm, "", cfg, True, principal)
+        if aux.get("free_only") is not True:
+            res.aviso("auxiliary.free_only no está activo: si una tarea auxiliar falla, Hermes puede desviarla a un modelo "
+                      "de PAGO de OpenRouter (ocurrió el 15 oct 2026). Propuesta B13: free_only: true + openrouter_model :free")
     for tarea, tcfg in aux.items():
+        if tarea in AUX_AJUSTES:
+            continue
         if tarea not in AUX_CONOCIDAS:
             res.fallo(f"auxiliary.{tarea}: tarea auxiliar DESCONOCIDA; añadir al validador antes de usarla")
             continue

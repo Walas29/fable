@@ -70,7 +70,7 @@ Velocidad: solo cuento como medida lo que está en los registros de Hermes. El r
 Tareas autónomas de Hermes (reposo, planes)
   │
   ├─ PRINCIPAL  nemotron-3-ultra:free · OpenRouter
-  │     + paciencia propia: stale_timeout_seconds ≈ 240 s (hoy 600 s fijos)
+  │     + paciencia propia: stale_timeout_seconds ≈ 300 s (hoy 600 s fijos; corregido en B13, ver errata)
   │     + esfuerzo de razonamiento bajo en el trabajo de reposo (a probar)
   │
   ├─ SECUNDARIO (otro proveedor, para no compartir cuota ni caídas)
@@ -89,10 +89,11 @@ cada trabajo programado admite su propio modelo, proveedor y esfuerzo de razonam
 principal y esfuerzo bajo; una tarea difícil puntual se lanza aparte con un modelo más fuerte. No vi un enrutador
 automático por dificultad en Hermes; no recomiendo construirlo todavía.
 
-**Por qué 240 s y no menos** [medido]: de 116 llamadas con salida ≥ 1.000 tokens, solo 3 superaron los 240 s (343, 579,
-1.855). Cortar a 240 s habría afectado al 0,2 % de las 1.725 llamadas y habría convertido el peor caso de 31 min en
-unos 4 min más el respaldo. [inferencia] El corte es por silencio del flujo, no por duración total: un modelo
-que piensa en silencio más de 240 s se cortará aunque estuviera sano.
+**ERRATA (13 nov, 20:05) — corregí esta cifra al preparar B13.** Había escrito «solo 3 llamadas superaron 240 s». Era el
+subconjunto de salidas largas. Contando todas [medido]: **17 de 1.731 llamadas (1,0 %) duraron más de 240 s**, 10 de ellas
+entre 247 y 262 s, y 7 superaron 300 s (318, 343, 385, 404, 579, 606, 1.855). Los registros no permiten saber cuántas
+eran sanas pero silenciosas; si lo eran, 240 s las habría cortado y duplicado su tiempo. Por eso B13 propone **300 s**
+(el escalón que Hermes ya usa para contextos de más de 100.000 tokens) y no 240. Detalle en `docs/B13-motor-ia-propuesta.md`.
 
 **Reducción de contexto** (siempre por configuración, sin código):
 1. Bajar `compression.threshold` para que comprima mucho antes de los 500 mil tokens (valor concreto a decidir tras probar).
@@ -108,11 +109,11 @@ que piensa en silencio más de 240 s se cortará aunque estuviera sano.
 | Velocidad real de gemma/ling/ernie y Cerebras | Banco de pruebas en el sandbox con el mismo prompt de 20 k tokens, 20 repeticiones por modelo, sin tocar el Hermes real. Exige usar claves: necesita su sí |
 | Si Cerebras sigue gratis pasado cierto tiempo | Mirar la consola al crear la cuenta (la documentación solo dice "Free Trial") |
 | Privacidad de Cerebras y de los modelos `:free` | La política dice no retener entradas/salidas; fuentes en conflicto sobre entrenamiento. Mismo ajuste de cuenta que ya tiene pendiente en OpenRouter |
-| Si el corte a 240 s daña respuestas sanas | Probarlo en el sandbox con las 3 llamadas más lentas del historial |
+| Si el corte por silencio daña respuestas sanas | Probarlo en el sandbox con las 17 llamadas de más de 240 s del historial |
 
 ## 6. Decisiones que le tocan a Walter
 
-1. ¿Autoriza preparar (no aplicar) el cambio de configuración: paciencia de 240 s, orden del respaldo, umbral de compresión?
+1. ¿Autoriza preparar (no aplicar) el cambio de configuración: paciencia de 300 s (corregida), orden del respaldo, umbral de compresión?
 2. Secundario: ¿opción A (Cerebras, cuenta nueva con la clave en `.env` por usted) o B (solo OpenRouter, sin cuenta nueva)?
 3. ¿Autoriza el banco de pruebas en el sandbox (usa claves de prueba, costo cero, no toca producción)?
 4. Gemini sigue descartado por privacidad salvo que usted diga lo contrario.

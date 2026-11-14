@@ -29,6 +29,7 @@ BASE = {
     "model": {"default": "nvidia/nemotron-3-ultra-550b-a55b:free", "provider": "openrouter"},
     "approvals": {"mode": "smart", "timeout": 1800},
     "skills": {"guard_agent_created": True},
+    "auxiliary": {"free_only": True},   # v2.3: la base ya incluye la garantía de B13 (las pruebas de aviso la quitan)
 }
 
 
@@ -145,6 +146,36 @@ class TestRutasYDesconocidos(unittest.TestCase):
         f, _ = fallos(cfg(approvals={"mode": "yolo", "timeout": 5}, skills={}, hooks_auto_accept=True))
         for s in ("approvals.mode", "approvals.timeout", "guard_agent_created", "hooks_auto_accept"):
             self.assertTrue(any(s in x for x in f), s)
+
+
+class TestAjustesAuxiliares(unittest.TestCase):
+    """v2.3 (B13): free_only / openrouter_model / transient_retries son ajustes, no tareas."""
+
+    def test_ajustes_no_se_toman_por_tareas_desconocidas(self):
+        f, _ = fallos(cfg(auxiliary={"free_only": True, "openrouter_model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+                                     "transient_retries": 2, "stream_only_base_urls": []}))
+        self.assertEqual(f, [], f)
+
+    def test_free_only_activo_no_avisa_de_pago(self):
+        _, a = fallos(cfg(auxiliary={"free_only": True, "openrouter_model": "nvidia/nemotron-3-ultra-550b-a55b:free"}))
+        self.assertFalse(any("free_only" in x for x in a), a)
+
+    def test_sin_free_only_avisa_del_riesgo_de_pago(self):
+        f, a = fallos(cfg(auxiliary={"approval": {"provider": "auto", "model": ""}}))
+        self.assertEqual(f, [])
+        self.assertTrue(any("free_only" in x and "PAGO" in x for x in a), a)
+
+    def test_openrouter_model_de_pago_falla(self):
+        f, _ = fallos(cfg(auxiliary={"free_only": True, "openrouter_model": "google/gemini-3.6-flash"}))
+        self.assertTrue(any("auxiliary.openrouter_model" in x for x in f), f)
+
+    def test_tipo_invalido_falla(self):
+        f, _ = fallos(cfg(auxiliary={"free_only": "si"}))
+        self.assertTrue(any("auxiliary.free_only" in x and "tipo inválido" in x for x in f), f)
+
+    def test_una_tarea_desconocida_sigue_fallando_junto_a_los_ajustes(self):
+        f, _ = fallos(cfg(auxiliary={"free_only": True, "telepatia": {"provider": "openrouter", "model": "x:free"}}))
+        self.assertTrue(any("auxiliary.telepatia" in x and "DESCONOCIDA" in x for x in f), f)
 
 
 class TestEntornoYSalida(unittest.TestCase):

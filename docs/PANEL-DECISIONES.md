@@ -50,3 +50,8 @@ FABLE_B1_OK=1 bash ~/fable/propuestas/B1/permisos-b1.sh --aplicar
 - Pendientes: B12 (Walter), B2, B4, B6.
 - **B4** preparado 17:24: `propuestas/B4/b4.sh` + 4 pruebas (con el Python de Jarvis), probado en copia con vuelta atrás. Solo cambia `hermes_cliente.py` de Jarvis; entra en el siguiente arranque de Jarvis. Mientras `hermes.env` conserve su clave, no cambia nada.
 - **B6** preparado 17:25: `propuestas/B6/b6.sh` mueve solo `~/jarvis_voz.py` viejo. **Corrección:** el venv `~/.openjarvis/.venv` lo usa el comando `jarvis` y ocupa 390 MB (no 1 GB): recomiendo NO tocarlo.
+
+## B13 — motor de IA (preparado 13 nov 20:25, esperando su autorización)
+
+- Paquete completo en `propuestas/B13/` y `docs/B13-motor-ia-propuesta.md`. Orden si autoriza: validador v2.3 (`b10.sh`) → `b13.sh --aplicar` → usted reinicia el gateway con Hermes ocioso → `aceptar_config.py`.
+- Decisión abierta: segundo proveedor (Cerebras, cuenta suya) o solo OpenRouter.
