@@ -58,7 +58,37 @@ tocar producción. El instalador es esa autorización: lo ejecuta usted.
 | Prueba real de B14 con Jarvis en marcha | Necesita reabrir Jarvis; solo está probado contra un Hermes de mentira |
 | Forma real del evento de permiso de Hermes | Nunca capturé uno real; el árbitro usa los campos que ya lee Jarvis |
 
-## 6. Si algún día acepta pagar poco (decisión suya; hoy la regla es costo cero)
+## 6. Modelos de pago: comparación con evidencia independiente (14 nov 2026)
+
+**Corrección:** dije que DeepSeek estaba vetado por Walter. No es así: «Nunca DeepSeek» solo está en el prompt del cron `sesion-reposo`
+(30 oct) y no es regla suya. DeepSeek compite en igualdad.
+
+Fuentes: Artificial Analysis Intelligence Index (artificialanalysis.ai/leaderboards/models, leído hoy), tabla agéntica de BenchLM
+(benchlm.ai/agentic, verificada el 13 nov, 21 pruebas de herramientas y agentes) y precios del catálogo público de OpenRouter.
+Costo mensual = cálculo propio con el uso medido (178 M de tokens de entrada y 0,78 M de salida en 18 días); rango «con caché al 95 % – sin caché».
+**No es una factura** y subestima a los modelos que gastan muchos tokens de razonamiento.
+
+| Modelo | Índice AA | Agéntico | Entrada / salida por M | Costo al mes con su uso |
+|---|---|---|---|---|
+| **Claude Fable 5.2** (n.º 1 en ambas) | 65 | 91 | $8 / $40 | 227 – 2.425 USD |
+| Gemini 4 Carbon (n.º 2) | 60 | 84,6 | $2 / $10 | 71 – 606 USD |
+| Claude Opus 5.5 | 59 | 83,9 | $4 / $20 | 142 – 1.213 USD |
+| Gemini 4 Hydrogen | 54 | — | $1,5 / $7,5 | 53 – 455 USD |
+| **Claude Haiku 5.5** | 36 | 60,1 | $0,10 / $0,50 | 5 – 30 USD |
+| **DeepSeek V4.1 Flash** | 33 | 61,2 | $0,05 / $0,20 | 1 – 15 USD |
+| Qwen 3.8 Flash | 29 | 60,7 | $0,15 / $0,47 | 7 – 45 USD |
+| GLM 5.3 Flash | 28 | 56,7 | $0,04 / $0,08 | 9 – 12 USD |
+| Nemotron 3 Ultra (el actual, gratis) | — | **24,6** (puesto 113 de 135) | 0 | 0 |
+| Nemotron 3.5 Lightning (respaldo actual) | — | **15,9** (puesto 126) | 0 | 0 |
+
+Lectura: (1) el mejor del mundo es Fable 5.2 y con este uso no es pagable; (2) en el rango de 5–30 USD, Haiku 5.5 y DeepSeek V4.1 Flash están
+**empatados** dentro del margen de error (uno gana por 3 puntos en un índice, el otro por 1 en el otro); DeepSeek es más barato por token y da el
+primer token antes (45 s frente a 177 s a esfuerzo máximo), Haiku gasta menos por tarea ($0,41 frente a $0,60 en el índice AA);
+(3) el motor gratuito actual está al fondo de la tabla agéntica: cualquiera de los dos lo multiplica por ~2,5.
+Pendiente de verificar antes de pagar: privacidad de cada vía, que la caché funcione en Hermes, y una prueba propia de 20 tareas reales.
+
+## 6-bis. Texto anterior (sustituido por la tabla de arriba)
+ (decisión suya; hoy la regla es costo cero)
 
 Precios del catálogo público de OpenRouter (14 nov 2026), por millón de tokens:
 
