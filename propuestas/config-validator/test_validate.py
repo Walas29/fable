@@ -220,6 +220,53 @@ class TestCoberturaDeHermes(unittest.TestCase):
             self.assertTrue(f, prov)
 
 
+class TestPagoAutorizado(unittest.TestCase):
+    """v2.4 (B16): DeepSeek como proveedor de pago autorizado por Walter, solo por la ruta de Jarvis."""
+    HOY2 = date(2026, 11, 14)
+    RUTA = {"api_server": {"extra": {"model_routes": {"hermes-agent": {"model": "deepseek-flash", "provider": "deepseek"}}}}}
+
+    def val(self, c, lista=LISTA):
+        r = v.validar(c, lista, self.HOY2); return r.fallos, r.avisos
+
+    def test_ruta_de_jarvis_a_deepseek_pasa_con_aviso_de_pago(self):
+        f, a = self.val(cfg(platforms=self.RUTA))
+        self.assertEqual(f, [], f)
+        self.assertTrue(any("RUTA DE PAGO autorizada por Walter" in x and "deepseek-flash" in x for x in a), a)
+
+    def test_modelo_de_deepseek_no_listado_falla(self):
+        c = cfg(platforms={"api_server": {"extra": {"model_routes": {"hermes-agent": {"model": "deepseek-v4-pro", "provider": "deepseek"}}}}})
+        f, _ = self.val(c); self.assertTrue(any("NO está autorizado" in x for x in f), f)
+
+    def test_sin_autorizacion_escrita_falla(self):
+        l = json.loads(json.dumps(LISTA)); del l["proveedores"]["deepseek"]["autorizacion"]
+        f, _ = self.val(cfg(platforms=self.RUTA), l); self.assertTrue(any("sin autorización escrita" in x for x in f), f)
+
+    def test_otro_proveedor_de_pago_sigue_fallando(self):
+        c = cfg(platforms={"api_server": {"extra": {"model_routes": {"hermes-agent": {"model": "gpt-5.5", "provider": "openai"}}}}})
+        f, _ = self.val(c); self.assertTrue(any("DE PAGO" in x for x in f), f)
+
+    def test_clave_o_base_url_en_la_ruta_fallan(self):
+        c = cfg(platforms={"api_server": {"extra": {"model_routes": {"x": {"model": "deepseek-flash", "provider": "deepseek", "api_key": "abc", "base_url": "https://otro.example"}}}}})
+        f, _ = self.val(c)
+        self.assertTrue(any("clave escrita" in x for x in f) and any("base_url propio" in x for x in f), f)
+
+    def test_ruta_sin_proveedor_hereda_el_principal_gratis(self):
+        c = cfg(platforms={"api_server": {"extra": {"model_routes": {"hermes-agent": {"model": "nvidia/nemotron-3-ultra-550b-a55b:free"}}}}})
+        f, _ = self.val(c); self.assertEqual(f, [], f)
+
+    def test_modelo_en_otra_plataforma_sigue_siendo_ruta_desconocida(self):
+        f, _ = self.val(cfg(platforms={"telegram": {"model": "gpt-5.5", "provider": "openai"}}))
+        self.assertTrue(any("platforms.telegram" in x and "DESCONOCIDA" in x for x in f), f)
+
+    def test_deepseek_como_modelo_principal_tambien_exige_autorizacion_y_avisa(self):
+        f, a = self.val(cfg(model={"default": "deepseek-flash", "provider": "deepseek"}))
+        self.assertEqual(f, [], f); self.assertTrue(any("RUTA DE PAGO" in x for x in a), a)
+
+    def test_evidencia_de_precio_vencida_falla(self):
+        r = v.validar(cfg(platforms=self.RUTA), LISTA, date(2027, 3, 1))
+        self.assertTrue(any("vencida" in x for x in r.fallos), r.fallos)
+
+
 class TestEntornoYSalida(unittest.TestCase):
     def ejecutar(self, texto_config: str | None, extra_env=None):
         with tempfile.TemporaryDirectory() as t:

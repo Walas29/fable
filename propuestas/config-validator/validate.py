@@ -53,6 +53,8 @@ AUX_AJUSTES = {"transient_retries", "free_only", "openrouter_model", "stream_onl
 RUTAS_CONOCIDAS = ("model", "fallback_providers", "auxiliary", "delegation", "cron", "stt", "tts",
                    "memory", "moa", "providers", "x_search", "wake_word")
 
+RUTAS_API_SERVER = "platforms.api_server.extra.model_routes"   # v2.4: alias de modelo por cliente (p. ej. Jarvis)
+
 # ------------------------------------------------------------------ redacción
 _PAT_SECRETO = re.compile(r"(sk-or-[A-Za-z0-9_-]{8,}|sk-ant-[A-Za-z0-9_-]{8,}|gsk_[A-Za-z0-9]{8,}|AIza[0-9A-Za-z_-]{20,}"
                           r"|\b\d{8,10}:AA[A-Za-z0-9_-]{20,}|\b[A-Za-z0-9_-]{32,}\b)")
@@ -217,6 +219,20 @@ def evaluar_ruta(res: Resultado, lista: dict, hoy: date, ruta: str, provider: st
     costo = prov.get("costo")
     if costo == "pago":
         res.fallo(f"{ruta}: proveedor '{pid}' es DE PAGO (modelo '{modelo}') — viola costo cero")
+    elif costo == "pago-autorizado":
+        # v2.4 (B16, 14 nov 2026): proveedor DE PAGO que Walter autorizó de forma expresa, con tope de gasto.
+        # No es costo cero: por eso SIEMPRE deja un AVISO y exige autorización escrita, modelo listado y evidencia vigente.
+        au = prov.get("autorizacion") or {}
+        m = prov.get("modelos", {}).get(modelo)
+        if not (isinstance(au, dict) and au.get("por") and au.get("fecha") and au.get("tope")):
+            res.fallo(f"{ruta}: proveedor de pago '{pid}' sin autorización escrita de Walter (por, fecha, tope)")
+        elif not m or m.get("costo") != "pago-autorizado":
+            res.fallo(f"{ruta}: modelo '{modelo}' de '{pid}' NO está autorizado (solo los listados)")
+        else:
+            d = dias_desde(m.get("verificado", ""), hoy)
+            if d is None or d > max_dias:
+                res.fallo(f"{ruta}: evidencia de precio de '{modelo}' vencida o sin fecha: revalidar")
+            res.aviso(f"{ruta}: RUTA DE PAGO autorizada por {au['por']} el {au['fecha']} ('{pid}' / '{modelo}'); tope: {au['tope']}")
     elif costo == "no-verificado":
         res.fallo(f"{ruta}: proveedor '{pid}' NO VERIFICADO como gratuito (modelo '{modelo}'); "
                   f"{prov.get('pendiente', 'sin evidencia oficial de plan gratis')}")
@@ -261,7 +277,9 @@ def rastrear_desconocidas(res: Resultado, nodo, camino: str = "") -> None:
         for k, v in nodo.items():
             c = f"{camino}.{k}" if camino else str(k)
             raiz = c.split(".")[0].split("[")[0]
-            if k in ("model", "provider", "default_model", "fallback_providers") and raiz not in RUTAS_CONOCIDAS:
+            if c.startswith(RUTAS_API_SERVER + "."):
+                pass   # v2.4: se evalúan una a una en validar()
+            elif k in ("model", "provider", "default_model", "fallback_providers") and raiz not in RUTAS_CONOCIDAS:
                 res.fallo(f"{c}: ruta de inferencia DESCONOCIDA (clave '{k}' fuera de las rutas auditadas); "
                           f"añadir al validador antes de usarla")
             rastrear_desconocidas(res, v, c)
@@ -323,6 +341,19 @@ def validar(cfg: dict, lista: dict, hoy: date, jobs: list | None = None) -> Resu
         if tcfg.get("model") or (tcfg.get("provider") not in (None, "", "auto")):
             evaluar_ruta(res, lista, hoy, f"auxiliary.{tarea}", tcfg.get("provider", "auto"), tcfg.get("model", ""),
                          tcfg.get("base_url", ""), cfg, True, principal)
+    # 3b. rutas de modelo por cliente del api_server (v2.4): cada alias es una ruta de inferencia real
+    rutas = _get(cfg, "platforms", "api_server", "extra", "model_routes")
+    if rutas is not None and not isinstance(rutas, dict):
+        res.fallo(f"{RUTAS_API_SERVER}: debe ser un mapa")
+    for alias, r in (rutas or {}).items() if isinstance(rutas, dict) else ():
+        ruta = f"{RUTAS_API_SERVER}.{alias}"
+        if not isinstance(r, dict) or not str(r.get("model") or "").strip():
+            res.fallo(f"{ruta}: entrada inválida o sin modelo"); continue
+        if r.get("api_key"):
+            res.fallo(f"{ruta}: clave escrita en el config (las claves van en .env)")
+        if r.get("base_url"):
+            res.fallo(f"{ruta}: base_url propio no permitido (usar un proveedor de la lista blanca)")
+        evaluar_ruta(res, lista, hoy, ruta, r.get("provider") or "auto", r.get("model", ""), "", cfg, True, principal)
     # 4. subagentes (delegation)
     dl = cfg.get("delegation") or {}
     if isinstance(dl, dict):

@@ -13,14 +13,16 @@
     "127.0.0.1": "local",
     "localhost": "local",
     "::1": "local",
-    "[::1]": "local"
+    "[::1]": "local",
+    "api.deepseek.com": "deepseek"
   },
   "alias": {
     "google": "gemini",
     "google-gemini": "gemini",
     "google-ai-studio": "gemini",
     "ollama": "local",
-    "edge-tts": "edge"
+    "edge-tts": "edge",
+    "deep-seek": "deepseek"
   },
   "proveedores": {
     "openrouter": {
@@ -337,6 +339,30 @@
         "API de pago"
       ],
       "modelos": {}
+    },
+    "deepseek": {
+      "costo": "pago-autorizado",
+      "autorizacion": {
+        "por": "Walter",
+        "fecha": "2026-11-14",
+        "tope": "saldo prepago de la cuenta de DeepSeek (3,81 USD el 14 nov); sin recarga automática ni tarjeta en Hermes",
+        "texto": "«si tengo la de deepseek con saldo…» / «Sí, hasta 0,10 USD» / «Sí, prepáralo» (14 nov 2026)"
+      },
+      "privacidad": "desconocida",
+      "privacidad_nota": "DeepSeek no publica nivel sin retención ni garantía de no entrenar con la API (fuentes secundarias; términos del 29 abr 2026). Solo tareas no sensibles: nada de la Fundación, menores, clientes ni credenciales.",
+      "confirmado_por_walter": false,
+      "verificado": "2026-11-14",
+      "fuente": [
+        "api-docs.deepseek.com/quick_start/pricing (leído el 14 nov 2026): deepseek-flash = DeepSeek-V4.1-Flash-1017; caché 0,003/0,006, entrada 0,15/0,30, salida 0,60/1,20 USD por M (valle/punta)",
+        "Banco B15 del 14 nov 2026: 20/20 aciertos, 0,0049 USD"
+      ],
+      "modelos": {
+        "deepseek-flash": {
+          "costo": "pago-autorizado",
+          "verificado": "2026-11-14",
+          "fuente": "api-docs.deepseek.com/quick_start/pricing"
+        }
+      }
     }
   }
 }
