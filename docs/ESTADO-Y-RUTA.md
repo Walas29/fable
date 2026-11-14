@@ -29,6 +29,13 @@ Verificado en real después de instalar:
 - B14 está en disco, pero **no en uso hasta reabrir Jarvis** (el proceso en marcha es de las 08:51).
 - Respaldos: `~/.claude/backups/fable-instalacion.ultima` (y copia `fable-instalacion.20261114-1026.copia`). Deshacer: `bash ~/fable/instalar-fable.sh --deshacer`.
 
+## 1-ter. Costo real, comprobado en el panel de OpenRouter (14 nov 2026)
+
+Cuenta personal `ibague@icdcbarzal.org` (distinta de la de Claude; sin problema técnico). Saldo **−0,18 USD**, una sola compra de 10 USD (1 jun).
+**Gasto del 16 oct al 14 nov: 0,00 USD** (2.010 peticiones, 165 M de tokens, solo Nemotron e Inkling gratis). Los 9,98 USD de los 6 meses se gastaron
+antes del 16 oct en modelos de pago (Claude, Qwen, DeepSeek). Por tanto: **costo cero real demostrado para el periodo actual**; la estimación de
+Hermes (0,105 USD) era errónea. Riesgo abierto: el saldo negativo puede dar errores incluso en modelos gratis (documentación oficial); recargar es decisión de Walter.
+
 ## 2. Qué está en producción (aplicado y verificado antes del 14 nov)
 
 B9 (Gemini fuera), B11 (cron reparados), B10 v2.2 (validador), B7 (salud cada hora), B8 (Canva fuera), B1 (permisos), B5 (limpiador), C3 (reposo).
