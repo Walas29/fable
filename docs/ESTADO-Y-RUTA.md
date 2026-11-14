@@ -36,6 +36,14 @@ Cuenta personal `ibague@icdcbarzal.org` (distinta de la de Claude; sin problema 
 antes del 16 oct en modelos de pago (Claude, Qwen, DeepSeek). Por tanto: **costo cero real demostrado para el periodo actual**; la estimación de
 Hermes (0,105 USD) era errónea. Riesgo abierto: el saldo negativo puede dar errores incluso en modelos gratis (documentación oficial); recargar es decisión de Walter.
 
+## 1-quater. DeepSeek directo (14 nov 2026)
+
+Walter tiene 3,81 USD en DeepSeek Platform. Documentación oficial: `deepseek-flash` (V4.1-Flash-1017) y `deepseek-v4-pro`; flash cuesta 0,15/0,60 por M (fallo de caché/salida)
+y 0,003 por M con caché acertada, el doble en hora punta. Con su uso medido: **~4–8 USD/mes** (estimación mía), así que 3,81 USD dan unas 2–4 semanas.
+**Riesgos:** sin garantía de no entrenar con la API ni nivel sin retención → solo tareas no sensibles (nada de la Fundación, menores, clientes);
+y un gasto de 13,21 USD en 30 días sin explicar en su panel. **B15** (`propuestas/B15/`): banco de 20 tareas con verificación por código y tope de gasto
+(peor caso 0,02 USD flash, 0,069 pro); probado contra un servidor de mentira (8/8), **no ejecutado contra ningún proveedor real**.
+
 ## 2. Qué está en producción (aplicado y verificado antes del 14 nov)
 
 B9 (Gemini fuera), B11 (cron reparados), B10 v2.2 (validador), B7 (salud cada hora), B8 (Canva fuera), B1 (permisos), B5 (limpiador), C3 (reposo).
