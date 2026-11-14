@@ -41,7 +41,15 @@ instalar() {
   ensayo; echo
   ocioso || { rojo "Espere a que Hermes termine y vuelva a ejecutar este instalador."; exit 3; }
   read -r -p "Escriba SI (en mayúsculas) para instalar: " r; [ "$r" = "SI" ] || { echo "Cancelado. No se cambió nada."; exit 0; }
-  mkdir -p "$(dirname "$MANIFIESTO")"; : > "$MANIFIESTO"
+  # Segunda ejecución (p. ej. otra terminal que quedó abierta): no pisar el manifiesto de respaldos de la primera.
+  if grep -q 'AUX_AJUSTES' "$HOME/.hermes/skills/config-validator/validate.py" 2>/dev/null \
+     && grep -q 'BLOQUE FABLE' "$HOME/.hermes/SOUL.md" 2>/dev/null \
+     && cmp -s "$HOME/.openjarvis/hermes_runs.py" "$P/B14/hermes_runs.py"; then
+    verde "Ya está todo instalado. No se cambió nada."; exit 0
+  fi
+  mkdir -p "$(dirname "$MANIFIESTO")"
+  [ -s "$MANIFIESTO" ] && cp -p "$MANIFIESTO" "$MANIFIESTO.anterior.$(date +%Y%m%d-%H%M%S)"
+  : > "$MANIFIESTO"
   paso() { echo; echo "──── $1"; }
   fallo() { rojo "PROBLEMA en: $1"; echo "Lo ya instalado se revierte con:  bash $0 --deshacer"; exit 4; }
 

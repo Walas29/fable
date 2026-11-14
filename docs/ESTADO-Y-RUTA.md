@@ -17,6 +17,18 @@ Documento de entrada: qué hay construido, qué falta, y una valoración sin ado
 - **Lo que este proyecto tiene de único** no es el modelo: es que cada cambio lleva medición, prueba, respaldo y vuelta atrás, y que el sistema se
   vigila a sí mismo y dice cuándo se equivocó. Ese es el producto.
 
+## 1-bis. INSTALADO el 14 nov 2026, 10:25 (lo ejecutó Walter con `instalar-fable.sh`)
+
+Verificado en real después de instalar:
+- Validador v2.3 como hook de Hermes: `hermes hooks test on_session_start` → exit 0, 0 fallos.
+- `config.yaml`: respaldo solo Lightning, `providers.openrouter.stale_timeout_seconds: 300`, `auxiliary.free_only: true`; sin H3 ni H4.
+- Gateway reiniciado 10:25:54, `/health` 200, sin avisos nuevos en el arranque.
+- Auditor de las 10:30: `ok`, `congelado: false`, sin alarmas. Los 8 cron en `ok`.
+- Orden real a Hermes (10:30:38): respondió en 12 s citando la jerarquía y el criterio de FABLE del SOUL nuevo.
+- Una sesión de reposo real arrancó a las 10:30 con la configuración nueva.
+- B14 está en disco, pero **no en uso hasta reabrir Jarvis** (el proceso en marcha es de las 08:51).
+- Respaldos: `~/.claude/backups/fable-instalacion.ultima` (y copia `fable-instalacion.20261114-1026.copia`). Deshacer: `bash ~/fable/instalar-fable.sh --deshacer`.
+
 ## 2. Qué está en producción (aplicado y verificado antes del 14 nov)
 
 B9 (Gemini fuera), B11 (cron reparados), B10 v2.2 (validador), B7 (salud cada hora), B8 (Canva fuera), B1 (permisos), B5 (limpiador), C3 (reposo).
