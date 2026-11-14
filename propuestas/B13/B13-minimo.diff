@@ -1,0 +1,45 @@
+--- a/config.yaml
++++ b/config.yaml
+@@ -2399,9 +2399,9 @@
+ #   # re-minting during a session, use `providers.<name>.key_cmd` instead.
+ fallback_providers:
+   # B9 (13 nov 2026): Gemini retirado — su nivel gratis entrena con los datos (términos oficiales).
+-  # Orden por privacidad: Groq (Services Agreement §4.2: no entrena) primero, OpenRouter después.
+-  - provider: custom:groq
+-    model: qwen/qwen3.8-27b
++  # B13 (13 nov 2026): Groq sale de esta cadena. Su plan Free admite 7.000 tokens/min de entrada y Hermes
++  # envía 21.000-230.000 por llamada: HTTP 413 medido el 13 nov a las 11:11, nunca puede contestar al agente.
++  # Sigue en `auxiliary` (tareas pequeñas). Respaldo único: Nemotron Lightning (gratis, mediana 9,6 s medida en 81 llamadas).
+   - provider: openrouter
+     model: nvidia/nemotron-3.5-lightning:free
+ 
+@@ -2435,9 +2435,29 @@
+     api: https://api.groq.com/openai/v1
+     key_env: GROQ_API_KEY
+     default_model: qwen/qwen3.8-27b
++  # B13 (14 nov 2026): sin este ajuste Hermes espera 600 s sin recibir datos antes de dar por colgada una llamada a
++  # nemotron-3-ultra (mínimo fijo de su código), y repite hasta 3 intentos de flujo por cada intento exterior: el
++  # 13 nov, 18:34-19:05, una sola llamada costó 31 min. Un valor explícito aquí tiene prioridad sobre ese mínimo.
++  # 300 s es el escalón que Hermes ya usa para contextos de más de 100.000 tokens. Medido: 7 de 1.761 llamadas
++  # duraron más de 300 s. Cuenta el silencio del flujo, no la duración total. Efecto: cada espera dura la mitad.
++  openrouter:
++    stale_timeout_seconds: 300
+ 
+ # --- Tareas auxiliares ligeras en Groq (compression y vision quedan en auto)
+ auxiliary:
++  # B13 (13 nov 2026): garantía de costo cero para los auxiliares. En esta versión de Hermes el reemplazo por defecto ya
++  # es un modelo :free, pero la documentación de Hermes aún dice «de pago» y el 15 oct 2026 se intentó una vía de pago
++  # (`anthropic/claude-3.5-sonnet`; falló con 404, sin cargo). Con free_only solo se admiten modelos :free, también
++  # tras una actualización de Hermes. Las demás cadenas automáticas (DeepSeek, Gemini, Nous) están cerradas mientras
++  # model.provider sea explícito (hoy «openrouter»); el validador v2.3 da FALLO si pasa a «auto» o queda vacío.
++  free_only: true
++  openrouter_model: "nvidia/nemotron-3-ultra-550b-a55b:free"
++  # El resumen de compresión hereda el modelo principal (razonador) y con 200 mil tokens de entrada puede tardar más
++  # que los 60 s sin datos y 120 s totales por defecto. El resumen puede llegar a 10.000 tokens de salida y Nemotron
++  # genera 20-51 tokens/s [medido] = 200-500 s: por eso 600 s totales (el mismo techo que usa Hermes para comprimir).
++  compression:
++    timeout: 600
++    no_progress_timeout: 180
+   approval:
+     provider: custom:groq
+     model: qwen/qwen3.8-27b

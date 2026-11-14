@@ -136,6 +136,16 @@ class TestEtapas(unittest.TestCase):
             if previo is not None:
                 os.environ["B13_OMITIR"] = previo
 
+    def test_minimo_sin_h3_ni_h4(self):
+        """Lo que se instala el 14 nov: H1, H2 y H5. Ni compresión (H3) ni api_max_retries (H4, sin efecto demostrado)."""
+        m = self.con_entorno(ORIGINAL, B13_OMITIR="H3 H4")
+        a, b = bp.cargar_yaml(ORIGINAL), bp.cargar_yaml(m)
+        self.assertEqual(a["compression"], b["compression"])
+        self.assertEqual(a["agent"], b["agent"])
+        self.assertEqual(b["providers"]["openrouter"], {"stale_timeout_seconds": 300})
+        self.assertEqual(b["fallback_providers"], [{"provider": "openrouter", "model": "nvidia/nemotron-3.5-lightning:free"}])
+        self.assertTrue(b["auxiliary"]["free_only"])
+
     def test_bloque_desconocido_aborta(self):
         with self.assertRaises(ValueError):
             self.con_entorno(ORIGINAL, B13_OMITIR="H9")

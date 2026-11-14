@@ -43,16 +43,15 @@
    - provider: openrouter
      model: nvidia/nemotron-3.5-lightning:free
  
-@@ -2435,9 +2451,30 @@
+@@ -2435,9 +2451,29 @@
      api: https://api.groq.com/openai/v1
      key_env: GROQ_API_KEY
      default_model: qwen/qwen3.8-27b
-+  # B13 (13 nov 2026): sin este ajuste Hermes espera 600 s sin recibir datos antes de dar por colgada una
-+  # llamada a nemotron-3-ultra (mínimo fijo del código) y reintenta api_max_retries veces: el 13 nov, 18:34-19:05,
-+  # una sola llamada costó 31 min (3 intentos de ~10 min). Un valor explícito aquí tiene prioridad sobre ese
-+  # mínimo y también fija el tiempo de lectura del flujo. 300 s es el escalón que el propio Hermes usa para
-+  # contextos de más de 100.000 tokens. Medido: 17 de 1.731 llamadas duraron más de 240 s (10 de ellas entre 247 y
-+  # 262 s, que 240 s habría arriesgado cortar) y solo 7 más de 300 s. Cuenta el silencio, no el tiempo total.
++  # B13 (14 nov 2026): sin este ajuste Hermes espera 600 s sin recibir datos antes de dar por colgada una llamada a
++  # nemotron-3-ultra (mínimo fijo de su código), y repite hasta 3 intentos de flujo por cada intento exterior: el
++  # 13 nov, 18:34-19:05, una sola llamada costó 31 min. Un valor explícito aquí tiene prioridad sobre ese mínimo.
++  # 300 s es el escalón que Hermes ya usa para contextos de más de 100.000 tokens. Medido: 7 de 1.761 llamadas
++  # duraron más de 300 s. Cuenta el silencio del flujo, no la duración total. Efecto: cada espera dura la mitad.
 +  openrouter:
 +    stale_timeout_seconds: 300
  

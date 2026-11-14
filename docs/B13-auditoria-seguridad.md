@@ -1,5 +1,8 @@
 # B13 — Auditoría de seguridad previa a la instalación
 
+> **ERRATA (14 nov 2026).** R5 y §7 decían que con `abort_on_summary_failure` el peor caso era «como hoy». No se sostiene: con fallos sostenidos el código de Hermes documenta un reinicio total de sesión diferido. H3 sigue aplazado. H4 se eliminó. Vigente: `docs/ESTADO-Y-RUTA.md`.
+
+
 Fecha: 13 nov 2026 · **ESTADO: auditoría terminada. Nada aplicado, nada reiniciado; cron, presencia, Jarvis y Hermes sin tocar.**
 Método: lectura del código de Hermes (solo lectura), registros reales, una **copia** de la base de sesiones y copias del config, del validador y del
 estado del auditor. Etiquetas: **[medido]** en registros o en la copia de la base · **[código]** leído en el código de Hermes ·

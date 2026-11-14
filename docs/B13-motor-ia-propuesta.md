@@ -1,5 +1,8 @@
 # B13 — Propuesta de configuración del motor de IA de Hermes
 
+> **SUSTITUIDO (14 nov 2026).** Vigente: `docs/ESTADO-Y-RUTA.md` y `docs/estrategia-proveedores-2026-11-13.md`. Aquí quedan desfasados: H4 (eliminado, sin efecto demostrado), «30 → 10 min» (falso), H3 (aplazado), «`openrouter_model` por defecto de pago» (ya era gratis), tiempos de resumen (600 s) y el orden de instalación (ahora `instalar-fable.sh`).
+
+
 Fecha: 13 nov 2026 · **ESTADO: PROPUESTA. Nada aplicado, nada reiniciado, ningún archivo de producción modificado.**
 Todo está en `~/fable/propuestas/B13/`; las pruebas trabajan solo sobre copias. Espera su autorización expresa.
 

@@ -94,6 +94,15 @@ class TestEnvolver(unittest.TestCase):
         self.assertEqual(ar.envolver(lambda e, x: "once", {"negar": None}, self.registro)({"command": "ls"}), "deny")
         self.assertEqual(self.reg[-1][1], "error-del-arbitro")
 
+    def test_al_negar_avisa_y_un_aviso_roto_no_autoriza(self):
+        avisos = []
+        f = ar.envolver(lambda e, x: "once", POL, self.registro, al_negar=lambda ev, dec: avisos.append(dec.regla))
+        self.assertEqual(f({"command": "cat ~/.hermes/.env"}), "deny")
+        self.assertEqual(avisos, ["credenciales"])
+        self.assertEqual(f({"command": "ls ~/fable"}), "once"); self.assertEqual(len(avisos), 1)
+        def roto(ev, dec): raise RuntimeError("altavoz caído")
+        self.assertEqual(ar.envolver(lambda e, x: "once", POL, self.registro, al_negar=roto)({"command": "cat ~/.hermes/.env"}), "deny")
+
     def test_fallo_del_registro_no_cambia_la_decision(self):
         def reg_roto(*a): raise OSError("disco lleno")
         self.assertEqual(ar.envolver(lambda e, x: "once", POL, reg_roto)({"command": "ls ~/fable"}), "once")

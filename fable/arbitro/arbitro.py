@@ -111,16 +111,22 @@ def registrar(evento: dict, d: Decision, respuesta: str, ahora: datetime | None 
         f.write(json.dumps(linea, ensure_ascii=False) + "\n")
 
 
-def envolver(preguntar_a_walter, pol: dict | None = None, registro=registrar):
+def envolver(preguntar_a_walter, pol: dict | None = None, registro=registrar, al_negar=None):
     """Devuelve un `pedir_permiso(evento)` compatible con hermes_runs.ejecutar().
 
     preguntar_a_walter(evento, decision) -> "once" o "deny" (la función que ya tiene Jarvis).
+    al_negar(evento, decision): aviso opcional cuando el árbitro niega sin preguntar (Walter debe enterarse).
     """
     def pedir_permiso(evento: dict) -> str:
         try:
             d = decidir(evento, pol or cargar_politica())
             if d.accion == "negar":
                 resp = "deny"
+                if al_negar:
+                    try:
+                        al_negar(evento, d)
+                    except Exception:  # noqa: BLE001 - no poder avisar no cambia la decisión
+                        pass
             elif d.accion == "permitir":
                 resp = "once"
             else:

@@ -55,3 +55,9 @@ FABLE_B1_OK=1 bash ~/fable/propuestas/B1/permisos-b1.sh --aplicar
 
 - Paquete completo en `propuestas/B13/` y `docs/B13-motor-ia-propuesta.md`. Orden si autoriza: validador v2.3 (`b10.sh`) → `b13.sh --aplicar` → usted reinicia el gateway con Hermes ocioso → `aceptar_config.py`.
 - Decisión abierta: segundo proveedor (Cerebras, cuenta suya) o solo OpenRouter.
+
+## 14 nov — todo listo en un instalador
+
+- `bash ~/fable/instalar-fable.sh` instala: validador v2.3, B13 mínimo (H1+H2+H5), B2 (criterio FABLE en SOUL) y B14 (Jarvis: plazo de silencio + árbitro). `--ensayo` solo analiza; `--deshacer` revierte.
+- Estado y valoración: `docs/ESTADO-Y-RUTA.md`.
+- Suyo: ejecutar el instalador, reabrir Jarvis, panel de OpenRouter, clave con límite, `DEEPSEEK_API_KEY`, B12.

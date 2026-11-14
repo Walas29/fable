@@ -100,3 +100,4 @@
 - v0.15 (13 nov 2026): Fase 4 (diagnóstico del motor de IA) y B13 (propuesta de configuración, sin aplicar); validador v2.3 preparado; trampas 33-36.
 - v0.16 (13 nov 2026): auditoría de seguridad de B13 y parche v2 (abort_on_summary_failure, timeout 600 s, etapas, 11 tareas en el validador); trampas 37-38. Nada aplicado.
 - v0.17 (13 nov 2026): auditoría estratégica de proveedores y arquitectura (informe, sin aplicar); trampas 39-41.
+- v0.18 (14 nov 2026): B14 (Jarvis: plazo de silencio + árbitro), B2 v2, B13 mínimo, instalador único con deshacer; estado y ruta. Nada aplicado.
