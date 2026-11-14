@@ -178,6 +178,48 @@ class TestAjustesAuxiliares(unittest.TestCase):
         self.assertTrue(any("auxiliary.telepatia" in x and "DESCONOCIDA" in x for x in f), f)
 
 
+class TestCoberturaDeHermes(unittest.TestCase):
+    """v2.3 (auditoría B13): el validador debe conocer TODAS las tareas auxiliares de la versión de Hermes instalada.
+    Lee los valores por defecto de Hermes sin ejecutarlo (ast). Si Hermes añade una tarea nueva, esta prueba falla
+    y avisa de que hay que revisarla (en vez de dar un FALLO falso en producción)."""
+
+    SRC = Path.home() / ".hermes/hermes-agent/hermes_cli/config_defaults.py"
+
+    def tareas_de_hermes(self):
+        import ast
+        if not self.SRC.exists():
+            self.skipTest("sin el código de Hermes")
+        dc = None
+        for n in ast.walk(ast.parse(self.SRC.read_text(encoding="utf-8"))):
+            if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name) and n.targets[0].id == "DEFAULT_CONFIG":
+                dc = n.value
+        aux = next(val for k, val in zip(dc.keys, dc.values) if isinstance(k, ast.Constant) and k.value == "auxiliary")
+        return sorted(k.value for k, val in zip(aux.keys, aux.values)
+                      if isinstance(k, ast.Constant) and isinstance(val, (ast.Call, ast.Dict)))
+
+    def test_conoce_todas_las_tareas_auxiliares_de_hermes(self):
+        faltan = [t for t in self.tareas_de_hermes() if t not in v.AUX_CONOCIDAS]
+        self.assertEqual(faltan, [], f"tareas de Hermes que el validador no conoce: {faltan}")
+
+    def test_config_maxima_con_todas_las_tareas_en_auto_no_falla(self):
+        aux = {t: {"provider": "auto", "model": ""} for t in self.tareas_de_hermes()}
+        aux.update({"free_only": True, "openrouter_model": "nvidia/nemotron-3-ultra-550b-a55b:free", "transient_retries": 2,
+                    "stream_only_base_urls": []})
+        f, _ = fallos(cfg(auxiliary=aux))
+        self.assertEqual(f, [], f)
+
+    def test_tareas_nuevas_con_modelo_de_pago_si_fallan(self):
+        for t in ("moa_reference", "curator", "voice_chat"):
+            f, _ = fallos(cfg(auxiliary={"free_only": True, t: {"provider": "openrouter", "model": "anthropic/claude-3.5-sonnet"}}))
+            self.assertTrue(any(f"auxiliary.{t}" in x for x in f), (t, f))
+
+    def test_provider_auto_o_vacio_en_el_modelo_principal_falla(self):
+        """Con model.provider auto Hermes abre la cadena automática (Nous, DeepSeek, Gemini...). Debe saltar la alarma."""
+        for prov in ("auto", ""):
+            f, _ = fallos(cfg(model={"default": "nvidia/nemotron-3-ultra-550b-a55b:free", "provider": prov}))
+            self.assertTrue(f, prov)
+
+
 class TestEntornoYSalida(unittest.TestCase):
     def ejecutar(self, texto_config: str | None, extra_env=None):
         with tempfile.TemporaryDirectory() as t:

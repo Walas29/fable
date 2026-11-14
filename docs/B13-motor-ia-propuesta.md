@@ -3,6 +3,12 @@
 Fecha: 13 nov 2026 · **ESTADO: PROPUESTA. Nada aplicado, nada reiniciado, ningún archivo de producción modificado.**
 Todo está en `~/fable/propuestas/B13/`; las pruebas trabajan solo sobre copias. Espera su autorización expresa.
 
+> **ACTUALIZACIÓN TRAS LA AUDITORÍA (13 nov, noche).** Ver `docs/B13-auditoria-seguridad.md`. Cambios al parche: **H3** añade
+> `abort_on_summary_failure: true`; **H5** sube el tiempo del resumen a **600 s** y su texto de `free_only` se corrige (hoy no cierra una vía abierta,
+> es garantía); el validador pasa a v2.3 con **11 tareas más**; se instala **por etapas** (`B13_OMITIR=H3`, luego `B13_SOLO=H3`).
+> Las pruebas «con el código real de Hermes» **sí preparaban un entorno con descargas**: ya no se ejecutan por defecto.
+> **Recomendación vigente: etapa 0 (validador) → etapa 1 (sin compresión) → observar → etapa 2 (compresión) tras una prueba aislada.**
+
 Etiquetas: **[medido]** en los registros de Hermes · **[código]** leído en el código de Hermes · **[probado]** ejecutado en una copia ·
 **[inferencia]** deducción mía · **[no verificado]**.
 

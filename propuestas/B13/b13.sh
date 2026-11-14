@@ -12,6 +12,8 @@
 # NO toca: claves, cron (jobs.json), presencia, Jarvis, SOUL, skills, el modelo principal, el STT/TTS.
 # NO reinicia nada: Hermes relee config.yaml al reiniciar el gateway, que hace Walter con Hermes ocioso.
 #
+# ETAPAS (recomendado tras la auditoría): B13_OMITIR=H3 aplica H1,H2,H4,H5 (sin tocar la compresión);
+#   más adelante B13_SOLO=H3 aplica solo la compresión. Sin variables: los 5 bloques. Ver docs/B13-auditoria-seguridad.md.
 # Subcomandos: --analizar (defecto) | --diff | --aplicar (FABLE_B13_OK=1) | --verificar | --revertir <respaldo>
 # HERMES_CONFIG permite probar sobre una copia. Respaldos: ~/.claude/backups/ y ~/fable/respaldos/B13/.
 set -uo pipefail

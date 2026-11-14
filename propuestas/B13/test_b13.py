@@ -2,8 +2,8 @@
 """Pruebas de B13. Trabajan SOLO sobre copias en un directorio temporal; no escriben en ~/.hermes.
 
 Ejecutar:  python3 test_b13.py
-Las pruebas de «código real de Hermes» (TestConElCodigoDeHermes) usan el Python de la venv de Hermes y el árbol
-fuente en solo lectura (con HERMES_HOME apuntando a un directorio temporal); si no existen, se saltan solas.
+Las pruebas de «código real de Hermes» (TestConElCodigoDeHermes) están DESACTIVADAS por defecto: el lanzador de Hermes
+prepara un entorno aislado con descargas (~400 MB, red) en cada ejecución. Se activan con B13_PRUEBAS_HERMES=1.
 """
 import glob
 import json
@@ -36,7 +36,7 @@ class TestParche(unittest.TestCase):
         self.assertEqual(bp.comprobar(nuevo, ORIGINAL), [])
 
     def test_solo_cambian_las_rutas_previstas(self):
-        """Comparación profunda del YAML: ninguna clave fuera de las 8 previstas cambia."""
+        """Comparación profunda del YAML: ninguna clave fuera de las 8 previstas cambia (más abort_on_summary_failure)."""
         a, b = bp.cargar_yaml(ORIGINAL), bp.parchear(ORIGINAL)
         b = bp.cargar_yaml(b)
         cambios = set()
@@ -48,7 +48,7 @@ class TestParche(unittest.TestCase):
             elif x != y:
                 cambios.add(ruta)
         rec(a, b)
-        previstas = {("providers", "openrouter"), ("agent", "api_max_retries"), ("compression", "threshold_tokens"),
+        previstas = {("providers", "openrouter"), ("agent", "api_max_retries"), ("compression", "threshold_tokens"), ("compression", "abort_on_summary_failure"),
                      ("auxiliary", "free_only"), ("auxiliary", "openrouter_model"), ("auxiliary", "compression"),
                      ("fallback_providers",)}
         self.assertEqual(cambios, previstas)
@@ -88,6 +88,57 @@ class TestParche(unittest.TestCase):
             r = subprocess.run(["patch", "-s", str(c), str(pub)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertEqual(c.read_text(), bp.parchear(ORIGINAL))
+
+
+class TestEtapas(unittest.TestCase):
+    """Aplicación por etapas (auditoría): etapa 1 = H1,H2,H4,H5 (B13_OMITIR=H3); etapa 2 = solo H3 (B13_SOLO=H3)."""
+
+    def setUp(self):
+        if "custom:groq" not in ORIGINAL or "stale_timeout_seconds: 300" in ORIGINAL:
+            self.skipTest("el config real ya no está en el estado previo a B13")
+
+    def con_entorno(self, texto, **env):
+        previo = {k: os.environ.get(k) for k in ("B13_OMITIR", "B13_SOLO")}
+        try:
+            for k in previo:
+                os.environ.pop(k, None)
+            os.environ.update(env)
+            return bp.parchear(texto)
+        finally:
+            for k, v in previo.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
+
+    def test_etapa1_no_toca_la_compresion(self):
+        e1 = self.con_entorno(ORIGINAL, B13_OMITIR="H3")
+        a, b = bp.cargar_yaml(ORIGINAL), bp.cargar_yaml(e1)
+        self.assertEqual(a["compression"], b["compression"])
+        self.assertEqual(b["agent"]["api_max_retries"], 2)
+        self.assertEqual(b["providers"]["openrouter"]["stale_timeout_seconds"], 300)
+        self.assertTrue(b["auxiliary"]["free_only"])
+
+    def test_etapa1_mas_etapa2_igual_al_parche_completo(self):
+        e1 = self.con_entorno(ORIGINAL, B13_OMITIR="H3")
+        e2 = self.con_entorno(e1, B13_SOLO="H3")
+        self.assertEqual(e2, self.con_entorno(ORIGINAL))
+
+    def test_comprobar_respeta_la_etapa(self):
+        e1 = self.con_entorno(ORIGINAL, B13_OMITIR="H3")
+        previo = os.environ.get("B13_OMITIR")
+        try:
+            os.environ["B13_OMITIR"] = "H3"
+            self.assertEqual(bp.comprobar(e1, ORIGINAL), [])
+            os.environ.pop("B13_OMITIR")
+            self.assertTrue(any("threshold_tokens" in m for m in bp.comprobar(e1)))   # sin etapa: falta H3
+        finally:
+            if previo is not None:
+                os.environ["B13_OMITIR"] = previo
+
+    def test_bloque_desconocido_aborta(self):
+        with self.assertRaises(ValueError):
+            self.con_entorno(ORIGINAL, B13_OMITIR="H9")
 
 
 class TestInstalador(unittest.TestCase):
@@ -154,7 +205,7 @@ import yaml_compat_stub  # noqa
 
 
 def correr_en_hermes(codigo, config_yaml):
-    """Ejecuta `codigo` con la venv de Hermes, el árbol fuente en solo lectura y HERMES_HOME temporal."""
+    """Ejecuta `codigo` con la venv de Hermes. OJO: con HERMES_HOME nuevo el lanzador instala dependencias (ver aviso arriba)."""
     with tempfile.TemporaryDirectory() as home:
         cfgdict = json.dumps(config_yaml)
         pre = (f"import sys, json, types\nsys.path.insert(0, {str(FUENTE)!r})\nsys.dont_write_bytecode = True\n"
@@ -165,9 +216,13 @@ def correr_en_hermes(codigo, config_yaml):
         return r
 
 
-@unittest.skipUnless(VENV and FUENTE.exists(), "sin venv ni código de Hermes")
+# AVISO (13 nov, auditoría): al ejecutar Python con HERMES_HOME nuevo, el lanzador de Hermes PREPARA UN ENTORNO AISLADO y
+# DESCARGA/INSTALA dependencias con uv (~400 MB y red) en ese directorio, cada vez. Producción no se toca, pero no es "sin red".
+# Por eso estas pruebas quedan DESACTIVADAS por defecto: se activan con  B13_PRUEBAS_HERMES=1  (y con su autorización).
+@unittest.skipUnless(os.environ.get("B13_PRUEBAS_HERMES") == "1" and VENV and FUENTE.exists(),
+                     "desactivadas: preparan un entorno temporal con descargas (activar con B13_PRUEBAS_HERMES=1)")
 class TestConElCodigoDeHermes(unittest.TestCase):
-    """Antes/después medidos con el propio código de Hermes (sin red, sin tocar ~/.hermes)."""
+    """Antes/después medidos con el propio código de Hermes (no toca ~/.hermes; SÍ usa red para preparar su entorno temporal)."""
 
     @classmethod
     def setUpClass(cls):
@@ -229,10 +284,10 @@ print(json.dumps({"umbral": c.preview_threshold_tokens("nvidia/nemotron-3-ultra-
             "D = d.DEFAULT_CONFIG\n"
             "print(json.dumps({'tt': 'threshold_tokens' in D['compression'], 'amr': 'api_max_retries' in D['agent'],"
             " 'fo': 'free_only' in D['auxiliary'], 'orm': 'openrouter_model' in D['auxiliary'],"
-            " 'npt': 'no_progress_timeout' in D['auxiliary']['compression'], 'to': 'timeout' in D['auxiliary']['compression']}))",
+            " 'npt': 'no_progress_timeout' in D['auxiliary']['compression'], 'to': 'timeout' in D['auxiliary']['compression'], 'asf': 'abort_on_summary_failure' in D['compression']}))",
             self.despues)
         self.assertEqual(r.returncode, 0, r.stderr[-1500:])
-        self.assertEqual(json.loads(r.stdout.strip().splitlines()[-1]), dict(tt=True, amr=True, fo=True, orm=True, npt=True, to=True))
+        self.assertEqual(json.loads(r.stdout.strip().splitlines()[-1]), dict(tt=True, amr=True, fo=True, orm=True, npt=True, to=True, asf=True))
 
     def test_providers_openrouter_no_se_toma_por_proveedor_personalizado(self):
         """Una entrada providers.openrouter sin URL no debe convertirse en un endpoint propio ni dar aviso."""

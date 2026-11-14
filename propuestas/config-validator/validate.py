@@ -43,7 +43,11 @@ ESTADO = os.environ.get("CV_ESTADO", str(HERMES / "logs" / "config-validator.est
 REAVISO_SEG = 24 * 3600
 
 AUX_CONOCIDAS = {"vision", "web_extract", "tts_audio_tags", "title_generation", "session_search",
-                 "compression", "background_review", "approval", "mcp", "review"}
+                 "compression", "background_review", "approval", "mcp", "review",
+                 # v2.3 (auditoría B13, 13 nov 2026): tareas que Hermes (v0.21.7+241) trae por defecto y que v2.2 no conocía.
+                 # Si alguien las configura con un modelo, hay que evaluarlas como cualquier ruta, no darlas por "desconocidas".
+                 "curator", "goal_judge", "kanban_decomposer", "memory_query_rewrite", "moa_aggregator", "moa_reference",
+                 "monitor", "profile_describer", "skills_hub", "triage_specifier", "voice_chat"}
 AUX_AJUSTES = {"transient_retries", "free_only", "openrouter_model", "stream_only_base_urls"}  # v2.3: no son tareas
 # Claves que se recorren explícitamente; cualquier otro model/provider en el YAML es "ruta desconocida".
 RUTAS_CONOCIDAS = ("model", "fallback_providers", "auxiliary", "delegation", "cron", "stt", "tts",

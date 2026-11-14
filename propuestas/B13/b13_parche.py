@@ -59,7 +59,7 @@ HUNKS: list[tuple[str, str, str, str]] = [
     stale_timeout_seconds: 300
 """),
 
-    ("H3", "compresión: tope absoluto de contexto",
+    ("H3", "compresión: tope absoluto de contexto y sin recortes sin resumir",
      """
   threshold: 0.50
 """,
@@ -71,6 +71,11 @@ HUNKS: list[tuple[str, str, str, str]] = [
   # al menor entre el porcentaje y este número. Primera etapa conservadora; bajar a 150.000 solo tras medir
   # cuánto tarda el resumen con el modelo gratuito.
   threshold_tokens: 200000
+  # Si el resumen falla (error, sin datos, tiempo agotado), NO recortar el historial con un marcador «resumen no
+  # disponible» (así se descartaron 507 de 583 mensajes de Jarvis el 13 nov, 11:11): dejar la sesión como está.
+  # Los mensajes compactados sí quedan en la base de datos (marcados, con su texto, buscables), pero ya no estarían en el
+  # contexto vivo. Coste: si el resumen falla, la sesión no se compacta hasta /compress o /new.
+  abort_on_summary_failure: true
 """),
 
     ("H4", "reintentos antes de pasar al respaldo: 3 -> 2",
@@ -93,16 +98,18 @@ HUNKS: list[tuple[str, str, str, str]] = [
     model: qwen/qwen3.8-27b
 """,
      """auxiliary:
-  # B13 (13 nov 2026): Hermes puede desviar un auxiliar a un modelo de PAGO de OpenRouter cuando el configurado
-  # falla (ocurrió el 15 oct 2026: «PAID lane engaged… anthropic/claude-3.5-sonnet… may incur real spend»).
-  # Con free_only solo se admiten modelos :free; el reemplazo es el modelo principal gratuito.
+  # B13 (13 nov 2026): garantía de costo cero para los auxiliares. En esta versión de Hermes el reemplazo por defecto ya
+  # es un modelo :free, pero la documentación de Hermes aún dice «de pago» y el 15 oct 2026 se intentó una vía de pago
+  # (`anthropic/claude-3.5-sonnet`; falló con 404, sin cargo). Con free_only solo se admiten modelos :free, también
+  # tras una actualización de Hermes. Las demás cadenas automáticas (DeepSeek, Gemini, Nous) están cerradas mientras
+  # model.provider sea explícito (hoy «openrouter»); el validador v2.3 da FALLO si pasa a «auto» o queda vacío.
   free_only: true
   openrouter_model: "nvidia/nemotron-3-ultra-550b-a55b:free"
-  # El resumen de compresión hereda el modelo principal (razonador) y con 200 mil tokens de entrada puede tardar
-  # más que los 60 s sin datos y 120 s totales por defecto; si se corta, Hermes recorta el historial sin resumir
-  # (ya pasó: 507 de 583 mensajes de Jarvis, 13 nov 11:11).
+  # El resumen de compresión hereda el modelo principal (razonador) y con 200 mil tokens de entrada puede tardar más
+  # que los 60 s sin datos y 120 s totales por defecto. El resumen puede llegar a 10.000 tokens de salida y Nemotron
+  # genera 20-51 tokens/s [medido] = 200-500 s: por eso 600 s totales (el mismo techo que usa Hermes para comprimir).
   compression:
-    timeout: 300
+    timeout: 600
     no_progress_timeout: 180
   approval:
     provider: custom:groq
@@ -111,15 +118,16 @@ HUNKS: list[tuple[str, str, str, str]] = [
 ]
 
 # Valores que debe tener el YAML tras el parche: (ruta, valor esperado)
-ESPERADO = [
-    (("providers", "openrouter", "stale_timeout_seconds"), 300),
-    (("agent", "api_max_retries"), 2),
-    (("compression", "threshold_tokens"), 200000),
-    (("auxiliary", "free_only"), True),
-    (("auxiliary", "openrouter_model"), "nvidia/nemotron-3-ultra-550b-a55b:free"),
-    (("auxiliary", "compression", "timeout"), 300),
-    (("auxiliary", "compression", "no_progress_timeout"), 180),
-    (("fallback_providers",), [{"provider": "openrouter", "model": "nvidia/nemotron-3.5-lightning:free"}]),
+ESPERADO = [   # (ruta, valor esperado, bloque que lo produce)
+    (("providers", "openrouter", "stale_timeout_seconds"), 300, "H2"),
+    (("agent", "api_max_retries"), 2, "H4"),
+    (("compression", "threshold_tokens"), 200000, "H3"),
+    (("compression", "abort_on_summary_failure"), True, "H3"),
+    (("auxiliary", "free_only"), True, "H5"),
+    (("auxiliary", "openrouter_model"), "nvidia/nemotron-3-ultra-550b-a55b:free", "H5"),
+    (("auxiliary", "compression", "timeout"), 600, "H5"),
+    (("auxiliary", "compression", "no_progress_timeout"), 180, "H5"),
+    (("fallback_providers",), [{"provider": "openrouter", "model": "nvidia/nemotron-3.5-lightning:free"}], "H1"),
 ]
 # Lo que NO debe cambiar (se compara con el YAML original)
 INTACTO = [
@@ -140,13 +148,26 @@ def cargar_yaml(texto: str):
         return yaml_compat.safe_load(texto)
 
 
+def seleccion() -> list[str]:
+    """Bloques a aplicar. Por defecto los 5. B13_OMITIR=H3 → etapa 1 (sin compresión). B13_SOLO=H3 → etapa 2 (solo H3)."""
+    ids = [h[0] for h in HUNKS]
+    solo = [x for x in os.environ.get("B13_SOLO", "").replace(",", " ").split() if x]
+    omitir = [x for x in os.environ.get("B13_OMITIR", "").replace(",", " ").split() if x]
+    desconocidos = [x for x in solo + omitir if x not in ids]
+    if desconocidos:
+        raise ValueError(f"bloque(s) desconocido(s): {desconocidos}")
+    return [i for i in ids if (not solo or i in solo) and i not in omitir]
+
+
 def parchear(texto: str) -> str:
-    """Devuelve el texto con los 5 cambios. Lanza ValueError si algún bloque no está exactamente una vez."""
-    for hid, _titulo, viejo, _nuevo in HUNKS:
+    """Devuelve el texto con los cambios seleccionados. Lanza ValueError si algún bloque no está exactamente una vez."""
+    sel = seleccion()
+    hunks = [h for h in HUNKS if h[0] in sel]
+    for hid, _titulo, viejo, _nuevo in hunks:
         n = texto.count(viejo)
         if n != 1:
             raise ValueError(f"{hid}: el bloque debe aparecer exactamente una vez y aparece {n}")
-    for _hid, _titulo, viejo, nuevo in HUNKS:
+    for _hid, _titulo, viejo, nuevo in hunks:
         texto = texto.replace(viejo, nuevo, 1)
     return texto
 
@@ -163,7 +184,10 @@ def comprobar(texto: str, original: str | None = None) -> list[str]:
     """Lista de problemas (vacía = bien)."""
     cfg = cargar_yaml(texto)
     malos = []
-    for ruta, esperado in ESPERADO:
+    sel = seleccion()
+    for ruta, esperado, hid in ESPERADO:
+        if hid not in sel:
+            continue
         got = obtener(cfg, ruta)
         if got != esperado:
             malos.append(f"{'.'.join(ruta)}: esperaba {esperado!r}, hay {got!r}")

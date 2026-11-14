@@ -1,0 +1,20 @@
+--- a/config.yaml
++++ b/config.yaml
+@@ -702,6 +702,17 @@
+   # Models with context windows below 512K are floored at 0.75 (raise-only) so
+   # compaction doesn't fire with half the window still free; set above 0.75 to override.
+   threshold: 0.50
++
++  # B13 (13 nov 2026): tope absoluto. Con ventana de 1.000.000 de tokens el umbral de 0,50 equivale a 500.000
++  # y nunca actúa: la sesión de Jarvis llegó a 265.000 tokens por llamada (media medida 134.000). Se comprime
++  # al menor entre el porcentaje y este número. Primera etapa conservadora; bajar a 150.000 solo tras medir
++  # cuánto tarda el resumen con el modelo gratuito.
++  threshold_tokens: 200000
++  # Si el resumen falla (error, sin datos, tiempo agotado), NO recortar el historial con un marcador «resumen no
++  # disponible» (así se descartaron 507 de 583 mensajes de Jarvis el 13 nov, 11:11): dejar la sesión como está.
++  # Los mensajes compactados sí quedan en la base de datos (marcados, con su texto, buscables), pero ya no estarían en el
++  # contexto vivo. Coste: si el resumen falla, la sesión no se compacta hasta /compress o /new.
++  abort_on_summary_failure: true
+ 
+   # Per-model threshold overrides: keys are substring-matched against the model
+   # name (longest match wins). Useful when some models need different compaction
