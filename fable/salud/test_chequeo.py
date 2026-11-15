@@ -104,5 +104,53 @@ class TestDependencias(unittest.TestCase):
         self.assertEqual(dep(enabled=False, ultima=self.T - timedelta(days=9), ahora=self.T), [])
 
 
+
+RUTA_DS = """platforms:
+  api_server:
+    extra:
+      model_routes:
+        hermes-agent:
+          model: deepseek-flash
+          provider: deepseek
+"""
+
+
+def motor(config, respuesta=None):
+    llamadas = []
+    def consultar():
+        llamadas.append(1); return respuesta
+    with tempfile.TemporaryDirectory() as t:
+        (Path(t) / "config.yaml").write_text(config)
+        o, ch.HERMES = ch.HERMES, Path(t)
+        try:
+            inf = ch.Informe(); ch.chequear_motor(inf, consultar)
+        finally:
+            ch.HERMES = o
+    return inf, llamadas
+
+
+class TestMotorDePago(unittest.TestCase):
+    def test_sin_motor_de_pago_no_consulta_nada(self):
+        inf, llamadas = motor("model:\n  default: x:free\n", {"ok": True})
+        self.assertEqual((inf.hallazgos, llamadas), ([], []))
+
+    def test_saldo_normal_no_avisa_y_lo_muestra(self):
+        inf, llamadas = motor(RUTA_DS, {"ok": True, "disponible": True, "usd": 3.81})
+        self.assertEqual(inf.hallazgos, []); self.assertEqual(len(llamadas), 1)
+        self.assertIn("saldo real 3.81 USD", inf.secciones[-1])
+
+    def test_saldo_bajo_avisa(self):
+        inf, _ = motor(RUTA_DS, {"ok": True, "disponible": True, "usd": 0.4})
+        self.assertTrue(any(n == "ATENCIÓN" and "bajo" in t for n, t in inf.hallazgos), inf.hallazgos)
+
+    def test_saldo_agotado_avisa_del_respaldo_gratuito(self):
+        inf, _ = motor(RUTA_DS, {"ok": True, "disponible": False, "usd": 0.0})
+        self.assertTrue(any("respaldo gratuito" in t for _, t in inf.hallazgos), inf.hallazgos)
+
+    def test_fallo_de_red_avisa_que_no_esta_vigilado(self):
+        inf, _ = motor(RUTA_DS, {"ok": False, "error": "URLError: sin red"})
+        self.assertTrue(any("no está vigilado" in t for _, t in inf.hallazgos), inf.hallazgos)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

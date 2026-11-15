@@ -63,3 +63,4 @@ FABLE_B1_OK=1 bash ~/fable/propuestas/B1/permisos-b1.sh --aplicar
 - Suyo: ejecutar el instalador, reabrir Jarvis, panel de OpenRouter, clave con límite, `DEEPSEEK_API_KEY`, B12.
 - ✅ **14 nov 10:25: instalado por Walter** (validador v2.3, B13 mínimo, B2, B14) y verificado: hook ok, gateway 200, auditor ok, Hermes responde en 12 s con el criterio de FABLE. Falta: reabrir Jarvis para que cargue B14.
 - ✅ **Costo real comprobado en el panel (14 nov):** 0,00 USD del 16 oct al 14 nov. Saldo −0,18 USD (riesgo de errores en modelos gratis; recargar lo decide Walter). Cuenta ibague@icdcbarzal.org.
+- ⏳ **B16 (motor DeepSeek para Jarvis)** preparado el 14 nov: `bash ~/fable/motor.sh deepseek` (vuelve con `gratis`). Decisión de Walter: privacidad y gasto del saldo prepago.

@@ -54,6 +54,22 @@ y un gasto de 13,21 USD en 30 días sin explicar en su panel. **B15** (`propuest
 Límites honestos: 20 tareas fáciles y cortas no separan modelos con confianza (la diferencia de 2 aciertos no es estadísticamente firme); no prueba bucles largos
 de agente ni contextos de 100 k+. Lo que sí muestra: DeepSeek es ~2× más rápido en este muestreo y una tarea cuesta ~0,0002 USD. Resultados en `fable/pruebas/resultados/`.
 
+## 1-sexies. B16 — motor de Jarvis conmutable (PREPARADO, NO INSTALADO)
+
+```bash
+bash ~/fable/motor.sh            # estado y saldo real de DeepSeek
+bash ~/fable/motor.sh deepseek   # Jarvis -> DeepSeek V4.1 Flash (de pago); pide SI
+bash ~/fable/motor.sh gratis     # vuelve todo al Nemotron gratuito
+```
+- **Qué cambia:** solo `config.yaml`: una ruta del api_server (lo que pide Jarvis va a `deepseek-flash`), respaldo Ultra gratis → Lightning, y paciencia de 180 s
+  para DeepSeek. **Cron y `hermes chat` siguen gratis.** Instala antes el validador v2.4 (proveedor «pago-autorizado» con tope).
+- **Tope de gasto:** el saldo prepago (3,81 USD leídos por API el 14 nov). El chequeo de cada hora vigila el saldo real y avisa por debajo de 1 USD o si se agota.
+- **Pruebas:** validador 53/53 (dos intérpretes), B16 14/14, chequeo 17/17; ida y vuelta del config exacta sobre copia.
+- **NO VERIFICADO (se sabrá al instalar):** que la ruta con alias «hermes-agent» surta efecto en Hermes real (leído en su código, no ejecutado) y que la sesión
+  guardada de Jarvis no fije el modelo anterior. Si no surte efecto, Jarvis sigue en gratis sin daño y hay plan B (alias propio enviado por Jarvis).
+- **Privacidad (decisión de Walter):** DeepSeek no garantiza no entrenar con la API. Todo lo que se hable con Jarvis **y su historial guardado** iría a DeepSeek.
+  El motor gratuito actual tampoco tiene privacidad verificada; DeepSeek añade otra jurisdicción.
+
 ## 2. Qué está en producción (aplicado y verificado antes del 14 nov)
 
 B9 (Gemini fuera), B11 (cron reparados), B10 v2.2 (validador), B7 (salud cada hora), B8 (Canva fuera), B1 (permisos), B5 (limpiador), C3 (reposo).

@@ -393,13 +393,48 @@ def chequear_modelos(inf: Informe) -> None:
     inf.secciones.append("\n".join(lineas))
 
 
+SALDO_AVISO_USD = 1.0     # por debajo, avisar para que Walter decida recargar o volver a gratis
+
+
+def chequear_motor(inf: Informe, consultar=None) -> None:
+    """B16: si Jarvis está en un motor de pago (DeepSeek), vigilar el SALDO REAL de la cuenta. Sin motor de pago, no hace nada
+    (ni red ni claves). `consultar` se inyecta en pruebas."""
+    try:
+        txt = (HERMES / "config.yaml").read_text()
+    except OSError:
+        return
+    if not re.search(r"^\s+hermes-agent:\s*\n\s+model:\s*deepseek-flash\s*\n\s+provider:\s*deepseek", txt, re.M):
+        return
+    if consultar is None:
+        sys.path.insert(0, str(AQUI.parent.parent / "propuestas" / "B16"))
+        try:
+            from saldo_deepseek import consultar  # type: ignore
+        except ImportError:
+            inf.aviso("Motor de pago activo pero falta propuestas/B16/saldo_deepseek.py: no puedo vigilar el saldo")
+            return
+    r = consultar()
+    linea = "## Motor de Jarvis (de pago)\n- deepseek-flash por DeepSeek · "
+    if not r.get("ok"):
+        inf.aviso(f"No pude leer el saldo de DeepSeek ({r.get('error')}): el gasto no está vigilado en esta pasada")
+        linea += "saldo no disponible"
+    else:
+        usd = r.get("usd")
+        linea += f"saldo real {usd} USD · {'disponible' if r.get('disponible') else 'AGOTADO'}"
+        inf.datos["saldo_deepseek_usd"] = usd
+        if not r.get("disponible"):
+            inf.aviso("DeepSeek sin saldo: Jarvis está respondiendo con el respaldo gratuito (recargar, o `bash ~/fable/motor.sh gratis`)")
+        elif usd is not None and usd < SALDO_AVISO_USD:
+            inf.aviso(f"Saldo de DeepSeek bajo: {usd} USD (umbral {SALDO_AVISO_USD}); al agotarse Jarvis pasa solo al modelo gratuito")
+    inf.secciones.append(linea)
+
+
 # ------------------------------------------------------------------ principal
 def chequear() -> Informe:
     """Corre todos los chequeos (solo lectura) y devuelve el informe. Reutilizable (B7)."""
     inf = Informe()
     for f in (chequear_hardware, chequear_discos, chequear_servicios, chequear_procesos,
               chequear_puertos, chequear_permisos, chequear_cron, chequear_dependencias,
-              chequear_modelos):
+              chequear_modelos, chequear_motor):
         try:
             f(inf)
         except Exception as e:  # noqa: BLE001
