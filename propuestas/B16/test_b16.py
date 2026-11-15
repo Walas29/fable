@@ -58,7 +58,7 @@ class TestParche(unittest.TestCase):
     def test_sin_secretos_en_el_diff(self):
         import difflib, re
         d = "".join(difflib.unified_diff(ORIGINAL.splitlines(True), mp.cambiar(ORIGINAL, "deepseek").splitlines(True)))
-        self.assertFalse(re.search(r"(sk-[A-Za-z0-9]{8}|gsk" r"_|AIza|_KEY" r"=\S{8,})", d))
+        self.assertFalse(re.search(r"(sk-[A-Za-z0-9]{8}|gsk" r"_|AI" r"za|_KEY" r"=\S{8,})", d))
 
     def test_el_validador_v24_lo_acepta_con_aviso_de_pago(self):
         with tempfile.TemporaryDirectory() as t:
