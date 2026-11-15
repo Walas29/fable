@@ -97,6 +97,8 @@ def comprobar(texto: str, modo: str, original: str | None = None) -> list[str]:
     cfg, malos = cargar_yaml(texto), []
     ruta = obtener(cfg, RUTA)
     fb = [(f.get("provider"), f.get("model")) for f in cfg.get("fallback_providers") or []]
+    if fb and fb[-1] == ("openrouter", "particle-ai/particle-1:free"):
+        fb = fb[:-1]          # B17: respaldo independiente (otro fabricante) al final de la cadena; no afecta al motor
     if modo == "deepseek":
         if ruta != ESPERADO_DEEPSEEK:
             malos.append(f"ruta de Jarvis: {ruta!r}")

@@ -30,6 +30,12 @@ MAX_TOKENS = 800
 MODELOS = {
     "deepseek-flash": dict(url="https://api.deepseek.com/chat/completions", modelo="deepseek-flash", clave="DEEPSEEK_API_KEY", precio=(0.006, 0.30, 1.20)),
     "deepseek-v4-pro": dict(url="https://api.deepseek.com/chat/completions", modelo="deepseek-v4-pro", clave="DEEPSEEK_API_KEY", precio=(0.044, 1.32, 3.96)),
+    # Candidatos a respaldo de OTRO fabricante (gratis en OpenRouter, ventana >= 1 M; catálogo público del 14 nov 2026)
+    "ling-gratis": dict(url="https://openrouter.ai/api/v1/chat/completions", modelo="inclusionai/ling-3.2-flash:free", clave="OPENROUTER_API_KEY", precio=(0, 0, 0)),
+    "inkling-gratis": dict(url="https://openrouter.ai/api/v1/chat/completions", modelo="thinkingmachines/inkling-2-small:free", clave="OPENROUTER_API_KEY", precio=(0, 0, 0)),
+    "particle-gratis": dict(url="https://openrouter.ai/api/v1/chat/completions", modelo="particle-ai/particle-1:free", clave="OPENROUTER_API_KEY", precio=(0, 0, 0)),
+    "ernie-gratis": dict(url="https://openrouter.ai/api/v1/chat/completions", modelo="baidu/ernie-5.5-flash-preview:free", clave="OPENROUTER_API_KEY", precio=(0, 0, 0)),
+    "lightning-gratis": dict(url="https://openrouter.ai/api/v1/chat/completions", modelo="nvidia/nemotron-3.5-lightning:free", clave="OPENROUTER_API_KEY", precio=(0, 0, 0)),
     "nemotron-gratis": dict(url="https://openrouter.ai/api/v1/chat/completions", modelo="nvidia/nemotron-3-ultra-550b-a55b:free", clave="OPENROUTER_API_KEY", precio=(0, 0, 0)),
 }
 

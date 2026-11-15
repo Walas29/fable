@@ -26,3 +26,6 @@ Al empezar una sesión en `~/fable`: leer este archivo, ejecutar el bloque A sin
 - `HERMES_STREAM_RETRIES` en el servicio.
 - B4 y B6 (preparados, sin aplicar).
 - Banco B15 ampliado con tareas largas de agente.
+
+## D. Listo para instalar (15 nov)
+- `bash ~/fable/respaldo-independiente.sh` — añade Particle-1 (gratis, otro fabricante) al final del respaldo. `quitar` lo deshace.

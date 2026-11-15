@@ -45,6 +45,11 @@
           "costo": "gratis-verificado",
           "verificado": "2026-11-12",
           "fuente": "GET /api/v1/models/nvidia/nemotron-3.5-lightning:free/endpoints → pricing prompt 0, completion 0, provider Nvidia"
+        },
+        "particle-ai/particle-1:free": {
+          "costo": "gratis-verificado",
+          "verificado": "2026-11-15",
+          "fuente": "GET /api/v1/models/particle-ai/particle-1:free/endpoints (15 nov 2026) → pricing prompt 0, completion 0, provider 'Particle AI', contexto 1048576, uptime 1d 100 %; banco de agente B15: 8/8 en 30,5 s"
         }
       }
     },
