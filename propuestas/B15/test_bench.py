@@ -28,7 +28,7 @@ class Falso(BaseHTTPRequestHandler):
 class TestBanco(unittest.TestCase):
     def setUp(self):
         self.t = tempfile.TemporaryDirectory()
-        env = Path(self.t.name) / ".env"; env.write_text(f"OTRA=1\nDEEPSEEK_API_KEY={CLAVE}\n")
+        env = Path(self.t.name) / ".env"; env.write_text("OTRA=1\nDEEPSEEK_API_KEY" f"={CLAVE}\n")
         os.environ["BENCH_ENV"] = str(env); os.environ["BENCH_SALIDA"] = str(Path(self.t.name) / "res")
         sys.modules.pop("bench_modelos", None)
         import bench_modelos as b; self.b = b
