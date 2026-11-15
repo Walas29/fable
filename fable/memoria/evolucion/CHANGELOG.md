@@ -103,3 +103,4 @@
 - v0.18 (14 nov 2026): B14 (Jarvis: plazo de silencio + árbitro), B2 v2, B13 mínimo, instalador único con deshacer; estado y ruta. Nada aplicado.
 - v0.19 (14 nov 2026): INSTALADO en producción por Walter: validador v2.3, B13 mínimo, B2 (criterio FABLE en SOUL), B14 (Jarvis). Verificado en real.
 - v0.20 (14 nov 2026): B15 (banco con tope, ejecutado), B16 (motor de Jarvis conmutable a DeepSeek, validador v2.4, vigilancia de saldo real). B16 sin instalar.
+- v0.21 (14 nov 2026): motor de Jarvis = DeepSeek V4.1 Flash (instalado por Walter, ruta verificada); validador v2.4 en producción; B14 verificado en uso real.

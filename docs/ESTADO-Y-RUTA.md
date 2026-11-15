@@ -54,7 +54,10 @@ y un gasto de 13,21 USD en 30 días sin explicar en su panel. **B15** (`propuest
 Límites honestos: 20 tareas fáciles y cortas no separan modelos con confianza (la diferencia de 2 aciertos no es estadísticamente firme); no prueba bucles largos
 de agente ni contextos de 100 k+. Lo que sí muestra: DeepSeek es ~2× más rápido en este muestreo y una tarea cuesta ~0,0002 USD. Resultados en `fable/pruebas/resultados/`.
 
-## 1-sexies. B16 — motor de Jarvis conmutable (PREPARADO, NO INSTALADO)
+## 1-sexies. B16 — motor de Jarvis conmutable (INSTALADO por Walter el 14 nov 20:08; verificado en una sesión de prueba)
+
+Verificado 20:09: por el mismo camino que usa Jarvis (`hermes_runs.ejecutar`, sesión `fable-prueba-motor`) respondió `deepseek-flash` vía `deepseek` en 1,9 s (5 s en total). Validador v2.4 como hook: exit 0. Falta ver una orden real en la sesión de Jarvis ya existente (podría quedar fijada al modelo anterior).
+
 
 ```bash
 bash ~/fable/motor.sh            # estado y saldo real de DeepSeek
