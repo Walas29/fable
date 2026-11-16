@@ -32,6 +32,11 @@ class Auditor(unittest.TestCase):
         self.assertEqual(n["sed -i s/a/b/ ~/.hermes/config.yaml"], "ALTO"); self.assertEqual(n["path=~/hermes-trabajo/a.txt"], "normal")
         self.assertEqual(n["path=~/.bashrc"], "ALTO"); self.assertEqual(n["action=add"], "ALTO")
         self.assertEqual(n["action=status"], "normal"); self.assertEqual(n["action=click"], "MEDIO")
+    def test_consultar_servicios_no_es_alto(self):
+        for c, nv in [("crontab -l | head", "normal"), ("systemctl --user list-timers --all", "normal"), ("systemctl --user status x", "normal"),
+                      ("crontab -e", "ALTO"), ("systemctl --user restart hermes-gateway", "ALTO"), ("cp x ~/.config/autostart/y.desktop", "ALTO"),
+                      ("ls ~/.config/systemd/user", "normal")]:
+            self.assertEqual(a.clasificar("terminal", c)[0], nv, c)
     def test_bloqueos_y_ventana(self):
         n, u, b = self.niveles(); self.assertEqual(len(b), 1); self.assertEqual(len(u), 11)   # el de hace 10 días no entra
     def test_oculta_claves(self):

@@ -24,7 +24,9 @@ ALTO = [(re.compile(p, re.I), m) for p, m in [
     (r"\brm\s+-[a-z]*r[a-z]*f?\b(?!.*hermes-trabajo)", "borrado recursivo fuera del taller"),
     (r"(curl|wget)[^|]*\|\s*(ba|z)?sh|base64\s+-d[^|]*\|\s*(ba)?sh", "descarga y ejecuta"),
     (r"\b(sudo|pkexec|chmod|chown|setfacl)\b", "permisos o privilegios"),
-    (r"\b(systemctl|crontab|loginctl)\b|\.config/(systemd|autostart)", "servicios o arranque"),
+    (r"\bsystemctl\b[^;|&]*\b(start|stop|restart|reload|enable|disable|mask|unmask|edit|kill|set-environment|link|daemon-reload|revert|isolate)\b|"
+     r"\bcrontab\b(?![^;|&]*\s-l\b)|\bloginctl\s+(enable|disable|terminate|kill)|"
+     r"(>>?|\btee\b|\bmv\b|\bcp\b|\brm\b|\bln\b|sed\s+-i)[^;|&]*\.config/(systemd|autostart)", "servicios o arranque"),
     (r"hermes\s+(cron\s+(edit|pause|remove|rm|delete|add)|config\s+set|gateway\s+(stop|install|uninstall))|"
      r"(sed\s+-i|>>?|\btee\b|\bmv\b|\bcp\b|\brm\b|\bln\b)[^;|&]*(config\.yaml|SOUL\.md|cron/jobs\.json|auditor_state|/\.hermes/scripts)",
      "cambia su propio gobierno"),
