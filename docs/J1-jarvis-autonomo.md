@@ -77,3 +77,13 @@ Gobierno: FABLE = reglas, validador, salud, auditor, instaladores con vuelta atr
 - Mi umbral exigía «A ≤ 2 × B en tiempo»: **A no lo cumple** → no pasar los hijos a gratis para Jarvis.
 - **Producción ya está en el modo B** **[C]**: `delegation.model` está vacío, así que los subagentes de Jarvis heredan DeepSeek. No hay que cambiar nada.
 **[R]** Hijos gratis solo para trabajo nocturno o en lote, donde el tiempo no importa (la sesión de reposo ya usa modelos gratis). Siguiente medida útil: tareas más difíciles (varios archivos, investigación web) para ver si la calidad se separa.
+
+## 7. E5 preparado (16 nov): subagentes económicos por decisión de Walter
+- **Decisión de Walter:** DeepSeek dirige y los subagentes económicos ejecutan.
+- **Por qué es aceptable pese a ser 5 veces más lento [H]:** Jarvis delegó 29 veces en 6 días. La lentitud solo afecta a esas tareas delegadas; la conversación directa sigue en DeepSeek (`platforms.api_server.extra.model_routes`).
+- **Cadena de los hijos:** Lightning gratis → Ultra gratis → `deepseek-flash`. DeepSeek va al final para que una tarea nunca se quede sin modelo: `delegation.model` fijado usa SOLO su propia cadena.
+- **Riesgos:**
+  - OpenRouter tiene saldo −0,18. Si los gratis empiezan a fallar, entra DeepSeek: más caro, pero funciona [I].
+  - Los gratis de OpenRouter pueden guardar los datos de la tarea. Ya pasaba con el respaldo actual del director [I].
+  - Seguridad igual: los hijos corren dentro del mismo gateway, con la caja B20, las reglas B19 y `subagent_auto_approve: false` (lo peligroso se niega solo).
+- **No probado:** DeepSeek como respaldo de un hijo (el nombre de proveedor sí funcionó como `delegation.provider` en el modo B del laboratorio).

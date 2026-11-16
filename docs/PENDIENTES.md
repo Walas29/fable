@@ -12,11 +12,12 @@ Versión anterior (14 nov): `~/.claude/backups/PENDIENTES.md.20261116`.
 ## B. Pasos de Walter (orden recomendado)
 1. **E1 — Encierro del gateway**: `bash ~/fable/encierro.sh` (probado: 27/27 en proceso temporal, 11/11 pruebas del instalador). Vuelta atrás: `bash ~/fable/encierro.sh quitar`.
 2. **E2 — Pantalla propia**: `bash ~/fable/pantalla.sh propia` (probado: computer_use y navegador de Hermes trabajan dentro de la ventana y no ven el escritorio; 9/9 pruebas del instalador). Vuelta atrás: `bash ~/fable/pantalla.sh escritorio`.
-3. **E0** — borrar `~/.hermes/.env.bak-*` y rotar esas claves si siguen activas (irreversible: decide Walter).
-4. DeepSeek: identificar qué clave gastó 13,21 USD en 30 días (panel Usage).
-5. OpenRouter: saldo −0,18 USD. ¿Recargar? (afecta a los modelos gratis del respaldo).
-6. B12 reloj: `timedatectl set-local-rtc 0` (si el equipo no arranca también Windows).
-7. cua-driver (computer_use) envía telemetría «sin contenido» por defecto. Para apagarla: `~/.hermes/tools/cua-driver-0.21.0-linux-x64/cua-driver telemetry disable`.
+3. **E5 — Subagentes económicos**: `bash ~/fable/subagentes.sh economico`. El director de Jarvis sigue en DeepSeek; los hijos van a Lightning gratis → Ultra gratis → DeepSeek de respaldo. Probado en copia (ida y vuelta idéntica, Hermes la carga), 5/5 pruebas. Vuelta atrás: `bash ~/fable/subagentes.sh deepseek`.
+4. **E0** — borrar `~/.hermes/.env.bak-*` y rotar esas claves si siguen activas (irreversible: decide Walter).
+5. DeepSeek: identificar qué clave gastó 13,21 USD en 30 días (panel Usage).
+6. OpenRouter: saldo −0,18 USD. ¿Recargar? (afecta a los modelos gratis del respaldo).
+7. B12 reloj: `timedatectl set-local-rtc 0` (si el equipo no arranca también Windows).
+8. cua-driver (computer_use) envía telemetría «sin contenido» por defecto. Para apagarla: `~/.hermes/tools/cua-driver-0.21.0-linux-x64/cua-driver telemetry disable`.
 
 ## C. Construcción pendiente (FABLE)
 - **E3 — Auditor a posteriori HECHO** (`fable/salud/auditor_posteriori.py`, solo lectura, 5/5 pruebas). Uso: `python3 ~/fable/fable/salud/auditor_posteriori.py`. Falta (requiere sí de Walter): ponerlo como tarea diaria `no_agent` en el cron de Hermes.
