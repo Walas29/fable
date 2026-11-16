@@ -428,13 +428,40 @@ def chequear_motor(inf: Informe, consultar=None) -> None:
     inf.secciones.append(linea)
 
 
+def chequear_seguridad(inf: Informe, revisar=None, ahora: float | None = None) -> None:
+    """E3: capas de seguridad en su sitio y acciones de riesgo alto de Hermes en la última hora (auditor a posteriori, solo lectura).
+    En el aviso van solo los MOTIVOS, nunca las órdenes: el texto llega al buzón y a la voz de Jarvis."""
+    import time as _t
+    ahora = ahora or _t.time()
+    try:
+        cfg = (HERMES / "config.yaml").read_text()
+    except OSError:
+        cfg = ""
+    capas = []
+    if "# >>> B19 inicio" not in cfg: capas.append("reglas fijas B19")
+    if not (Path.home() / ".config/systemd/user/hermes-gateway.service.d/b20-caja.conf").exists(): capas.append("caja B20")
+    if capas:
+        inf.aviso(f"Falta una capa de seguridad: {', '.join(capas)} (¿una actualización de Hermes la quitó?)")
+    if revisar is None:
+        sys.path.insert(0, str(AQUI))
+        from auditor_posteriori import revisar  # type: ignore
+    usos, bloqueos = revisar(ahora - 3700)
+    altos = [u for u in usos if u[3] == "ALTO"]
+    linea = f"## Seguridad (última hora)\n- {len(usos)} herramientas · {len(altos)} de riesgo alto · {len(bloqueos)} bloqueos"
+    if altos:
+        motivos = sorted({u[4] for u in altos})
+        inf.aviso(f"Hermes hizo {len(altos)} acción(es) de riesgo alto en la última hora ({'; '.join(motivos)}). "
+                  "Revisar: python3 ~/fable/fable/salud/auditor_posteriori.py --horas 1")
+    inf.secciones.append(linea)
+
+
 # ------------------------------------------------------------------ principal
 def chequear() -> Informe:
     """Corre todos los chequeos (solo lectura) y devuelve el informe. Reutilizable (B7)."""
     inf = Informe()
     for f in (chequear_hardware, chequear_discos, chequear_servicios, chequear_procesos,
               chequear_puertos, chequear_permisos, chequear_cron, chequear_dependencias,
-              chequear_modelos, chequear_motor):
+              chequear_modelos, chequear_motor, chequear_seguridad):
         try:
             f(inf)
         except Exception as e:  # noqa: BLE001

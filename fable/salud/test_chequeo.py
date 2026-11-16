@@ -152,5 +152,16 @@ class TestMotorDePago(unittest.TestCase):
         self.assertTrue(any("no está vigilado" in t for _, t in inf.hallazgos), inf.hallazgos)
 
 
+
+class Seguridad(unittest.TestCase):
+    def test_avisa_altos_sin_ordenes(self):
+        u = [(0, "s", "terminal", "ALTO", "toca secretos", "cat ~/.hermes/.env"), (0, "s", "terminal", "normal", "", "ls")]
+        inf = ch.Informe(); ch.chequear_seguridad(inf, revisar=lambda d: (u, []))
+        avisos = [t for n, t in inf.hallazgos if n == "ATENCIÓN" and "riesgo alto" in t]
+        self.assertEqual(len(avisos), 1); self.assertIn("toca secretos", avisos[0]); self.assertNotIn(".env", avisos[0])
+    def test_sin_altos_no_avisa(self):
+        inf = ch.Informe(); ch.chequear_seguridad(inf, revisar=lambda d: ([], []))
+        self.assertFalse([t for n, t in inf.hallazgos if "riesgo alto" in t])
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
