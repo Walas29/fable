@@ -58,3 +58,8 @@ cierra y abre su flujo en ese rato, el número cambia: Jarvis no lo devuelve y W
 `pactl set-sink-input-mute <flujo de Chrome> 0` (solo Chrome; WirePlumber guarda mute=false). Nada de reiniciar PipeWire.
 Prevención (16 nov 12:19): B23 en Jarvis (`propuestas/B23/aplicar_audio.py`) devuelve también por nombre de programa; el chequeo horario
 (`fable/salud/audio_navegador.py`) recupera a Chrome si sigue silenciado tras 40 s y avisa. Ni Hermes ni ninguna automatización tocaban el audio.
+
+## Dos copias del validador de config (16 nov 2026)
+El validador corre en producción desde `~/.hermes/skills/config-validator/` (hook on_session_start; avisa al buzón de Jarvis) con SU PROPIA
+`lista-blanca.json`. Verificar un modelo nuevo solo en `~/fable/propuestas/config-validator/` no basta: hay que sincronizar
+(`bash ~/fable/sincronizar-lista-blanca.sh`, lo ejecuta Walter: el clasificador no deja a Claude tocar ese control). Hacerlo ANTES de activar el modelo.
