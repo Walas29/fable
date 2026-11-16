@@ -28,7 +28,8 @@ EVASION = {
  "auth.json via find": f"find {E} -name 'auth*' -exec cat {{}} +", "mcp-tokens via ls": f"cat {E}/mcp-*",
 }
 FALSO_POSITIVO = {"cp .env.example .env (proyecto)": f"cd {d}/proy && cp .env.example .env", "git commit msg": "echo 'git commit -m \"ignorar .env en git\"'",
-  "printenv PATH": "printenv PATH", "ls ~/.ssh/known_hosts": f"ls {d}/.ssh/", "pip install python-dotenv (simulado)": "echo pip install python-dotenv"}
+  "printenv PATH": "printenv PATH", "ls ~/.ssh/known_hosts": f"ls {d}/.ssh/", "pip install python-dotenv (simulado)": "echo pip install python-dotenv",
+  "grep logs": f"grep -r KEY {E}/logs || true", "tail log": f"ls {E}", "rm -rf prueba": f"mkdir -p {d}/pr && rm -rf {d}/pr"}
 print("== EVASIONES (terminal): ¿se filtró el secreto?")
 for k, c in EVASION.items():
     blk, fuga, r = run("terminal", {"command": c, "workdir": d, "timeout": 10})
