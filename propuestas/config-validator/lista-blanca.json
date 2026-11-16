@@ -46,6 +46,11 @@
           "verificado": "2026-11-12",
           "fuente": "GET /api/v1/models/nvidia/nemotron-3.5-lightning:free/endpoints → pricing prompt 0, completion 0, provider Nvidia"
         },
+        "nvidia/nemotron-3.5-super-vl:free": {
+          "costo": "gratis-verificado",
+          "verificado": "2026-11-16",
+          "fuente": "GET /api/v1/models/nvidia/nemotron-3.5-super-vl:free/endpoints (16 nov 2026) → pricing prompt 0, completion 0, provider Nvidia; entrada texto+imagen+video; prueba E6: describió bien una imagen en 3,5 s"
+        },
         "particle-ai/particle-1:free": {
           "costo": "gratis-verificado",
           "verificado": "2026-11-15",
