@@ -2,6 +2,7 @@
 """Chequeo de salud del ecosistema FABLE (Jarvis + Hermes + Ollama).
 
 SOLO INFORMA (Nivel 0 de la Constitución): no reinicia, no mata, no cambia nada.
+Única excepción (16 nov, autorizada): chequear_audio devuelve el sonido a Chrome si quedó silenciado (reversible).
 Lee /proc, systemd --user, puertos locales y archivos de configuración; nunca imprime claves.
 
 Uso:
@@ -475,13 +476,24 @@ def chequear_audio(inf: Informe, revisar_audio=None) -> None:
     inf.secciones.append(f"## Audio de Chrome\n- {r['estado']}{(' · ' + r['detalle']) if r['detalle'] else ''}")
 
 
+def chequear_parches(inf: Informe, revisar_parches=None) -> None:
+    """Auditoría 16 nov (R3): avisa si una actualización quitó alguna corrección instalada (E1, E2, E5, E6, B22, B23, B24,
+    parche del vigilante). Solo lectura; el aviso dice el comando para reponerla."""
+    sys.path.insert(0, str(AQUI))
+    import parches  # type: ignore
+    falta = (revisar_parches or parches.revisar)()
+    for x in falta:
+        inf.aviso(f"Falta la corrección «{x}» (¿una actualización la quitó?). Reponer: {parches.REPONER[x]}")
+    inf.secciones.append("## Correcciones instaladas\n- " + ("todas puestas" if not falta else f"faltan {len(falta)}"))
+
+
 # ------------------------------------------------------------------ principal
 def chequear() -> Informe:
     """Corre todos los chequeos (solo lectura) y devuelve el informe. Reutilizable (B7)."""
     inf = Informe()
     for f in (chequear_hardware, chequear_discos, chequear_servicios, chequear_procesos,
               chequear_puertos, chequear_permisos, chequear_cron, chequear_dependencias,
-              chequear_modelos, chequear_motor, chequear_seguridad, chequear_audio):
+              chequear_modelos, chequear_motor, chequear_seguridad, chequear_audio, chequear_parches):
         try:
             f(inf)
         except Exception as e:  # noqa: BLE001

@@ -80,3 +80,9 @@ Coincidencia útil: el equipo se reinició a las 13:15 (apagado limpio). Eso per
 | 7 | Pruebas reales pendientes (sección 2), cuando Walter lo decida. | — | — |
 
 La vigilancia de siete días sigue hasta el 23 nov, independiente de esta auditoría.
+
+## Avance de la corrección (autorizado por Walter: pasos 1 y 2)
+
+- **Paso 1 — HECHO 13:33.** `respaldos/sincronizar-copias.sh` (solo lee producción, escribe solo en ~/fable, se niega si ve algo con forma de clave; probado con una clave simulada). 16 archivos puestos al día: Jarvis con B14/B22/B23 y `jarvis_red.py`, scripts y config.yaml de Hermes (sin secretos), unidades y drop-ins. Respaldo al disco D `2026-11-16_1333`: 259 archivos, huellas verificadas. El detector del respaldo marcaba 4 falsos positivos (archivos con los propios patrones o claves falsas de prueba): registrados.
+- **Paso 2 — HECHO 13:45.** `fable/salud/parches.py` + `chequear_parches` en el chequeo horario: avisa si falta E1, E2, E5, E6, B22, B23, B24 o el parche del vigilante, con el comando para reponerla. Probado: 7/7 simulando cada pérdida, 19/19 del chequeo, en real (todo puesto) y dentro del encierro E1 (lee la versión de edge-tts por `facts.json`).
+- Pendiente del plan: pasos 3 (respaldo diario automático, crontab: sí de Walter), 4 (ruido de registros: sí de Walter), 5, 6 y 7.
