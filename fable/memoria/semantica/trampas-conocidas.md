@@ -63,3 +63,11 @@ Prevención (16 nov 12:19): B23 en Jarvis (`propuestas/B23/aplicar_audio.py`) de
 El validador corre en producción desde `~/.hermes/skills/config-validator/` (hook on_session_start; avisa al buzón de Jarvis) con SU PROPIA
 `lista-blanca.json`. Verificar un modelo nuevo solo en `~/fable/propuestas/config-validator/` no basta: hay que sincronizar
 (`bash ~/fable/sincronizar-lista-blanca.sh`, lo ejecuta Walter: el clasificador no deja a Claude tocar ese control). Hacerlo ANTES de activar el modelo.
+
+## B20: Hermes sin terminal de inicio de sesión (detectado en la auditoría del 16 nov 2026)
+Desde que se puso la caja B20 (15 nov 22:36), el «snapshot bootstrap» de Hermes (`bash -l` que guarda el entorno) termina con
+código 1 y Hermes usa `bash -c` sin inicio de sesión (aviso «login bash unusable», ~6 al día). No se reprodujo fuera de Hermes:
+con la caja y el encierro, `bash -l` y escribir en /tmp funcionan. Efecto medido: ninguno. La terminal hereda el PATH del
+servicio (Node 26 y npm propios de Hermes, ~/.local/bin con uv y hermes, python3, git) y 0 «orden no encontrada» en 48 h.
+Lo que se pierde: alias y nvm de ~/.bashrc (Node 24 de Walter), que Hermes no necesita. Vigilancia: `chequear_ordenes` en el
+chequeo horario avisa si aparece «command not found». No tocar B20 por esto.

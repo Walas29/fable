@@ -509,13 +509,32 @@ def chequear_respaldo(inf: Informe, base: Path | None = None, log: Path | None =
     inf.secciones.append(f"## Respaldo\n- último en D: {dirs[-1].name} (hace {horas:.0f} h)")
 
 
+def chequear_ordenes(inf: Informe, db: Path | None = None, ahora: float | None = None) -> None:
+    """Auditoría 16 nov (paso 5): desde B20 Hermes usa terminal sin inicio de sesión (no lee .profile/.bashrc). Si eso deja
+    sin alguna herramienta, aparece «command not found» en sus resultados: se avisa con el nombre. Solo lectura."""
+    import sqlite3, time as _t
+    db = db or HERMES / "state.db"
+    ahora = ahora or _t.time()
+    try:
+        c = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        filas = c.execute("select content from messages where role='tool' and timestamp >= ? and "
+                          "(content like '%command not found%' or content like '%orden no encontrada%')", (ahora - 3700,)).fetchall()
+    except sqlite3.Error as e:
+        inf.secciones.append(f"## Terminal de Hermes\n- no pude leer el registro ({e.__class__.__name__})"); return
+    nombres = sorted({m.group(1) for (t,) in filas for m in re.finditer(r"([\w.+-]+): (?:command not found|orden no encontrada)", t or "")})
+    if nombres:
+        inf.aviso(f"A Hermes le faltaron órdenes en su terminal en la última hora: {', '.join(nombres[:6])}. "
+                  "Puede ser el efecto conocido de B20 (terminal sin inicio de sesión): ver trampas-conocidas.")
+    inf.secciones.append(f"## Terminal de Hermes\n- órdenes no encontradas (1 h): {len(nombres)}")
+
+
 # ------------------------------------------------------------------ principal
 def chequear() -> Informe:
     """Corre todos los chequeos (solo lectura) y devuelve el informe. Reutilizable (B7)."""
     inf = Informe()
     for f in (chequear_hardware, chequear_discos, chequear_servicios, chequear_procesos,
               chequear_puertos, chequear_permisos, chequear_cron, chequear_dependencias,
-              chequear_modelos, chequear_motor, chequear_seguridad, chequear_audio, chequear_parches, chequear_respaldo):
+              chequear_modelos, chequear_motor, chequear_seguridad, chequear_audio, chequear_parches, chequear_respaldo, chequear_ordenes):
         try:
             f(inf)
         except Exception as e:  # noqa: BLE001

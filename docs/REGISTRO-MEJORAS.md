@@ -22,6 +22,7 @@ Estados: **identificada** → **probada** → **implementada** (o **revertida**)
 | 16 nov | Auditoría pasos 1–2: copia de producción al día + respaldo D; vigilancia de correcciones cada hora | implementada | sincronizador probado (rechaza claves); D 2026-11-16_1333 íntegro; parches 7/7, chequeo 19/19, funciona dentro de E1 | quitar `chequear_parches` de la lista en chequeo.py (respaldo `~/.claude/backups/chequeo.py.*.pre-parches`) |
 | 16 nov | Auditoría paso 3: respaldo diario automático + aviso si se detiene | implementada | forzado → D 2026-11-16_1336 íntegro; aviso probado (viejo, fallo, sin disco) y dentro de E1 | quitar la línea de `crontab -e` (respaldo `crontab.20261116-133649.pre-respaldo-diario`) |
 | 16 nov | Auditoría paso 4 / B25: ruido de registros | implementada | Nous: 0 desde E6 (sin cambio); hook: 0 avisos y el validador sigue corriendo (13:40:12) | `hook_parche.py quitar` (respaldo `config.yaml.20261116-133953.pre-B25`) |
+| 16 nov | Auditoría paso 5: efecto de B20 documentado y vigilado | implementada | terminal sin login inofensiva (PATH completo, 0 órdenes faltantes en 48 h); aviso probado en real, simulado y dentro de E1 | quitar `chequear_ordenes` de la lista (respaldo `chequeo.py.*.pre-ordenes`) |
 
 ## Revertidas
 - 16 nov 10:40 — primer intento de E1: vuelta atrás automática por un fallo de mi comprobación del cron (no del encierro). Corregido y reinstalado a las 10:42.
