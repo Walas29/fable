@@ -14,13 +14,18 @@ s0="$(saldo)"; [ "$s0" = x ] && { echo "PROBLEMA: no pude leer el saldo de DeepS
 echo "Saldo DeepSeek: $s0 USD · modos: $MODOS · tope de gasto: $TOPE USD (estimado real: 0,02–0,06)."
 read -r -p "Escriba SI para autorizar el gasto y correr el laboratorio: " r; [ "$r" = SI ] || { echo "Cancelado."; exit 0; }
 
-STAMP="$(date +%Y%m%d-%H%M)"; LAB="$HOME/hermes-trabajo/.lab-j1-$STAMP"; RES="$F/pruebas/resultados/lab-j1-$STAMP.jsonl"
-inst0="$(du -sm "$HOME/.hermes/installs" | cut -f1)"
-limpiar() { rm -f "$LAB"/*/.hermes/.env; for f in "$LAB"/*/.hermes/logs/*; do [ -f "$f" ] && sed -i -E 's/(sk-[A-Za-z0-9_-]{6})[A-Za-z0-9_-]+/\1…/g' "$f"; done; }
+STAMP="$(date +%Y%m%d-%H%M)"; BASE="$HOME/hermes-trabajo/.lab-j1"; H="$BASE/hermes"; LAB="$BASE/$STAMP"; RES="$F/pruebas/resultados/lab-j1-$STAMP.jsonl"
+HB="$HA/.hermes/bin/hermes"
+# UN solo HERMES_HOME de laboratorio para siempre (trampa 46): la primera vez Hermes prepara ahí su entorno (~400 MB); después lo reutiliza.
+# No se mueve: el entorno preparado guarda rutas absolutas. Si existe el del primer intento, se usa donde está.
+viejo="$(ls -d "$HOME"/hermes-trabajo/.lab-j1-2*/A/.hermes 2>/dev/null | head -1)"; [ ! -d "$H" ] && [ -n "$viejo" ] && { H="$viejo"; echo "Reutilizo el entorno ya preparado ($H)."; }
+mkdir -p "$H" "$LAB"; chmod 700 "$BASE"
+crece0="$(du -sm "$H" | cut -f1)"; fallos=0
+limpiar() { rm -f "$H/.env"; for f in "$H"/logs/*; do [ -f "$f" ] && sed -i -E 's/(sk-[A-Za-z0-9_-]{6})[A-Za-z0-9_-]+/\1…/g' "$f"; done; }
 trap limpiar EXIT
 for MODO in $MODOS; do
-  H="$LAB/$MODO/.hermes"; W="$LAB/$MODO/trabajo"; mkdir -p "$H" "$W"; chmod 700 "$LAB"
-  ( umask 077; grep -E '^(DEEPSEEK_API_KEY|OPENROUTER_API_KEY)=' "$HOME/.hermes/.env" > "$H/.env" )
+  W="$LAB/$MODO/trabajo"; mkdir -p "$W"; [ -f "$H/logs/agent.log" ] && mv "$H/logs/agent.log" "$H/logs/agent.log.antes-$MODO-$STAMP"
+  ( umask 077; grep -E '^(DEEPSEEK_API_KEY|OPENROUTER_API_KEY)=' "$HOME/.hermes/.env" > "$H/.env" )   # se borra al salir (trap)
   if [ "$MODO" = A ]; then HIJOS='  model: "nvidia/nemotron-3.5-lightning:free"
   provider: "openrouter"
   fallback_providers:
@@ -51,16 +56,18 @@ YAML
     q="$LAB/$MODO/q-$T.txt"; /usr/bin/python3 -B "$J/tareas.py" prompt "$W" "$T" > "$q"
     t0=$(date +%s)
     ( cd "$W" && env -i HOME="$HOME" USER="$USER" LANG="${LANG:-es_CO.UTF-8}" HERMES_HOME="$H" PATH="$CAJA:/usr/bin:/bin" SHELL="$CAJA/bash" \
-        HERMES_NATIVE_FILE_READ=0 B20_HOME_REAL="$HOME" TERMINAL_CWD="$W" timeout 900 "$V" -B -c \
-        "import sys; sys.path.insert(0, '$HA'); sys.argv=['hermes','chat','--query-file','$q','--oneshot','-Q']; from hermes_cli.main import main; sys.exit(main())" \
+        HERMES_NATIVE_FILE_READ=0 B20_HOME_REAL="$HOME" TERMINAL_CWD="$W" timeout 900 "$HB" chat --query-file "$q" --oneshot -Q \
         > "$LAB/$MODO/salida-$T.txt" 2>&1 )
+    if grep -q "^Traceback" "$LAB/$MODO/salida-$T.txt"; then fallos=$((fallos + 1)); echo "  [$MODO] $T: Hermes no arrancó (ver $LAB/$MODO/salida-$T.txt)"; fi
     seg=$(( $(date +%s) - t0 )); v="$(/usr/bin/python3 -B "$J/tareas.py" verificar "$W" "$T")"
     echo "  [$MODO] $T: $v · ${seg}s"
     echo "{\"modo\":\"$MODO\",\"tarea\":\"$T\",\"seg\":$seg,\"verificacion\":$v}" >> "$RES"
-    inst="$(du -sm "$HOME/.hermes/installs" | cut -f1)"; [ $((inst - inst0)) -gt 30 ] && { echo "PROBLEMA: Hermes empezó a descargar componentes (+$((inst - inst0)) MB). Me detengo."; break 2; }
+    crece="$(du -sm "$H" | cut -f1)"; [ "$crece0" -gt 200 ] && [ $((crece - crece0)) -gt 50 ] && { echo "PROBLEMA: el laboratorio creció +$((crece - crece0)) MB (descargas). Me detengo."; break 2; }
   done
   m="$(/usr/bin/python3 -B "$J/tareas.py" metricas "$H/logs/agent.log")"; echo "{\"modo\":\"$MODO\",\"metricas\":$m}" >> "$RES"
 done
 s1="$(saldo)"; echo "{\"saldo_antes\":$s0,\"saldo_despues\":\"$s1\"}" >> "$RES"
 echo "Gasto real DeepSeek: $(/usr/bin/python3 -c "print(round($s0 - ${s1/x/$s0}, 4))") USD · resultados: $RES"
+if [ "$fallos" -gt 0 ]; then echo "PROBLEMA: Hermes no arrancó en $fallos tarea(s). Pásale la salida a Claude/FABLE."; exit 5; fi
+[ -d "$HOME/hermes-trabajo/.lab-j1-20261115-2313/B" ] && echo "El entorno duplicado del primer intento (…/.lab-j1-20261115-2313/B, ~400 MB) ya no hace falta; lo puedes borrar."
 echo "TERMINADO. Dile a Claude/FABLE «ya corrí el laboratorio» para analizar los resultados."
