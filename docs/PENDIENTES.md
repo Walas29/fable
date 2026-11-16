@@ -12,7 +12,7 @@ Versión anterior (14 nov): `~/.claude/backups/PENDIENTES.md.20261116`.
 ## B. Pasos de Walter (orden recomendado)
 1. **E1 — Encierro del gateway**: `bash ~/fable/encierro.sh` (probado: 27/27 en proceso temporal, 11/11 pruebas del instalador). Vuelta atrás: `bash ~/fable/encierro.sh quitar`.
 2. **E2 — Pantalla propia**: `bash ~/fable/pantalla.sh propia` (probado: computer_use y navegador de Hermes trabajan dentro de la ventana y no ven el escritorio; 9/9 pruebas del instalador). Vuelta atrás: `bash ~/fable/pantalla.sh escritorio`.
-3. **E5 — Subagentes económicos**: `bash ~/fable/subagentes.sh economico`. El director de Jarvis sigue en DeepSeek; los hijos van a Lightning gratis → Ultra gratis → DeepSeek de respaldo. Probado en copia (ida y vuelta idéntica, Hermes la carga), 5/5 pruebas. Vuelta atrás: `bash ~/fable/subagentes.sh deepseek`.
+3. **E5 — Subagentes económicos: INSTALADO 16 nov 09:29.** Falta la prueba en vivo de una delegación. El director de Jarvis sigue en DeepSeek; los hijos van a Lightning gratis → Ultra gratis → DeepSeek de respaldo. Probado en copia (ida y vuelta idéntica, Hermes la carga), 5/5 pruebas. Vuelta atrás: `bash ~/fable/subagentes.sh deepseek`.
 4. **E0** — borrar `~/.hermes/.env.bak-*` y rotar esas claves si siguen activas (irreversible: decide Walter).
 5. DeepSeek: identificar qué clave gastó 13,21 USD en 30 días (panel Usage).
 6. OpenRouter: saldo −0,18 USD. ¿Recargar? (afecta a los modelos gratis del respaldo).
