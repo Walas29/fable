@@ -27,6 +27,8 @@ Estados: **identificada** → **probada** → **implementada** (o **revertida**)
 ## Revertidas
 - 16 nov 10:40 — primer intento de E1: vuelta atrás automática por un fallo de mi comprobación del cron (no del encierro). Corregido y reinstalado a las 10:42.
 
+- 16 nov 18:40 — Copia remota privada (autorizada): repo `Walas29/fable`, deploy key SSH solo para ese repo, subida dentro del respaldo diario con reintento horario. Se cerró la sesión amplia de gh porque E1 la dejaba leer por D-Bus. Verificado con un clon y desde E1.
+
 ## Próximas oportunidades (identificadas, sin empezar)
 - Apagar la telemetría de cua-driver (privacidad; un comando, reversible).
 - El vigilante de Hermes está en solo lectura dentro del encierro: revisar si conviene vigilar también los drop-ins (hoy solo vigila servicios nuevos).

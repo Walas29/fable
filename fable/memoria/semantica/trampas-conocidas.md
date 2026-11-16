@@ -71,3 +71,10 @@ con la caja y el encierro, `bash -l` y escribir en /tmp funcionan. Efecto medido
 servicio (Node 26 y npm propios de Hermes, ~/.local/bin con uv y hermes, python3, git) y 0 «orden no encontrada» en 48 h.
 Lo que se pierde: alias y nvm de ~/.bashrc (Node 24 de Walter), que Hermes no necesita. Vigilancia: `chequear_ordenes` en el
 chequeo horario avisa si aparece «command not found». No tocar B20 por esto.
+
+## El encierro E1 NO protege el llavero de GNOME (16 nov 2026)
+E1 oculta `~/.local/share/keyrings`, pero Hermes llega al servicio de secretos por D-Bus (el bus de sesión está en `%t`, que
+E1 deja abierto, y el llavero ya está desbloqueado). Probado: dentro de E1, `gh auth token` funcionaba. Regla: **ninguna clave
+importante en el llavero** mientras Hermes corra así. Las claves que Hermes no debe ver van en `~/.ssh` o en rutas de
+InaccessiblePaths. Por eso la copia de GitHub usa una deploy key en `~/.ssh` y no la sesión de `gh`. Si se vuelve a hacer `gh auth
+login`, cerrar la sesión al terminar (`gh auth logout`). Cerrar el bus a Hermes rompería audio y pantalla: no se hizo.
