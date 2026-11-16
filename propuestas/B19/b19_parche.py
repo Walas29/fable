@@ -6,10 +6,10 @@ ANTES de smart, de yolo y de mode=off y que ningún modelo puede saltarse (tools
 negaciones de política.json (credenciales, código bajado de internet, tareas de vigilancia). NO cambia mode, ni cron, ni los permisos.
 No incluye la regla «dinero/deepseek» del árbitro: bloquearía a Hermes hasta para leer documentación.
 Uso: python3 -I b19_parche.py estado|aplicar|quitar <config.yaml>"""
-import os, sys
+import json, os, sys
 REGLAS = [
     # credenciales (límite 2)
-    "*/.env", "*/.env *", "* .env", "* .env *", "*hermes.env*", "*telegram.env*", "*auth.json*", "*/.hermes/vault*",
+    "*/.env", "*/.env *", "*/.env'*", '*/.env"*', "* .env", "* .env *", "*hermes.env*", "*telegram.env*", "*auth.json*", "*/.hermes/vault*",
     "*/.ssh/*", "*mcp-tokens*", "*printenv*",
     # código bajado de internet (límite 4)
     "*curl *| sh*", "*curl *| bash*", "*wget *| sh*", "*wget *| bash*", "*curl *| sudo*", "*wget *| sudo*", "*curl *| python*", "*wget *| python*",
@@ -18,7 +18,7 @@ REGLAS = [
 ]
 VIEJO = "approvals:\n  mode: smart\n  timeout: 1800\n"
 NUEVO = VIEJO + ("  # B19 (15 nov 2026): negaciones fijas que ningún modelo puede saltarse (fnmatch sobre el comando completo, sin distinguir mayúsculas).\n"
-                 "  deny:\n" + "".join(f"    - '{r}'\n" for r in REGLAS))
+                 "  deny:\n" + "".join(f"    - {json.dumps(r)}\n" for r in REGLAS))
 def estado(t): return "puesto" if NUEVO in t else "ausente"
 def main(a):
     if len(a) != 3 or a[1] not in ("estado", "aplicar", "quitar"): print(__doc__); return 2
