@@ -35,6 +35,7 @@ import hermes_cliente
 import hermes_runs
 import jarvis_tareas as tareas
 import voz_edge
+import jarvis_red  # B22
 from openjarvis import Jarvis
 from faster_whisper import WhisperModel
 from faster_whisper.vad import get_speech_timestamps, VadOptions
@@ -193,7 +194,7 @@ def silenciar_otros_audios():
     detector nunca encontraba el final de la frase y Whisper mezclaba ambas voces.
     Solo toca lo que estaba sonando, y lo devuelve como estaba al terminar.
     """
-    silenciados = []
+    silenciados, nombres = [], set()  # B23: también el nombre del programa
     try:
         salida = subprocess.run(["pactl", "-f", "json", "list", "sink-inputs"],
                                 capture_output=True, text=True, timeout=5).stdout
@@ -201,6 +202,7 @@ def silenciar_otros_audios():
             if not s.get("mute") and s["properties"].get("application.process.id") != str(os.getpid()):
                 subprocess.run(["pactl", "set-sink-input-mute", str(s["index"]), "1"], timeout=5)
                 silenciados.append(s["index"])
+                if s["properties"].get("application.name"): nombres.add(s["properties"]["application.name"])
     except Exception as e:
         print(f"[Voz] no pude silenciar los otros audios: {e}")
     try:
@@ -208,6 +210,21 @@ def silenciar_otros_audios():
     finally:
         for i in silenciados:
             subprocess.run(["pactl", "set-sink-input-mute", str(i), "0"], timeout=5)
+        _devolver_por_nombre(nombres)  # B23
+
+
+def _devolver_por_nombre(nombres):
+    """B23: si un programa reabrió su flujo mientras Jarvis escuchaba, el número cambió; se le devuelve por nombre."""
+    if not nombres:
+        return
+    try:
+        salida = subprocess.run(["pactl", "-f", "json", "list", "sink-inputs"],
+                                capture_output=True, text=True, timeout=5).stdout
+        for s in json.loads(salida or "[]"):
+            if s.get("mute") and s["properties"].get("application.name") in nombres:
+                subprocess.run(["pactl", "set-sink-input-mute", str(s["index"]), "0"], timeout=5)
+    except Exception as e:
+        print(f"[Voz] no pude devolver el sonido por nombre: {e}")
 
 
 def pitido():
@@ -405,6 +422,30 @@ def _orden_de_tarea(texto, sesion, decir, preguntar):
     return None
 
 
+# ---------------------------------------------------------------- árbitro de FABLE (B14)
+def _con_arbitro(permiso, decir):
+    """Pone el árbitro de FABLE delante de la pregunta de permiso (Constitución §6).
+
+    Niega sin preguntar lo prohibido (credenciales, código de internet, vigilancia, dinero), deja pasar
+    una vez lo que solo lee carpetas de trabajo y pregunta lo demás, avisando si es de riesgo. Todo queda
+    registrado. Si el árbitro no está o falla al cargar, Jarvis pregunta como siempre.
+    """
+    try:
+        import sys
+        ruta = os.path.expanduser(os.environ.get("FABLE_ARBITRO", "~/fable/fable/arbitro"))
+        if ruta not in sys.path:
+            sys.path.insert(0, ruta)
+        import arbitro
+
+        def al_negar(evento, decision):
+            decir(f"Le negué a Hermes un permiso prohibido: {decision.motivo}")
+
+        return arbitro.envolver(permiso, al_negar=al_negar)
+    except Exception as e:
+        print(f"[Árbitro] no disponible ({type(e).__name__}: {e}); pregunto como siempre")
+        return permiso
+
+
 # ---------------------------------------------------------------- orden -> Hermes
 def responder(texto, sesion="jarvis-pc", decir=None, preguntar=None):
     """Devuelve (respuesta, origen) con origen "jarvis", "hermes" o "local".
@@ -427,12 +468,17 @@ def responder(texto, sesion="jarvis-pc", decir=None, preguntar=None):
     elif any(p in texto.lower() for p in PALABRAS_ACCION + PALABRAS_CAPACIDAD):
         texto = texto + CONTEXTO_ACCION
 
-    if hermes_cliente.configurado():
+    sin_red = not jarvis_red.hay_internet()  # B22
+    if sin_red:
+        print("[Red] sin internet: responde el modelo local")
+        decir("No hay internet. Le respondo con el modelo local, que es más limitado.")
+    if hermes_cliente.configurado() and not sin_red:
         texto = texto + CONTEXTO_PRECISION
 
-        def permiso(evento):
+        def permiso(evento, decision=None):
             """Hermes pide autorización: se la pedimos a Walter; sin respuesta, no."""
-            pregunta = (f"Walter, Hermes necesita su permiso para {resumen_permiso(evento)}. "
+            riesgo = "Atención, esto es de riesgo. " if getattr(decision, "riesgo", False) else ""
+            pregunta = (f"Walter, {riesgo}Hermes necesita su permiso para {resumen_permiso(evento)}. "
                         "¿Lo autorizo?")
             respuesta = preguntar(pregunta)
             if respuesta and es_si(respuesta):
@@ -443,7 +489,19 @@ def responder(texto, sesion="jarvis-pc", decir=None, preguntar=None):
 
         try:
             return hermes_runs.ejecutar(texto, sesion=sesion, al_progreso=decir,
-                                        pedir_permiso=permiso), "hermes"
+                                        pedir_permiso=_con_arbitro(permiso, decir)), "hermes"
+        except hermes_runs.HermesMudo as e:
+            # B14: no se reintenta por la vía simple (volvería a esperar) ni se inventa con el modelo local.
+            # B22: salvo que se haya caído internet: entonces sí responde el modelo local.
+            print(f"[Hermes/runs] {e}; run detenido")
+            sin_red = not jarvis_red.hay_internet(forzar=True)
+            minutos = max(1, round(e.segundos / 60))
+            if sin_red:
+                decir("Se cayó internet. Le respondo con el modelo local.")
+            else:
+              return (f"Hermes no dio señales durante {minutos} minutos y detuve la tarea para no dejarlo "
+                    "esperando. Puede repetir la orden; si vuelve a pasar, el proveedor del modelo está "
+                    "fallando."), "jarvis"
         except Exception as e:
             print(f"[Hermes/runs] falló ({type(e).__name__}: {e}); "
                   "intento por la vía simple")
@@ -456,7 +514,7 @@ def responder(texto, sesion="jarvis-pc", decir=None, preguntar=None):
     # El LOCK protege el modelo local, que sí compite por la RAM;
     # la llamada HTTP a Hermes no necesita bloquear la voz del PC.
     with LOCK:
-        if any(p in texto.lower() for p in PALABRAS_WEB):
+        if not sin_red and any(p in texto.lower() for p in PALABRAS_WEB):
             return j.ask(texto, agent="orchestrator",
                          tools=["web_search", "think"]), "local"
         return j.ask(texto, agent="simple"), "local"

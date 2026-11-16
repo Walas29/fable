@@ -1,0 +1,14 @@
+# E2 (FABLE, 16 nov 2026): pantalla propia de Hermes. Una ventana «Hermes — pantalla propia» en el escritorio de Walter;
+# computer_use y el navegador de Hermes trabajan DENTRO de ella y no ven ni tocan el resto del escritorio.
+# La arranca el gateway cuando la necesita (Wants= en su drop-in zz-pantalla-propia.conf); no hace falta habilitarla.
+# Si Walter cierra la ventana, vuelve a abrirse a los 5 s. Instalar/quitar: bash ~/fable/pantalla.sh propia|escritorio
+[Unit]
+Description=Hermes - pantalla propia (Xephyr :5)
+StartLimitIntervalSec=0
+
+[Service]
+Environment="DISPLAY=:0"
+Environment="XAUTHORITY=/home/walas/.Xauthority"
+ExecStart=/usr/bin/Xephyr :5 -screen 1280x800 -resizeable -nolisten tcp -br -no-host-grab -title "Hermes — pantalla propia"
+Restart=always
+RestartSec=5

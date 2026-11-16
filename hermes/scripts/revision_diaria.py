@@ -17,7 +17,10 @@ import urllib.request
 from collections import Counter
 from pathlib import Path
 
-import yaml
+try:  # B11 (FABLE, 13 nov 2026): el Python de Hermes no trae PyYAML; yaml_compat busca un cargador
+    import yaml
+except ModuleNotFoundError:
+    import yaml_compat as yaml
 
 HOME = Path(os.environ.get("HERMES_HOME", Path.home() / ".hermes"))
 CONFIG = HOME / "config.yaml"

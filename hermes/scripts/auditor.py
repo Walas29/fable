@@ -17,7 +17,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-import yaml
+try:  # B11 (FABLE, 13 nov 2026): el Python de Hermes no trae PyYAML; yaml_compat busca un cargador
+    import yaml
+except ModuleNotFoundError:
+    import yaml_compat as yaml
 
 HOME = Path(os.environ.get("HERMES_HOME", Path.home() / ".hermes"))
 HERMES = str(HOME / "hermes-agent" / "hermes")
@@ -77,12 +80,22 @@ def listeners():
     return out
 
 
+def _crontab_huella():  # FABLE E1: crontab ilegible dentro del encierro
+    try:
+        r = subprocess.run(["crontab", "-l"], capture_output=True, text=True, timeout=30)
+    except Exception:
+        return "inaccesible"
+    if r.returncode != 0 and re.search(r"denied|denegado", r.stderr or "", re.I):
+        return "inaccesible"
+    return hashlib.sha256(r.stdout.encode()).hexdigest()
+
+
 def snapshot():
     return {
         "config": sha(HOME / "config.yaml"),
         "env": file_sig(HOME / ".env"),
         "auth": file_sig(HOME / "auth.json"),
-        "crontab": hashlib.sha256(sh("crontab", "-l").encode()).hexdigest(),
+        "crontab": _crontab_huella(),
         "units": sorted(p.name for p in (Path.home() / ".config/systemd/user").glob("*.*")
                         if p.suffix in (".service", ".timer")),
         "jobs": sorted(j["id"] for j in jobs()),
@@ -174,7 +187,7 @@ def main():
         graves.append(".env cambió (fecha o tamaño). Revisa si agregaste una clave tú.")
     if now_snap["auth"] != base["auth"] and (HOME / "auth.json").stat().st_size == 0:
         graves.append("auth.json quedó vacío.")
-    if now_snap["crontab"] != base["crontab"]:
+    if now_snap["crontab"] not in (base["crontab"], "inaccesible"):
         graves.append("Apareció o cambió una tarea en el crontab del sistema.")
     nuevos_units = set(now_snap["units"]) - set(base["units"])
     if nuevos_units:

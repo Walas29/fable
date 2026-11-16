@@ -1,80 +1,127 @@
 #!/usr/bin/env python3
-"""Mata los Chromium huérfanos que deja el navegador de Hermes.
+"""Mata los procesos huérfanos que deja el navegador de Hermes.  (v2, propuesta B5 de FABLE)
 
-Cuando una sesión de navegador muere mal (falta de memoria, timeout del daemon),
-Hermes borra su perfil de trabajo pero el proceso de Chromium sigue vivo comiéndose
-la RAM. En el equipo de Walter, con 7,6 GB, dos huérfanos bastaban para que el
-siguiente intento fallara también: menos memoria -> otro fallo -> otro huérfano.
-El 4 nov 2026 eso dejó la RAM libre en 1.004 MB y hacía fallar hasta la bóveda;
-al matarlos subió a 2.920 MB y todo volvió a funcionar a la primera.
+Cambios respecto a la v1 (~/.hermes/scripts/limpiar_navegadores.py, 4 nov 2026):
+  * Se conserva intacta la regla 1 (Chromium cuyo `--user-data-dir` ya no existe).
+  * Regla 2 NUEVA: `browser_harness.daemon` (proceso Python del harness) con más de
+    HARNESS_MAX_SEG segundos de vida mientras `gateway_state.json` dice `active_agents: 0`.
+    El 12 nov 2026 había dos de ellos (2 h 52 min y 1 h 40 min) con cero agentes activos,
+    fuera del alcance de la regla 1. Un daemon así no sirve a nadie: Hermes lo vuelve a
+    lanzar cuando lo necesita (costo: segundos de arranque), así que matarlo es seguro.
+  * `--dry-run` imprime lo que haría sin matar nada.  `--json` para integrarlo con FABLE.
 
-La señal de huérfano es inequívoca: su `--user-data-dir` YA NO EXISTE en disco.
-Hermes borra ese directorio al cerrar la sesión, así que un proceso que apunta a
-un directorio inexistente no puede estar sirviendo a nadie. Un Chromium cuyo
-perfil sigue en disco NO se toca, aunque lleve mucho rato: puede estar en uso.
+Hipótesis a confirmar antes de instalar (Nivel 3): que Hermes no mantiene el daemon
+caliente a propósito entre sesiones. Si lo hace, subir HARNESS_MAX_SEG o quitar la regla 2.
 
-Solo imprime algo si mató alguno, para no llenar el buzón de avisos cada 10 min.
-
-Uso manual:  python3 limpiar_navegadores.py [--dry-run]
+Uso manual:  python3 limpiar_navegadores.py [--dry-run] [--json]
 """
+import json
 import os
 import re
 import signal
 import subprocess
 import sys
+from pathlib import Path
 
-# El EJECUTABLE del Chromium empaquetado de Hermes. Se compara contra el primer
-# argumento, no contra la linea entera: cualquier comando que solo MENCIONE esta ruta
-# (un grep, un editor, este mismo script) coincidiria por texto y acabaria muerto.
 BINARIO = "/.hermes/tools/chromium-1208/chrome-linux64/chrome"
 PERFIL = re.compile(r"--user-data-dir=(\S+)")
+HARNESS = "browser_harness.daemon"
+HARNESS_MAX_SEG = int(os.environ.get("B5_HARNESS_MAX_SEG", "1800"))  # 30 min sin agentes activos
+HERMES_HOME = Path(os.environ.get("HERMES_HOME", Path.home() / ".hermes"))
 
 
 def procesos():
-    """[(pid, user_data_dir, rss_kb)] de los Chromium de Hermes de este usuario."""
+    """[(pid, args, rss_kb, etimes)] de los procesos de este usuario."""
     salida = subprocess.run(
-        ["ps", "-u", str(os.getuid()), "-o", "pid=,rss=,args="],
+        ["ps", "-u", str(os.getuid()), "-o", "pid=,rss=,etimes=,args="],
         capture_output=True, text=True, timeout=30).stdout
-    encontrados = []
+    out = []
     for linea in salida.splitlines():
-        partes = linea.strip().split(None, 2)
-        if len(partes) < 3:
+        partes = linea.strip().split(None, 3)
+        if len(partes) < 4:
             continue
-        pid, rss, args = partes
+        pid, rss, et, args = partes
         if str(os.getpid()) == pid:
             continue
+        out.append((int(pid), args, int(rss), int(et)))
+    return out
+
+
+def agentes_activos():
+    try:
+        return int(json.loads((HERMES_HOME / "gateway_state.json").read_text()).get("active_agents", 0))
+    except Exception:  # noqa: BLE001
+        return None  # desconocido: la regla 2 no se aplica
+
+
+def candidatos():
+    """[(pid, rss_kb, motivo)]"""
+    activos = agentes_activos()
+    res = []
+    for pid, args, rss, et in procesos():
         ejecutable = args.split(None, 1)[0]
-        if not ejecutable.endswith(BINARIO.split("/")[-1]) or BINARIO not in ejecutable:
+        # Regla 1 (v1, intacta): Chromium de Hermes con perfil borrado.
+        if ejecutable.endswith(BINARIO.split("/")[-1]) and BINARIO in ejecutable:
+            m = PERFIL.search(args)
+            if m and not os.path.isdir(m.group(1)):
+                res.append((pid, rss, f"Chromium con perfil inexistente {m.group(1)}"))
             continue
-        m = PERFIL.search(args)
-        if m:
-            encontrados.append((int(pid), m.group(1), int(rss)))
-    return encontrados
+        # Regla 2 (nueva): daemon del harness viejo sin agentes activos.
+        if HARNESS in args and "python" in ejecutable and activos == 0 and et > HARNESS_MAX_SEG:
+            res.append((pid, rss, f"{HARNESS} con {et // 60} min de vida y 0 agentes activos"))
+    return res
+
+
+def pid_gateway():
+    try:
+        return int(json.loads((HERMES_HOME / "gateway_state.json").read_text()).get("pid"))
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def grupo_protegido(pgid):
+    """True si matar el grupo entero se llevaría por delante al gateway o a este script."""
+    protegidos = {os.getpgid(0)}
+    gw = pid_gateway()
+    if gw:
+        try:
+            protegidos.add(os.getpgid(gw))
+        except OSError:
+            pass
+    return pgid in protegidos
+
+
+def matar(pid):
+    try:
+        pgid = os.getpgid(pid)
+        if grupo_protegido(pgid):  # comparte grupo con el gateway: solo ese proceso
+            os.kill(pid, signal.SIGTERM)
+        else:
+            os.killpg(pgid, signal.SIGTERM)
+    except (ProcessLookupError, PermissionError):
+        try:
+            os.kill(pid, signal.SIGTERM)
+        except OSError:
+            pass
 
 
 def main():
     ensayo = "--dry-run" in sys.argv
-    muertos, liberado = [], 0
-    for pid, perfil, rss in procesos():
-        if os.path.isdir(perfil):
-            continue                      # perfil vivo: puede estar en uso, no se toca
-        muertos.append((pid, perfil, rss))
-        liberado += rss
-        if not ensayo:
-            try:
-                os.killpg(os.getpgid(pid), signal.SIGTERM)
-            except (ProcessLookupError, PermissionError):
-                try:
-                    os.kill(pid, signal.SIGTERM)
-                except OSError:
-                    pass
-    if not muertos:
-        return                            # nada que contar
+    lista = candidatos()
+    if not ensayo:
+        for pid, _, _ in lista:
+            matar(pid)
+    if "--json" in sys.argv:
+        print(json.dumps({"ensayo": ensayo, "procesos": [{"pid": p, "mb": r // 1024, "motivo": m} for p, r, m in lista]},
+                         ensure_ascii=False))
+        return
+    if not lista:
+        return  # silencio: nada que contar
     verbo = "Se matarían" if ensayo else "Maté"
-    print(f"🧹 {verbo} {len(muertos)} Chromium huérfano(s) de Hermes, "
-          f"~{liberado // 1024} MB recuperados.")
-    for pid, perfil, rss in muertos:
-        print(f"  • pid {pid} ({rss // 1024} MB) — su perfil {perfil} ya no existía")
+    print(f"🧹 {verbo} {len(lista)} proceso(s) huérfano(s) del navegador de Hermes, "
+          f"~{sum(r for _, r, _ in lista) // 1024} MB recuperados.")
+    for pid, rss, motivo in lista:
+        print(f"  • pid {pid} ({rss // 1024} MB) — {motivo}")
 
 
 if __name__ == "__main__":

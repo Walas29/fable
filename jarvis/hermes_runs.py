@@ -16,6 +16,7 @@ Las credenciales salen de ~/.openjarvis/hermes.env, igual que hermes_cliente.
 """
 import json
 import threading
+import time
 
 import httpx
 
@@ -24,6 +25,32 @@ import hermes_cliente as _hc
 # El SSE manda eventos cada pocos segundos mientras Hermes trabaja, así que el
 # read timeout vigila silencios, no la duración total de la tarea.
 ESPERA = httpx.Timeout(connect=5.0, read=180.0, write=30.0, pool=5.0)
+
+# B14 (FABLE, 14 nov 2026). El read timeout de arriba NO detecta a un Hermes mudo: su servidor manda
+# un latido ": keepalive" cada 10 s aunque el modelo no conteste, así que Jarvis podía esperar 30 min
+# (pasó el 13 nov con el proveedor colgado). Se mide el tiempo sin EVENTOS DE TRABAJO (texto,
+# herramientas, permisos): a los AVISO segundos Jarvis dice que sigue esperando; a los MAXIMO detiene
+# el run y lo cuenta. Ajustables en ~/.openjarvis/hermes.env (HERMES_SILENCIO_AVISO / _MAXIMO, en s).
+
+
+def _segundos(clave, defecto):
+    try:
+        v = float(_hc._C.get(clave, defecto))
+        return v if v > 0 else defecto
+    except (TypeError, ValueError):
+        return defecto
+
+
+SILENCIO_AVISO = _segundos("HERMES_SILENCIO_AVISO", 60.0)
+SILENCIO_MAXIMO = _segundos("HERMES_SILENCIO_MAXIMO", 300.0)
+
+
+class HermesMudo(RuntimeError):
+    """Hermes no dio señales de trabajo en SILENCIO_MAXIMO segundos; el run ya se mandó detener."""
+
+    def __init__(self, segundos):
+        self.segundos = int(segundos)
+        super().__init__(f"Hermes lleva {self.segundos} s sin dar señales")
 
 # Nombres técnicos de herramienta -> cómo se lo cuenta Jarvis a Walter en voz alta.
 NARRACION = {
@@ -139,10 +166,26 @@ class Run:
         # que Walter sepa que sigue trabajando sin oir lo mismo sin parar.
         ultima = ""
         repetidas = 0
+        ultimo_evento = time.monotonic()   # B14: último evento de trabajo (los latidos no cuentan)
+        avisado = False
         with self.cli.stream("GET", url, headers=_cab(self.sesion), timeout=ESPERA) as r:
             r.raise_for_status()
             for linea in r.iter_lines():
                 if not linea or not linea.startswith("data:"):
+                    # Latido o línea en blanco: buen momento para mirar el reloj.
+                    mudo = time.monotonic() - ultimo_evento
+                    if mudo >= SILENCIO_MAXIMO:
+                        try:
+                            self.parar()
+                        except Exception:
+                            pass
+                        raise HermesMudo(mudo)
+                    if mudo >= SILENCIO_AVISO and not avisado and al_progreso:
+                        avisado = True
+                        try:
+                            al_progreso("Hermes sigue pensando, espero un poco más")
+                        except Exception:
+                            pass
                     continue
                 crudo = linea[5:].strip()
                 if not crudo or crudo == "[DONE]":
@@ -152,6 +195,7 @@ class Run:
                 except ValueError:
                     continue
                 nombre = ev.get("event", "")
+                ultimo_evento, avisado = time.monotonic(), False
 
                 if nombre == "approval.request":
                     eleccion = "deny"
@@ -167,6 +211,7 @@ class Run:
                         self.responder_permiso(eleccion, ev.get("request_id"))
                     except Exception as e:
                         self.error = f"no pude enviar el permiso: {e}"
+                    ultimo_evento = time.monotonic()   # la espera a Walter no cuenta como silencio
                     continue
 
                 if al_progreso:
