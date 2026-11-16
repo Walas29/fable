@@ -10,13 +10,14 @@ Versión anterior (14 nov): `~/.claude/backups/PENDIENTES.md.20261116`.
 
 ## B. Pasos de Walter (orden recomendado)
 1. **E1 — Encierro del gateway**: `bash ~/fable/encierro.sh` (probado: 27/27 en proceso temporal, 11/11 pruebas del instalador). Vuelta atrás: `bash ~/fable/encierro.sh quitar`.
-2. **E0** — borrar `~/.hermes/.env.bak-*` y rotar esas claves si siguen activas (irreversible: decide Walter).
-3. DeepSeek: identificar qué clave gastó 13,21 USD en 30 días (panel Usage).
-4. OpenRouter: saldo −0,18 USD. ¿Recargar? (afecta a los modelos gratis del respaldo).
-5. B12 reloj: `timedatectl set-local-rtc 0` (si el equipo no arranca también Windows).
+2. **E2 — Pantalla propia**: `bash ~/fable/pantalla.sh propia` (probado: computer_use y navegador de Hermes trabajan dentro de la ventana y no ven el escritorio; 9/9 pruebas del instalador). Vuelta atrás: `bash ~/fable/pantalla.sh escritorio`.
+3. **E0** — borrar `~/.hermes/.env.bak-*` y rotar esas claves si siguen activas (irreversible: decide Walter).
+4. DeepSeek: identificar qué clave gastó 13,21 USD en 30 días (panel Usage).
+5. OpenRouter: saldo −0,18 USD. ¿Recargar? (afecta a los modelos gratis del respaldo).
+6. B12 reloj: `timedatectl set-local-rtc 0` (si el equipo no arranca también Windows).
+7. cua-driver (computer_use) envía telemetría «sin contenido» por defecto. Para apagarla: `~/.hermes/tools/cua-driver-0.21.0-linux-x64/cua-driver telemetry disable`.
 
 ## C. Construcción pendiente (FABLE)
-- **E2 — Pantalla propia (Xephyr)** para computer_use y navegador: hasta tenerla, computer_use sobre la pantalla real es la puerta abierta.
 - **E3 — Carpeta de propuestas** + árbitro como auditor a posteriori.
 - **E4 — Siete días de uso real** con el registro de bloqueos (empieza al instalar E1).
 - **E5 / J1 — Laboratorio con tareas DIFÍCILES** (varios archivos, investigación web), para ver si la calidad de DeepSeek y los gratis se separa. Pospuesto por Walter el 16 nov. Entorno ya preparado en `~/hermes-trabajo/.lab-j1-20261115-2313/A` (418 MB, sin claves).

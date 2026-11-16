@@ -99,3 +99,15 @@ Hasta cumplir (2), **computer_use sobre la pantalla real sigue siendo la puerta 
 - `encierro.sh` con prueba previa, SI, reinicio y comprobaciones tras el arranque: /health, no_new_privs, casa en solo lectura, estado escrito y cron vivo. Si algo falla, vuelve atrás solo. `test_encierro.py` 11/11 (simulado).
 - **Efectos conocidos [I]:** los comandos `/model` y `/sethome` del gateway ya no pueden guardar `config.yaml`. Es lo buscado: la configuración la cambia Walter con instaladores. Si Walter cambia `config.yaml` con el gateway encendido, Hermes ve el archivo nuevo solo tras reiniciar (el encierro fija el archivo abierto). Los instaladores de FABLE ya reinician.
 - **No probado:** el gateway real arrancando encerrado (lo prueba el instalador, con vuelta atrás) ni computer_use encerrado.
+
+## 12. E2 preparado (16 nov)
+- `propuestas/B21/hermes-pantalla.service`: Xephyr :5, 1280×800, ventana «Hermes — pantalla propia», se reabre sola. La arranca el gateway (`Wants=`): no hace falta habilitarla.
+- `propuestas/B21/zz-pantalla-propia.conf`: `DISPLAY=:5`. Lleva «zz» para aplicarse después de `pantalla.conf`, porque systemd lee los drop-ins en orden alfabético.
+- `pantalla.sh propia|escritorio`: arranca la pantalla y comprueba su socket antes de tocar el gateway. Luego reinicia, comprueba /health y que el gateway tenga `DISPLAY=:5`. Si algo falla, vuelve atrás solo. `test_pantalla.py` 9/9 (simulado).
+- **Pruebas reales [H]:**
+  - `sonda_pantalla.sh`: cua-driver dentro de Xephyr ve solo el reloj de prueba y su propio cursor (1024×700) y saca captura.
+  - Xephyr como servicio temporal de systemd con el Chromium de Hermes dentro: la ventana aparece en :6 y no en :0.
+  - Todo se cerró al terminar.
+- **Hallazgo [H]:** cua-driver envía telemetría «sin contenido» por defecto (`cua-driver telemetry disable` la apaga).
+- **No probado:** el gateway real usando :5 (lo comprueba el instalador) ni una tarea completa de computer_use pedida por Jarvis.
+- **Limitación [I]:** Xephyr sin archivo de autorización: cualquier programa del propio usuario puede conectarse a :5. En un portátil de un solo usuario el riesgo es bajo.
