@@ -50,3 +50,9 @@ Formato: **síntoma → causa → regla**. Heredadas de la memoria de Claude (`j
 46. **El Python del venv de Hermes con un HERMES_HOME nuevo TAMBIÉN prepara un runtime propio** (`hermes: preparing dependencies for this data root`; ~300 MB en `<HERMES_HOME>/cache` + `installs`), no solo el lanzador → el 15 nov el laboratorio J1 lo disparó y mi guardia vigilaba `~/.hermes/installs`, la carpeta equivocada → reutilizar UN solo HERMES_HOME de laboratorio entre corridas (cambiando solo el config) y vigilar el tamaño del propio laboratorio.
 
 47. **Sandbox de systemd de usuario rompe los programas setgid** (16 nov 2026): dentro de `ProtectSystem`/`ReadOnlyPaths` en `systemd --user`, `crontab -l` da «Permiso denegado» (espacio de usuario; quitar `NoNewPrivileges` no lo arregla). Todo lo que lea el crontab desde Hermes encerrado debe distinguir «ilegible» de «cambió».
+
+## Chrome sin sonido (16 nov 2026)
+Jarvis (`silenciar_otros_audios` en jarvis_voz.py) silencia los demás flujos mientras escucha y los devuelve por NÚMERO de flujo. Si Chrome
+cierra y abre su flujo en ese rato, el número cambia: Jarvis no lo devuelve y WirePlumber guarda «Google Chrome: mute=true»
+(`~/.local/state/wireplumber/restore-stream`), así que Chrome nace silenciado para siempre. Arreglo inmediato:
+`pactl set-sink-input-mute <flujo de Chrome> 0` (solo Chrome; WirePlumber guarda mute=false). Nada de reiniciar PipeWire.
