@@ -6,7 +6,8 @@ Versión anterior (14 nov): `~/.claude/backups/PENDIENTES.md.20261116`.
 ## A. Lo ejecuta FABLE al cargar (sin tocar producción)
 1. Estado: `bash ~/fable/motor.sh` (motor y saldo de DeepSeek), cron en ok, `congelado` del auditor, gateway/presencia/Jarvis activos.
 2. Drop-ins del gateway: `ls ~/.config/systemd/user/hermes-gateway.service.d/` (esperado: pantalla.conf, b20-caja.conf y, si Walter lo instaló, b21-encierro.conf).
-3. Si el encierro está puesto: buscar en el registro del gateway «Read-only file system» / «solo lectura» y proponer qué carpeta abrir.
+3. Correr `python3 ~/fable/fable/salud/auditor_posteriori.py` y presentar solo los ALTO.
+4. Si el encierro está puesto: buscar en el registro del gateway «Read-only file system» / «solo lectura» y proponer qué carpeta abrir.
 
 ## B. Pasos de Walter (orden recomendado)
 1. **E1 — Encierro del gateway**: `bash ~/fable/encierro.sh` (probado: 27/27 en proceso temporal, 11/11 pruebas del instalador). Vuelta atrás: `bash ~/fable/encierro.sh quitar`.
@@ -18,7 +19,7 @@ Versión anterior (14 nov): `~/.claude/backups/PENDIENTES.md.20261116`.
 7. cua-driver (computer_use) envía telemetría «sin contenido» por defecto. Para apagarla: `~/.hermes/tools/cua-driver-0.21.0-linux-x64/cua-driver telemetry disable`.
 
 ## C. Construcción pendiente (FABLE)
-- **E3 — Carpeta de propuestas** + árbitro como auditor a posteriori.
+- **E3 — Auditor a posteriori HECHO** (`fable/salud/auditor_posteriori.py`, solo lectura, 5/5 pruebas). Uso: `python3 ~/fable/fable/salud/auditor_posteriori.py`. Falta (requiere sí de Walter): ponerlo como tarea diaria `no_agent` en el cron de Hermes.
 - **E4 — Siete días de uso real** con el registro de bloqueos (empieza al instalar E1).
 - **E5 / J1 — Laboratorio con tareas DIFÍCILES** (varios archivos, investigación web), para ver si la calidad de DeepSeek y los gratis se separa. Pospuesto por Walter el 16 nov. Entorno ya preparado en `~/hermes-trabajo/.lab-j1-20261115-2313/A` (418 MB, sin claves).
 - Punto 4: prueba sin internet completa (wifi apagado todo el turno, ver que responde Ollama).
