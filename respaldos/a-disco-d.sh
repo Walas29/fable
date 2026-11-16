@@ -36,7 +36,7 @@ git log -1 --format='commit %H%n%ci%n%s' > "$DESTINO/COMMIT.txt"
 
 # Comprobación: ningún secreto en el respaldo
 if grep -rlE '(sk-or-|sk-ant-|gsk_|AIza|API_KEY=[^ ]{8,}|TOKEN=[^ ]{8,})' "$DESTINO" --exclude=MANIFIESTO.sha256 \
-   | grep -vE 'plan-fase-0.md|superhermes.py|a-disco-d.sh|test_router.py|test_sandbox.sh|hermes-sandbox.sh|validate.py|test_validate.py|arbitro/arbitro.py|test_b13.py' ; then  # falsos positivos conocidos: contienen el patrón de búsqueda
+   | grep -vE 'plan-fase-0.md|superhermes.py|a-disco-d.sh|test_router.py|test_sandbox.sh|hermes-sandbox.sh|validate.py|test_validate.py|arbitro/arbitro.py|test_b13.py|salud/auditor_posteriori.py|test_auditor_posteriori.py|evasiones_despacho_real.py|sincronizar-copias.sh' ; then  # falsos positivos conocidos: contienen el patrón de búsqueda
   echo "PROBLEMA: patrón de clave detectado en el respaldo; revisa antes de confiar en él." >&2; exit 3
 fi
 N=$(find "$DESTINO" -type f | wc -l)
