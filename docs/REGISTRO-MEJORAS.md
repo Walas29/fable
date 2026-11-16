@@ -14,6 +14,8 @@ Estados: **identificada** → **probada** → **implementada** (o **revertida**)
 | 16 nov | Pantalla propia (E2) | implementada | gateway en :5 y encerrado; cua-driver ve solo esa pantalla; vigilante 11:11 sin alarma | `pantalla.sh escritorio` |
 | 16 nov | Revisión fase 2 de Jarvis (7 frentes) | probada | voz sin red, modelo local, integración y cron OK; muertes -15 = diseño de presencia; nada que cambiar | — |
 
+| 16 nov | B23: Jarvis devuelve el sonido por nombre de programa | implementada | causa raíz del Chrome mudo; 6/6 con pactl simulado (el original falla el caso real); Jarvis reabierto 12:19 | `python3 propuestas/B23/aplicar_audio.py quitar` + reabrir Jarvis (respaldo `~/.claude/backups/jarvis_voz.py.20261116-121851.pre-B23`) |
+| 16 nov | Vigilante del audio de Chrome (cada hora, en el chequeo) | implementada | 6/6 pruebas, 19/19 del chequeo; pactl conecta dentro del encierro E1 | quitar `chequear_audio` de la lista en chequeo.py (respaldo `~/.claude/backups/chequeo.py.*.pre-audio`) |
 ## Revertidas
 - 16 nov 10:40 — primer intento de E1: vuelta atrás automática por un fallo de mi comprobación del cron (no del encierro). Corregido y reinstalado a las 10:42.
 

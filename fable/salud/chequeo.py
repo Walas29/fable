@@ -461,13 +461,27 @@ def chequear_seguridad(inf: Informe, revisar=None, ahora: float | None = None) -
     inf.secciones.append(linea)
 
 
+def chequear_audio(inf: Informe, revisar_audio=None) -> None:
+    """Incidente 16 nov: Chrome quedó silenciado por el silenciado temporal de Jarvis. Si sigue silenciado tras 40 s,
+    se le devuelve el sonido SOLO a Chrome (única acción de este chequeo que cambia algo; reversible) y se avisa."""
+    if revisar_audio is None:
+        sys.path.insert(0, str(AQUI))
+        from audio_navegador import revisar as revisar_audio  # type: ignore
+    r = revisar_audio()
+    if r["estado"] == "recuperado":
+        inf.aviso("Chrome estaba silenciado por el sistema y le devolví el sonido (solo a Chrome). Si vuelve a pasar, avíseme.")
+    elif r["estado"] == "silenciado":
+        inf.aviso("Chrome sigue silenciado por el sistema y no pude devolverle el sonido: pactl set-sink-input-mute <flujo> 0")
+    inf.secciones.append(f"## Audio de Chrome\n- {r['estado']}{(' · ' + r['detalle']) if r['detalle'] else ''}")
+
+
 # ------------------------------------------------------------------ principal
 def chequear() -> Informe:
     """Corre todos los chequeos (solo lectura) y devuelve el informe. Reutilizable (B7)."""
     inf = Informe()
     for f in (chequear_hardware, chequear_discos, chequear_servicios, chequear_procesos,
               chequear_puertos, chequear_permisos, chequear_cron, chequear_dependencias,
-              chequear_modelos, chequear_motor, chequear_seguridad):
+              chequear_modelos, chequear_motor, chequear_seguridad, chequear_audio):
         try:
             f(inf)
         except Exception as e:  # noqa: BLE001

@@ -56,3 +56,5 @@ Jarvis (`silenciar_otros_audios` en jarvis_voz.py) silencia los demás flujos mi
 cierra y abre su flujo en ese rato, el número cambia: Jarvis no lo devuelve y WirePlumber guarda «Google Chrome: mute=true»
 (`~/.local/state/wireplumber/restore-stream`), así que Chrome nace silenciado para siempre. Arreglo inmediato:
 `pactl set-sink-input-mute <flujo de Chrome> 0` (solo Chrome; WirePlumber guarda mute=false). Nada de reiniciar PipeWire.
+Prevención (16 nov 12:19): B23 en Jarvis (`propuestas/B23/aplicar_audio.py`) devuelve también por nombre de programa; el chequeo horario
+(`fable/salud/audio_navegador.py`) recupera a Chrome si sigue silenciado tras 40 s y avisa. Ni Hermes ni ninguna automatización tocaban el audio.
