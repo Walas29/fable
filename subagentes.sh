@@ -20,7 +20,11 @@ if { [ "$ACC" = aplicar ] && [ "$est" = puesto ]; } || { [ "$ACC" = quitar ] && 
 if [ -z "$PRUEBA" ]; then
   a="$(grep -o '"active_agents":[0-9]*' "$HOME/.hermes/gateway_state.json" 2>/dev/null | cut -d: -f2)"
   [ "${a:-1}" = 0 ] || { CODIGO=3 problema "Hermes está trabajando (${a:-?} agente/s). Intente luego. Nada cambió."; }
-  systemctl --user list-units --type=scope --state=running --no-legend --plain 2>/dev/null | grep -q 'hermes-worker-cron-' && { CODIGO=3 problema "hay una tarea programada en curso. Intente luego. Nada cambió."; }
+  # Una tarea en curso = un worker de cron con algún proceso que NO sea el navegador sobrante (browser_harness/Chromium queda vivo al terminar).
+  cron_trabajando() { local u cg p; for u in $(systemctl --user list-units --type=scope --state=running --no-legend --plain 2>/dev/null | awk '/hermes-worker-cron-/{print $1}'); do
+      cg="$(systemctl --user show "$u" -p ControlGroup --value)"; for p in $(cat "/sys/fs/cgroup$cg/cgroup.procs" 2>/dev/null); do
+        tr '\0' ' ' < "/proc/$p/cmdline" 2>/dev/null | grep -qE 'browser_harness|chrome' || return 0; done; done; return 1; }
+  cron_trabajando && { CODIGO=3 problema "hay una tarea programada en curso. Intente luego. Nada cambió."; }
   read -r -p "Escriba SI para continuar: " r; [ "$r" = "SI" ] || { echo "Cancelado. Nada cambió."; exit 0; }
 fi
 
