@@ -319,10 +319,16 @@ def chequear_cron(inf: Informe) -> None:
         lineas.append(f"- Cron de Hermes: no se pudo leer ({e.__class__.__name__})")
     if sh(["timedatectl", "show", "-p", "LocalRTC", "--value"]) == "yes":
         inf.aviso("Reloj: el sistema lee el reloj de hardware como hora local; si guarda UTC, cada arranque empieza adelantado (propuesta B12)")
-    ct = sh(["crontab", "-l"])
-    lineas.append(f"- puente_cron.py en crontab del usuario: {'sí' if 'puente_cron.py' in ct else 'NO'}")
-    if "puente_cron.py" not in ct:
-        inf.aviso("puente_cron.py no está en el crontab: las salidas de cron de Hermes no llegan al buzón de Jarvis")
+    try:
+        r = subprocess.run(["crontab", "-l"], capture_output=True, text=True, timeout=5); ct, err, rc = r.stdout, r.stderr, r.returncode
+    except Exception as e:  # noqa: BLE001
+        ct, err, rc = "", str(e), 1
+    if rc != 0 and re.search(r"denied|denegado", err, re.I):   # E1: dentro del encierro el crontab no se puede leer (ni cambiar)
+        lineas.append("- puente_cron.py en crontab del usuario: no legible desde el encierro (normal con E1)")
+    else:
+        lineas.append(f"- puente_cron.py en crontab del usuario: {'sí' if 'puente_cron.py' in ct else 'NO'}")
+        if "puente_cron.py" not in ct:
+            inf.aviso("puente_cron.py no está en el crontab: las salidas de cron de Hermes no llegan al buzón de Jarvis")
     avisos = JARVIS / "avisos"
     pend = [p for p in avisos.glob("*.txt")] if avisos.is_dir() else []
     lineas.append(f"- Buzón de Jarvis (~/.openjarvis/avisos): {len(pend)} avisos sin entregar")

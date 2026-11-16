@@ -111,3 +111,22 @@ Hasta cumplir (2), **computer_use sobre la pantalla real sigue siendo la puerta 
 - **Hallazgo [H]:** cua-driver envía telemetría «sin contenido» por defecto (`cua-driver telemetry disable` la apaga).
 - **No probado:** el gateway real usando :5 (lo comprueba el instalador) ni una tarea completa de computer_use pedida por Jarvis.
 - **Limitación [I]:** Xephyr sin archivo de autorización: cualquier programa del propio usuario puede conectarse a :5. En un portátil de un solo usuario el riesgo es bajo.
+
+## 13. Revisión previa a instalar E1/E2 (16 nov, autorizada por Walter)
+- **Hallazgos [H], los tres corregidos en los instaladores; nada instalado:**
+  - computer_use escribe en `~/.cua-driver`: se añadió como escribible. Probado dentro del encierro: ve las ventanas, saca captura y hace clic.
+  - Dentro del encierro `crontab -l` no funciona: es un programa setgid dentro de un espacio de usuario, y quitar `NoNewPrivileges` no lo arregla. Sin corrección, el vigilante (`auditor.py`) vería un crontab «nuevo» y **congelaría la autonomía**.
+    - Corrección: `encierro.sh` aplica un parche de 3 líneas al vigilante (`propuestas/B21/auditor_crontab.py`), con respaldo. Fuera del encierro el cálculo es idéntico; dentro dice «inaccesible», sin alarma. Al quitar el encierro se restaura idéntico.
+    - Dentro del encierro Hermes tampoco puede CAMBIAR el crontab, así que no se pierde protección.
+    - El chequeo de salud distingue igual «no legible» de «falta».
+  - El vigilante trata cualquier servicio nuevo como grave. `pantalla.sh` registra `hermes-pantalla.service` en el vigilante ANTES de crearlo (`propuestas/comun/aceptar_unidad.py`). Probado contra el `auditor.py` real en una casa de mentira: sin aceptar da alarma; aceptado, ninguna; `congelado` y `avisados` intactos.
+- **Pruebas:**
+  - `prueba_encierro.sh` 30/30
+  - test_encierro 12/12, test_pantalla 11/11, test_vigilante_e2 2/2
+  - B20 12/12, B22 8/8, E5 5/5, chequeo 19/19, auditor 6/6
+  - B19 5/5 (14 omitidas: solo corren si B19 no está instalado)
+  - Chequeo de salud ejecutado dentro del encierro: OK, sin hallazgos.
+- **Trabajos programados [H]:** solo escriben en `~/.hermes/cron`, el buzón de Jarvis y los informes de salud, que quedan escribibles.
+  - El vigilante (snapshot), el chequeo y `hermes cron list` se ejecutaron dentro del encierro sin problemas.
+  - `limpiar-navegadores` mata procesos del mismo usuario: el encierro no separa los procesos.
+- **Producción sin cambios [H]:** gateway desde 09:28:57, drop-ins `b20-caja.conf` y `pantalla.conf`, `auditor.py` del 13 nov, vigilante sin congelar.

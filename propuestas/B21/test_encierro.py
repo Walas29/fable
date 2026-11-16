@@ -2,6 +2,7 @@
 import os, subprocess, tempfile, unittest
 from pathlib import Path
 FABLE = Path.home() / "fable"; SCRIPT = FABLE / "encierro.sh"; CONF = FABLE / "propuestas/B21/gateway-encierro.conf"
+AUD_REAL = Path.home() / ".hermes/scripts/auditor.py"
 REAL_DIR = Path.home() / ".config/systemd/user/hermes-gateway.service.d"; ANTES = sorted(os.listdir(REAL_DIR)) if REAL_DIR.exists() else []
 
 class Instalador(unittest.TestCase):
@@ -15,18 +16,23 @@ class Instalador(unittest.TestCase):
         (h / "prueba.sh").write_text('#!/bin/sh\necho "ok    a"\necho "ok    b"\nexit ${PRUEBA_RC:-0}\n')
         for f in s.iterdir(): f.chmod(0o755)
         self.status = h / "status"; self.status.write_text("Name:\tx\nNoNewPrivs:\t1\n")
+        self.aud = h / "auditor.py"; self.aud.write_text(AUD_REAL.read_text()); self.bak = h / "bak"
         self.mount = h / "mountinfo"; self.mount.write_text("1 2 0:1 /home/walas /home/walas ro,nosuid,relatime - ext4 /dev/x rw\n")
     def tearDown(self): self.t.cleanup()
     def sh(self, *a, entrada="SI\n", **env):
         e = dict(os.environ, HOME=str(self.h), PATH=f"{self.h/'stub'}:/usr/bin:/bin", STUBLOG=str(self.log), ESTADO=str(self.estado),
                  DROPDIR=str(self.dir), SALUD_CON="200", SALUD_SIN="200", ENCIERRO_CASA=str(self.h), ENCIERRO_SRC=str(CONF),
                  ENCIERRO_PRUEBA=str(self.h / "prueba.sh"), ENCIERRO_DROPIN_DIR=str(self.dir), ENCIERRO_SALUD_URL="http://x",
-                 ENCIERRO_STATUS_FILE=str(self.status), ENCIERRO_MOUNTINFO_FILE=str(self.mount))
+                 ENCIERRO_STATUS_FILE=str(self.status), ENCIERRO_MOUNTINFO_FILE=str(self.mount), ENCIERRO_AUDITOR=str(self.aud), ENCIERRO_BAK_DIR=str(self.bak))
         e.update(env); return subprocess.run(["bash", str(SCRIPT), *a], input=entrada, capture_output=True, text=True, env=e)
-    def puesto(self): return (self.dir / "b21-encierro.conf").exists()
+    def puesto(self):
+        p = (self.dir / "b21-encierro.conf").exists()
+        if not p: self.assertEqual(self.aud.read_text(), AUD_REAL.read_text())   # sin encierro, vigilante intacto
+        return p
     def test_instala_y_quita(self):
         r = self.sh(); self.assertEqual(r.returncode, 0, r.stdout + r.stderr); self.assertIn("TERMINADO", r.stdout); self.assertTrue(self.puesto())
         self.assertEqual((self.dir / "b21-encierro.conf").read_text(), CONF.read_text())
+        self.assertIn("FABLE E1: crontab ilegible", self.aud.read_text()); self.assertEqual(len(list(self.bak.glob("auditor.py.*.pre-E1"))), 1)
         self.assertIn("Ya estaba puesto", self.sh().stdout)
         r = self.sh("quitar"); self.assertEqual(r.returncode, 0); self.assertFalse(self.puesto())
     def test_cancelar_no_cambia_nada(self):
@@ -48,6 +54,9 @@ class Instalador(unittest.TestCase):
         self.mount.write_text("1 2 0:1 / /home/walas rw,relatime - ext4 /dev/x rw\n"); r = self.sh(); self.assertEqual(r.returncode, 5); self.assertFalse(self.puesto())
     def test_cron_no_arranca_deshace(self):
         r = self.sh(PGREP_RC="1"); self.assertEqual(r.returncode, 5); self.assertIn("cron", r.stdout); self.assertFalse(self.puesto())
+    def test_vigilante_distinto_no_toca(self):
+        self.aud.write_text("print('otro')\n"); r = self.sh(); self.assertEqual(r.returncode, 3)
+        self.assertFalse((self.dir / "b21-encierro.conf").exists()); self.assertEqual(self.aud.read_text(), "print('otro')\n")
     def test_systemd_real_intacto(self):
         self.sh(); self.assertEqual(sorted(os.listdir(REAL_DIR)) if REAL_DIR.exists() else [], ANTES)
 

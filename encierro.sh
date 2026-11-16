@@ -3,15 +3,20 @@
 #   bash ~/fable/encierro.sh           lo instala (pide SI)
 #   bash ~/fable/encierro.sh quitar    lo quita (pide SI)
 # Qué cambia: un archivo nuevo ~/.config/systemd/user/hermes-gateway.service.d/b21-encierro.conf (copia de
-# propuestas/B21/gateway-encierro.conf). NO toca config.yaml, .env ni la caja B20.
+# propuestas/B21/gateway-encierro.conf) y un parche de 3 líneas al vigilante (auditor.py, con respaldo: tolera no poder
+# leer el crontab dentro del encierro). NO toca config.yaml, .env ni la caja B20.
 # Efecto: casa en solo lectura salvo las carpetas de trabajo de Hermes; config.yaml, SOUL.md y scripts de vigilancia en solo lectura;
 # credenciales de Claude, SSH, navegadores personales, llaveros y telegram.env invisibles. Lo heredan computer_use, navegador,
 # skills, MCP y los workers de cron (systemd-run --scope).
 # Antes de instalar repite la prueba en un proceso temporal; si el gateway no vuelve, quita el archivo, reinicia y sale con PROBLEMA.
 set -uo pipefail
-AQUI="$HOME/fable/propuestas/B21"; SRC="${ENCIERRO_SRC:-$AQUI/gateway-encierro.conf}"
+AQUI="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)/propuestas/B21"; SRC="${ENCIERRO_SRC:-$AQUI/gateway-encierro.conf}"
 DIR="${ENCIERRO_DROPIN_DIR:-$HOME/.config/systemd/user/hermes-gateway.service.d}"; DROP="$DIR/b21-encierro.conf"
-SALUD="${ENCIERRO_SALUD_URL:-http://127.0.0.1:8642/health}"; ACC=instalar; [ "${1:-}" = quitar ] && ACC=quitar
+SALUD="${ENCIERRO_SALUD_URL:-http://127.0.0.1:8642/health}"
+AUD="${ENCIERRO_AUDITOR:-$HOME/.hermes/scripts/auditor.py}"; PARCHE_AUD="$AQUI/auditor_crontab.py"; BAKDIR="${ENCIERRO_BAK_DIR:-$HOME/.claude/backups}"
+# El vigilante de Hermes corre DENTRO del encierro, donde `crontab -l` no se puede leer: sin este parche congelaría la autonomía.
+vigilante() { /usr/bin/python3 -I "$PARCHE_AUD" "$1" "$AUD" >/dev/null; }
+ACC=instalar; [ "${1:-}" = quitar ] && ACC=quitar
 problema() { echo "PROBLEMA: $*"; exit "${CODIGO:-5}"; }
 salud() { for _ in $(seq 1 30); do sleep 2; [ "$(curl -s -m 3 -o /dev/null -w '%{http_code}' "$SALUD")" = 200 ] && return 0; done; return 1; }
 reiniciar() { systemctl --user daemon-reload && systemctl --user restart hermes-gateway && salud; }
@@ -35,12 +40,16 @@ read -r -p "Escriba SI para continuar (reinicia el gateway; Jarvis queda unos se
 
 if [ "$ACC" = quitar ]; then
   mv "$DROP" "$DROP.retirado.$(date +%Y%m%d-%H%M%S)" || { CODIGO=4 problema "no pude retirar $DROP."; }
+  vigilante quitar || echo "Aviso: no pude devolver el vigilante a su versión original (respaldo en $BAKDIR/auditor.py.*.pre-E1)."
   reiniciar || { CODIGO=6 problema "quité el encierro pero el gateway no vuelve. Revise: systemctl --user status hermes-gateway"; }
   echo "TERMINADO: encierro quitado; el gateway vuelve a ver la casa como antes."; exit 0
 fi
 
-mkdir -p "$DIR" && tmp="$DROP.tmp.$$" && cp "$SRC" "$tmp" && mv "$tmp" "$DROP" && cmp -s "$SRC" "$DROP" || { rm -f "${tmp:-}"; CODIGO=4 problema "no pude escribir $DROP."; }
-deshacer() { mv "$DROP" "$DROP.fallido.$(date +%Y%m%d-%H%M%S)"; if reiniciar; then CODIGO=5 problema "$1; quité el encierro y el gateway funciona como antes."; else CODIGO=6 problema "$1; quité el encierro pero el gateway no vuelve. Revise: systemctl --user status hermes-gateway"; fi; }
+bak="$BAKDIR/auditor.py.$(date +%Y%m%d-%H%M%S).pre-E1"
+mkdir -p "$BAKDIR" && cp -p "$AUD" "$bak" && cmp -s "$AUD" "$bak" || { CODIGO=3 problema "no pude respaldar el vigilante. Nada cambió."; }
+vigilante aplicar || { cp -p "$bak" "$AUD"; CODIGO=3 problema "no pude preparar el vigilante para el encierro. Nada cambió."; }
+mkdir -p "$DIR" && tmp="$DROP.tmp.$$" && cp "$SRC" "$tmp" && mv "$tmp" "$DROP" && cmp -s "$SRC" "$DROP" || { rm -f "${tmp:-}"; vigilante quitar; CODIGO=4 problema "no pude escribir $DROP; vigilante devuelto a su versión original."; }
+deshacer() { mv "$DROP" "$DROP.fallido.$(date +%Y%m%d-%H%M%S)"; vigilante quitar; if reiniciar; then CODIGO=5 problema "$1; quité el encierro y el gateway funciona como antes."; else CODIGO=6 problema "$1; quité el encierro pero el gateway no vuelve. Revise: systemctl --user status hermes-gateway"; fi; }
 inicio=$(date +%s)
 reiniciar || deshacer "el gateway no arrancó con el encierro"
 p="$(pid_gw)"
@@ -49,6 +58,8 @@ awk '$5=="/home/walas"{print $6}' "${ENCIERRO_MOUNTINFO_FILE:-/proc/$p/mountinfo
   || deshacer "el gateway arrancó sin la casa en solo lectura"
 sleep 5; [ "$(stat -c %Y "$HOME/.hermes/gateway_state.json" 2>/dev/null || echo 0)" -ge "$inicio" ] || deshacer "el gateway no pudo escribir su estado en ~/.hermes"
 pgrep -f 'cron.scheduler' >/dev/null || deshacer "el programador de cron no arrancó"
+[ "$(/usr/bin/python3 -I "$PARCHE_AUD" estado "$AUD")" = puesto ] || deshacer "el vigilante no quedó preparado para el encierro"
+echo "Respaldo del vigilante: $bak"
 echo "Gateway arriba (/health 200), encerrado (no_new_privs, casa en solo lectura), escribe su estado y el cron corre."
 echo "TERMINADO. Comprueba tú mismo: grep NoNewPrivs /proc/\$(systemctl --user show hermes-gateway -p MainPID --value)/status  → debe decir 1."
 echo "Y pídele a Jarvis algo normal (por ejemplo «abre el navegador en wikipedia.org y dime el título»): debe funcionar igual que antes."

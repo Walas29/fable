@@ -33,6 +33,10 @@ if [ "$ACC" = escritorio ]; then
   echo "TERMINADO: Hermes vuelve a trabajar en tu escritorio real (:0)."; exit 0
 fi
 
+# El vigilante de Hermes congela la autonomía ante un servicio nuevo: se acepta ANTES de crearlo (si no, sale sin tocar nada).
+aceptar() { if [ -n "${PANTALLA_ACEPTAR:-}" ]; then "$PANTALLA_ACEPTAR" "$@"; else /usr/bin/python3 -I "$HOME/fable/propuestas/comun/aceptar_unidad.py" "$@"; fi; }
+aceptar hermes-pantalla.service \
+  || { CODIGO=3 problema "no pude registrar el servicio en el vigilante de Hermes. Nada cambió."; }
 mkdir -p "$DIR" && install -m 644 "$AQUI/hermes-pantalla.service" "$SRV" && systemctl --user daemon-reload \
   && systemctl --user start hermes-pantalla || { CODIGO=4 problema "no pude arrancar la pantalla propia. Revise: systemctl --user status hermes-pantalla"; }
 for _ in $(seq 1 10); do [ -e "$SOCK" ] && break; sleep 1; done

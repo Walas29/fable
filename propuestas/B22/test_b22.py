@@ -4,6 +4,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import jarvis_red, aplicar_red
 REAL = Path.home() / ".openjarvis/jarvis_voz.py"
+def original():
+    """El jarvis_voz.py SIN B22: el real si aún no está instalado; si ya lo está, el del respaldo pre-B22 más reciente."""
+    t = REAL.read_text(encoding="utf-8")
+    if aplicar_red.MARCA not in t: return t
+    import tarfile
+    bak = sorted((Path.home() / ".claude/backups").glob("jarvis.*.pre-B22.tar.gz"))[-1]
+    with tarfile.open(bak) as tf: return tf.extractfile("jarvis_voz.py").read().decode("utf-8")
 
 class Red(unittest.TestCase):
     def setUp(self): jarvis_red._cache.update(t=-1e9, ok=True)
@@ -24,7 +31,7 @@ class HermesMudo(Exception):
     def __init__(self, s): self.segundos = s
 
 def responder_parcheado(red, hermes):
-    src = aplicar_red.transformar(REAL.read_text(encoding="utf-8"))
+    src = aplicar_red.transformar(original())
     fn = next(n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name == "responder")
     llamadas = {"hermes": 0, "local": [], "dicho": []}
     def ejecutar(*a, **k):
@@ -57,8 +64,11 @@ class Responder(unittest.TestCase):
     def test_mudo_con_internet_mantiene_b14(self):
         r, ll = responder_parcheado(lambda: True, "mudo")
         txt, origen = r("hola"); self.assertEqual(origen, "jarvis"); self.assertIn("5 minutos", txt); self.assertEqual(ll["local"], [])
+    def test_instalado_es_exactamente_lo_previsto(self):
+        if aplicar_red.MARCA in REAL.read_text(encoding="utf-8"):
+            self.assertEqual(REAL.read_text(encoding="utf-8"), aplicar_red.transformar(original()))
     def test_no_se_aplica_dos_veces(self):
-        t = aplicar_red.transformar(REAL.read_text(encoding="utf-8"))
+        t = aplicar_red.transformar(original())
         with self.assertRaises(ValueError): aplicar_red.transformar(t)
 
 if __name__ == "__main__": unittest.main(verbosity=1)

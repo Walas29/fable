@@ -65,8 +65,9 @@ def clasificar(nombre: str, args_txt: str):
         m = re.search(r"(?:path|file_path)=(\S+)", args_txt)
         ruta = os.path.expanduser(m.group(1)) if m else ""
         if ruta and not any(ruta.startswith(p) for p in PERMITIDAS): return "ALTO", "escribe fuera de las carpetas de trabajo"
+    sin_ecos = re.sub(r"""\becho\s+("[^"]*"|'[^']*')""", "echo", args_txt)   # el texto de un echo no es una orden
     for rx, motivo in ALTO:
-        if rx.search(args_txt): return "ALTO", motivo
+        if rx.search(sin_ecos): return "ALTO", motivo
     if nombre in HERR_MEDIO: return "MEDIO", HERR_MEDIO[nombre]
     return "normal", ""
 

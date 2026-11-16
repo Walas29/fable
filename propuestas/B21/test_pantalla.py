@@ -14,18 +14,25 @@ class Pantalla(unittest.TestCase):
             '*"is-active"*) exit 1;; *MainPID*) echo 1;; *"restart hermes-gateway"*) if [ -f "$U/hermes-gateway.service.d/zz-pantalla-propia.conf" ]; then printf "DISPLAY=$DISP_CON\\n" > "$ENVF"; else printf "DISPLAY=:0\\n" > "$ENVF"; fi;; esac\n')
         (s / "curl").write_text('#!/bin/sh\nif [ -f "$U/hermes-gateway.service.d/zz-pantalla-propia.conf" ]; then echo "$SALUD_CON"; else echo 200; fi\n')
         (s / "sleep").write_text('#!/bin/sh\nexit 0\n')
+        (s / "aceptar").write_text('#!/bin/sh\necho "aceptar $*" >> "$STUBLOG"\nexit ${ACEPTAR_RC:-0}\n')
         for f in s.iterdir(): f.chmod(0o755)
     def tearDown(self): self.t.cleanup()
     def sh(self, *a, entrada="SI\n", **env):
         e = dict(os.environ, HOME=str(self.h), PATH=f"{self.h/'stub'}:/usr/bin:/bin", STUBLOG=str(self.log), U=str(self.u), SOCK=str(self.sock),
                  ENVF=str(self.env), XEPHYR_ABRE="1", DISP_CON=":5", SALUD_CON="200", PANTALLA_UNIT_DIR=str(self.u),
-                 PANTALLA_SOCK=str(self.sock), PANTALLA_SALUD_URL="http://x", PANTALLA_ENVIRON_FILE=str(self.env))
+                 PANTALLA_SOCK=str(self.sock), PANTALLA_SALUD_URL="http://x", PANTALLA_ENVIRON_FILE=str(self.env), PANTALLA_ACEPTAR=str(self.h / "stub/aceptar"))
         e.update(env); return subprocess.run(["bash", str(SCRIPT), *a], input=entrada, capture_output=True, text=True, env=e)
     def drop(self): return (self.u / "hermes-gateway.service.d/zz-pantalla-propia.conf").exists()
     def test_propia_y_vuelta(self):
         r = self.sh("propia"); self.assertEqual(r.returncode, 0, r.stdout + r.stderr); self.assertIn("TERMINADO", r.stdout); self.assertTrue(self.drop())
         self.assertTrue((self.u / "hermes-pantalla.service").exists()); self.assertIn("Ya estaba", self.sh("propia").stdout)
         r = self.sh("escritorio"); self.assertEqual(r.returncode, 0); self.assertFalse(self.drop()); self.assertIn("stop hermes-pantalla", self.log.read_text())
+    def test_acepta_en_el_vigilante_antes_de_crear(self):
+        self.sh("propia"); l = self.log.read_text().splitlines()
+        self.assertTrue(l[0].startswith("aceptar hermes-pantalla.service"), l[:2])
+    def test_vigilante_no_acepta_no_toca(self):
+        r = self.sh("propia", ACEPTAR_RC="2"); self.assertEqual(r.returncode, 3); self.assertFalse(self.drop())
+        self.assertFalse((self.u / "hermes-pantalla.service").exists())
     def test_solo_estado_no_cambia(self):
         r = self.sh(entrada=""); self.assertEqual(r.returncode, 0); self.assertIn("escritorio", r.stdout); self.assertFalse(self.log.exists())
     def test_cancelar(self):
