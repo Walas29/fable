@@ -131,15 +131,15 @@
       "schedule_display": "*/2 * * * *",
       "repeat": {
         "times": null,
-        "completed": 843
+        "completed": 845
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-10-30T16:22:26.019701-05:00",
-      "next_run_at": "2026-11-16T13:32:00-05:00",
-      "last_run_at": "2026-11-16T13:30:42.161835-05:00",
+      "next_run_at": "2026-11-16T13:38:00-05:00",
+      "last_run_at": "2026-11-16T13:34:42.216371-05:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -156,12 +156,17 @@
       "interpreter": "/home/walas/.hermes/tools/python-3.14.7+20260901-linux-x64/bin/python3",
       "fire_claim": null,
       "last_dispatch": {
-        "scheduled_at": "2026-11-16T13:30:00-05:00",
-        "dispatched_at": "2026-11-16T13:30:40.557737-05:00",
+        "scheduled_at": "2026-11-16T13:36:00-05:00",
+        "dispatched_at": "2026-11-16T13:36:40.551287-05:00",
         "lateness_seconds": 40.6,
         "kind": "on_time"
       },
-      "failure_deliver": "local"
+      "failure_deliver": "local",
+      "pending_slot": {
+        "scheduled_at": "2026-11-16T13:36:00-05:00",
+        "at": "2026-11-16T13:36:40.551287-05:00",
+        "by": "walas-Lenovo-IdeaPad-S145-14IIL:1618"
+      }
     },
     {
       "id": "d35fc1f2ca80",
@@ -428,5 +433,5 @@
       "fire_claim": null
     }
   ],
-  "updated_at": "2026-11-16T13:30:43.179826-05:00"
+  "updated_at": "2026-11-16T13:36:40.567642-05:00"
 }
