@@ -11,7 +11,7 @@ Estados: **identificada** → **probada** → **implementada** (o **revertida**)
 | 16 nov | Modo sin internet en Jarvis (B22) | implementada | 8/8 pruebas, Jarvis reabierto con el código nuevo; sin probar con el wifi apagado | `modo-sin-red.sh revertir <respaldo>` |
 | 16 nov | Vigilancia de seguridad cada hora | implementada | pasada real de las 10:00 avisó; falso positivo corregido | `git revert` en ~/fable |
 | 16 nov | Encierro del gateway (E1) | implementada | vigilante, reposo, navegador y chequeo de las 11:00 (OK, 0 hallazgos) funcionan encerrados | `encierro.sh quitar` |
-| 16 nov | Pantalla propia (E2) | probada | 11/11 pruebas, vigilante sin falsa alarma | — (pendiente de autorización) |
+| 16 nov | Pantalla propia (E2) | implementada | gateway en :5 y encerrado; cua-driver ve solo esa pantalla; vigilante 11:11 sin alarma | `pantalla.sh escritorio` |
 
 ## Revertidas
 - 16 nov 10:40 — primer intento de E1: vuelta atrás automática por un fallo de mi comprobación del cron (no del encierro). Corregido y reinstalado a las 10:42.
