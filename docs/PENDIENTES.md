@@ -19,6 +19,7 @@ Versión anterior (14 nov): `~/.claude/backups/PENDIENTES.md.20261116`.
 6. OpenRouter: saldo −0,18 USD. ¿Recargar? (afecta a los modelos gratis del respaldo).
 7. B12 reloj: `timedatectl set-local-rtc 0` (si el equipo no arranca también Windows).
 7b. **E6 — Visión de Hermes: INSTALADO 16 nov 12:33** (autorizado por Walter; probado en real). Lista blanca de producción sincronizada por Walter 12:37 (validador rc=0). Antes: Hoy Hermes no puede mirar imágenes ni capturas (vision_analyze/browser_vision desactivadas desde el 4 nov: no hay modelo de visión configurado). Modelo gratis verificado. Privacidad: las imágenes que mire van a Nvidia vía OpenRouter (con E2 su pantalla es la :5, no la de usted). Vuelta atrás: `bash ~/fable/vision.sh quitar`.
+7c. **B24 — Voz propia de Hermes (preparado, espera su sí)**: `bash ~/fable/voz-hermes.sh actualizar`. Hoy `text_to_speech` de Hermes falla con 403 (afecta a tareas como facebook-plan que generan audio; la voz de Jarvis NO se ve afectada). `hermes update` puede volver a la 7.2.7: repetir el script.
 8. cua-driver (computer_use) envía telemetría «sin contenido» por defecto. Para apagarla: `~/.hermes/tools/cua-driver-0.21.0-linux-x64/cua-driver telemetry disable`.
 
 ## C. Construcción pendiente (FABLE)

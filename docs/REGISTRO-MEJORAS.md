@@ -17,6 +17,7 @@ Estados: **identificada** → **probada** → **implementada** (o **revertida**)
 | 16 nov | B23: Jarvis devuelve el sonido por nombre de programa | implementada | causa raíz del Chrome mudo; 6/6 con pactl simulado (el original falla el caso real); Jarvis reabierto 12:19 | `python3 propuestas/B23/aplicar_audio.py quitar` + reabrir Jarvis (respaldo `~/.claude/backups/jarvis_voz.py.20261116-121851.pre-B23`) |
 | 16 nov | Vigilante del audio de Chrome (cada hora, en el chequeo) | implementada | 6/6 pruebas, 19/19 del chequeo; pactl conecta dentro del encierro E1 | quitar `chequear_audio` de la lista en chequeo.py (respaldo `~/.claude/backups/chequeo.py.*.pre-audio`) |
 | 16 nov | E6: visión de Hermes con modelo gratis (nemotron-3.5-super-vl:free) | implementada 12:33 (autorizada) | prueba real por la vía de Jarvis: Hermes usó vision_analyze y describió bien la imagen (43 s); encierro, pantalla :5 y vigilante intactos. lista blanca de producción sincronizada 12:37, validador rc=0 | `bash ~/fable/vision.sh quitar` |
+| 16 nov | B24: voz propia de Hermes (edge-tts 7.2.7 → 7.3.1) | probada (espera sí de Walter) | causa del 403: Microsoft cambió el token («1-» → «2-»); 7.3.1 da voz con el Python de Hermes; instalador probado en entorno temporal (actualizar/repetir/revertir; revertir reproduce el 403); sin internet, desde la caché de uv | `bash ~/fable/voz-hermes.sh revertir` |
 
 ## Revertidas
 - 16 nov 10:40 — primer intento de E1: vuelta atrás automática por un fallo de mi comprobación del cron (no del encierro). Corregido y reinstalado a las 10:42.
