@@ -2473,8 +2473,7 @@ tts:
     voice: "Kore"
 hooks:
   on_session_start:
-    - matcher: "config-validator"
-      command: "~/.hermes/skills/config-validator/validate.py"
+    - command: "~/.hermes/skills/config-validator/validate.py"
       timeout: 10
 hooks_auto_accept: false
 
