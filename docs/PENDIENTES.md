@@ -23,10 +23,15 @@ Versión anterior (14 nov): `~/.claude/backups/PENDIENTES.md.20261116`.
 8. cua-driver (computer_use) envía telemetría «sin contenido» por defecto. Para apagarla: `~/.hermes/tools/cua-driver-0.21.0-linux-x64/cua-driver telemetry disable`.
 
 ## C. Construcción pendiente (FABLE)
-- **E3 — Auditor a posteriori HECHO** (`fable/salud/auditor_posteriori.py`, solo lectura, 5/5 pruebas). Uso: `python3 ~/fable/fable/salud/auditor_posteriori.py`. Falta (requiere sí de Walter): ponerlo como tarea diaria `no_agent` en el cron de Hermes.
+- **E3 — Auditor a posteriori HECHO** (`fable/salud/auditor_posteriori.py`, solo lectura, 5/5 pruebas). Uso: `python3 ~/fable/fable/salud/auditor_posteriori.py`. CERRADO 16 nov 13:05: no hace falta tarea nueva; el chequeo horario `salud-fable` ya lo usa (chequear_seguridad, última hora) y avisa si hay riesgo ALTO. Corrida 13:00: OK, 0 hallazgos.
 - **E4 — Siete días de uso real** con el registro de bloqueos (empieza al instalar E1).
 - **E5 / J1 — Laboratorio con tareas DIFÍCILES** (varios archivos, investigación web), para ver si la calidad de DeepSeek y los gratis se separa. Pospuesto por Walter el 16 nov. Entorno ya preparado en `~/hermes-trabajo/.lab-j1-20261115-2313/A` (418 MB, sin claves).
-- Compresión de contexto (H3), `HERMES_STREAM_RETRIES`, B4 y B6 (preparados, sin aplicar).
+- **Revisadas y CERRADAS 16 nov 13:05:**
+  - H3 (compresión de contexto): NO se aplica. 0 desbordes de contexto en 48 h (Jarvis ~66–93 mil tokens, DeepSeek con ~99 % de caché). Reabrir solo si aparece un desborde.
+  - `HERMES_STREAM_RETRIES`: NO se aplica. Sin esperas largas en 48 h (DeepSeek máx. 11 s; corte B14 nunca disparado). Reabrir si Jarvis se queda esperando.
+  - B4 (clave del api_server duplicada en hermes.env y .env): NO se aplica (tocaría Jarvis, que funciona). Regla: si se rota API_SERVER_KEY (E0), cambiarla en LOS DOS archivos.
+  - B6 (mover el Jarvis viejo `~/jarvis_voz.py` del 1 nov a respaldos): opcional, lo ejecuta Walter (el clasificador no deja a Claude moverlo): `FABLE_B6_OK=1 bash ~/fable/propuestas/B6/b6.sh --aplicar`. Nada lo usa.
+- **Respaldo DeepSeek de los subagentes: VERIFICADO 16 nov 13:00** con el código real de Hermes: Lightning gratis → Ultra gratis → DeepSeek. El mecanismo de cambio es el mismo que funcionó en real en cron (07:53).
 
 ## D. Terminar Jarvis — estado por fase (16 nov 11:34; evidencia de registros y pruebas sin micrófono)
 1. **DeepSeek con internet — FUNCIONA.** 71 llamadas de Telegram en 24 h, mediana 3 s, máx. 11 s, caché ~99 %. Cadena de respaldo activada bien en cron (07:53).
