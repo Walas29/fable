@@ -10,7 +10,7 @@ Estados: **identificada** → **probada** → **implementada** (o **revertida**)
 | 16 nov | Subagentes gratis (E5) | implementada | hijo en Lightning gratis, ~20 s, resultado correcto | `subagentes.sh deepseek` |
 | 16 nov | Modo sin internet en Jarvis (B22) | implementada | 8/8 pruebas, Jarvis reabierto con el código nuevo; sin probar con el wifi apagado | `modo-sin-red.sh revertir <respaldo>` |
 | 16 nov | Vigilancia de seguridad cada hora | implementada | pasada real de las 10:00 avisó; falso positivo corregido | `git revert` en ~/fable |
-| 16 nov | Encierro del gateway (E1) | implementada | vigilante, reposo y navegador funcionan encerrados | `encierro.sh quitar` |
+| 16 nov | Encierro del gateway (E1) | implementada | vigilante, reposo, navegador y chequeo de las 11:00 (OK, 0 hallazgos) funcionan encerrados | `encierro.sh quitar` |
 | 16 nov | Pantalla propia (E2) | probada | 11/11 pruebas, vigilante sin falsa alarma | — (pendiente de autorización) |
 
 ## Revertidas
