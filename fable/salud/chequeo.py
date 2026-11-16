@@ -487,13 +487,35 @@ def chequear_parches(inf: Informe, revisar_parches=None) -> None:
     inf.secciones.append("## Correcciones instaladas\n- " + ("todas puestas" if not falta else f"faltan {len(falta)}"))
 
 
+def chequear_respaldo(inf: Informe, base: Path | None = None, log: Path | None = None, ahora: float | None = None) -> None:
+    """Auditoría 16 nov (paso 3): el respaldo diario al disco D sigue haciéndose. Avisa si el último tiene más de 48 h
+    o si la última línea del registro es un PROBLEMA. Solo lectura."""
+    import time as _t
+    base = base or SUPERHERMES / "respaldos/fable"
+    log = log or AQUI.parent.parent / "respaldos/respaldo-diario.log"
+    ahora = ahora or _t.time()
+    dirs = sorted(p for p in base.glob("20??-??-??_????") if p.is_dir()) if base.is_dir() else []
+    if not dirs:
+        inf.aviso(f"No encuentro respaldos de FABLE en {base} (¿disco D desmontado?)"); return
+    horas = (ahora - dirs[-1].stat().st_mtime) / 3600
+    if horas > 48:
+        inf.aviso(f"El último respaldo de FABLE en el disco D tiene {horas / 24:.0f} días ({dirs[-1].name}). Revisar: ~/fable/respaldos/respaldo-diario.log")
+    try:
+        ult = log.read_text(encoding="utf-8").strip().splitlines()[-1]
+    except (OSError, IndexError):
+        ult = ""
+    if "PROBLEMA" in ult:
+        inf.aviso(f"El respaldo diario falló: {ult[20:160]}")
+    inf.secciones.append(f"## Respaldo\n- último en D: {dirs[-1].name} (hace {horas:.0f} h)")
+
+
 # ------------------------------------------------------------------ principal
 def chequear() -> Informe:
     """Corre todos los chequeos (solo lectura) y devuelve el informe. Reutilizable (B7)."""
     inf = Informe()
     for f in (chequear_hardware, chequear_discos, chequear_servicios, chequear_procesos,
               chequear_puertos, chequear_permisos, chequear_cron, chequear_dependencias,
-              chequear_modelos, chequear_motor, chequear_seguridad, chequear_audio, chequear_parches):
+              chequear_modelos, chequear_motor, chequear_seguridad, chequear_audio, chequear_parches, chequear_respaldo):
         try:
             f(inf)
         except Exception as e:  # noqa: BLE001
