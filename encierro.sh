@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# encierro.sh — E1/B21-ligero: encierra el gateway de Hermes ENTERO con el sandbox de systemd.  (FABLE, 16 nov 2026)  LO EJECUTA WALTER.
+#   bash ~/fable/encierro.sh           lo instala (pide SI)
+#   bash ~/fable/encierro.sh quitar    lo quita (pide SI)
+# Qué cambia: un archivo nuevo ~/.config/systemd/user/hermes-gateway.service.d/b21-encierro.conf (copia de
+# propuestas/B21/gateway-encierro.conf). NO toca config.yaml, .env ni la caja B20.
+# Efecto: casa en solo lectura salvo las carpetas de trabajo de Hermes; config.yaml, SOUL.md y scripts de vigilancia en solo lectura;
+# credenciales de Claude, SSH, navegadores personales, llaveros y telegram.env invisibles. Lo heredan computer_use, navegador,
+# skills, MCP y los workers de cron (systemd-run --scope).
+# Antes de instalar repite la prueba en un proceso temporal; si el gateway no vuelve, quita el archivo, reinicia y sale con PROBLEMA.
+set -uo pipefail
+AQUI="$HOME/fable/propuestas/B21"; SRC="${ENCIERRO_SRC:-$AQUI/gateway-encierro.conf}"
+DIR="${ENCIERRO_DROPIN_DIR:-$HOME/.config/systemd/user/hermes-gateway.service.d}"; DROP="$DIR/b21-encierro.conf"
+SALUD="${ENCIERRO_SALUD_URL:-http://127.0.0.1:8642/health}"; ACC=instalar; [ "${1:-}" = quitar ] && ACC=quitar
+problema() { echo "PROBLEMA: $*"; exit "${CODIGO:-5}"; }
+salud() { for _ in $(seq 1 30); do sleep 2; [ "$(curl -s -m 3 -o /dev/null -w '%{http_code}' "$SALUD")" = 200 ] && return 0; done; return 1; }
+reiniciar() { systemctl --user daemon-reload && systemctl --user restart hermes-gateway && salud; }
+pid_gw() { systemctl --user show hermes-gateway -p MainPID --value; }
+
+echo "Encierro E1: $([ -f "$DROP" ] && echo puesto || echo ausente) · acción: $ACC"
+if [ "$ACC" = instalar ] && [ -f "$DROP" ]; then echo "Ya estaba puesto. Nada cambió."; exit 0; fi
+if [ "$ACC" = quitar ] && [ ! -f "$DROP" ]; then echo "Ya estaba quitado. Nada cambió."; exit 0; fi
+
+if [ "$ACC" = instalar ]; then
+  [ "$HOME" = "${ENCIERRO_CASA:-/home/walas}" ] || { CODIGO=3 problema "el encierro tiene rutas de /home/walas y HOME es $HOME. Nada cambió."; }
+  [ -f "$SRC" ] || { CODIGO=3 problema "falta $SRC. Nada cambió."; }
+  [ -f "$DIR/b20-caja.conf" ] || echo "Aviso: la caja B20 no está puesta; el encierro funciona igual, pero conviene tener las dos."
+  echo "Prueba previa en un proceso temporal (unos 20 s)…"
+  if ! out="$(bash "${ENCIERRO_PRUEBA:-$AQUI/prueba_encierro.sh}" 2>&1)"; then echo "$out" | grep -E '^FALLA'; CODIGO=3 problema "la prueba previa falló. Nada cambió."; fi
+  echo "Prueba previa: $(echo "$out" | grep -c '^ok') comprobaciones bien (credenciales ocultas, casa en solo lectura, caja B20, cron y navegador funcionan)."
+fi
+a="$(grep -o '"active_agents":[0-9]*' "$HOME/.hermes/gateway_state.json" 2>/dev/null | cut -d: -f2)"
+[ "${a:-1}" = 0 ] || { CODIGO=3 problema "Hermes está trabajando (${a:-?} agente/s). Intente luego. Nada cambió."; }
+read -r -p "Escriba SI para continuar (reinicia el gateway; Jarvis queda unos segundos sin Hermes): " r; [ "$r" = "SI" ] || { echo "Cancelado. Nada cambió."; exit 0; }
+
+if [ "$ACC" = quitar ]; then
+  mv "$DROP" "$DROP.retirado.$(date +%Y%m%d-%H%M%S)" || { CODIGO=4 problema "no pude retirar $DROP."; }
+  reiniciar || { CODIGO=6 problema "quité el encierro pero el gateway no vuelve. Revise: systemctl --user status hermes-gateway"; }
+  echo "TERMINADO: encierro quitado; el gateway vuelve a ver la casa como antes."; exit 0
+fi
+
+mkdir -p "$DIR" && tmp="$DROP.tmp.$$" && cp "$SRC" "$tmp" && mv "$tmp" "$DROP" && cmp -s "$SRC" "$DROP" || { rm -f "${tmp:-}"; CODIGO=4 problema "no pude escribir $DROP."; }
+deshacer() { mv "$DROP" "$DROP.fallido.$(date +%Y%m%d-%H%M%S)"; if reiniciar; then CODIGO=5 problema "$1; quité el encierro y el gateway funciona como antes."; else CODIGO=6 problema "$1; quité el encierro pero el gateway no vuelve. Revise: systemctl --user status hermes-gateway"; fi; }
+inicio=$(date +%s)
+reiniciar || deshacer "el gateway no arrancó con el encierro"
+p="$(pid_gw)"
+grep -q "NoNewPrivs:	1" "${ENCIERRO_STATUS_FILE:-/proc/$p/status}" 2>/dev/null || deshacer "el gateway arrancó sin el encierro (no_new_privs inactivo)"
+awk '$5=="/home/walas"{print $6}' "${ENCIERRO_MOUNTINFO_FILE:-/proc/$p/mountinfo}" 2>/dev/null | grep -q '^ro' \
+  || deshacer "el gateway arrancó sin la casa en solo lectura"
+sleep 5; [ "$(stat -c %Y "$HOME/.hermes/gateway_state.json" 2>/dev/null || echo 0)" -ge "$inicio" ] || deshacer "el gateway no pudo escribir su estado en ~/.hermes"
+pgrep -f 'cron.scheduler' >/dev/null || deshacer "el programador de cron no arrancó"
+echo "Gateway arriba (/health 200), encerrado (no_new_privs, casa en solo lectura), escribe su estado y el cron corre."
+echo "TERMINADO. Comprueba tú mismo: grep NoNewPrivs /proc/\$(systemctl --user show hermes-gateway -p MainPID --value)/status  → debe decir 1."
+echo "Y pídele a Jarvis algo normal (por ejemplo «abre el navegador en wikipedia.org y dime el título»): debe funcionar igual que antes."
+echo "Si algo legítimo falla por «solo lectura», avísame qué carpeta era. Vuelta atrás: bash ~/fable/encierro.sh quitar"

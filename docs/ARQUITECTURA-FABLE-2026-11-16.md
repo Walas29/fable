@@ -91,3 +91,11 @@ B21 solo añadiría protección contra que Hermes mate procesos de Walter. Revis
 **GO CONDICIONADO.** La arquitectura de cuatro capas es coherente, gratuita y se apoya en mecanismos del propio Linux, no en que el modelo obedezca.
 Condiciones: (1) E0 hecho por Walter; (2) E1 y E2 instalados con su vuelta atrás y probados en vivo; (3) siete días sin fallas antes de ampliar la autonomía.
 Hasta cumplir (2), **computer_use sobre la pantalla real sigue siendo la puerta abierta**: no considerar seguro el sistema.
+
+## 11. E1 preparado (16 nov)
+- **Corrección propia [H]:** dije que los trabajos de cron eran hijos del gateway. Corren en otro grupo de procesos (`hermes-worker-cron-*.scope`), creado con `systemd-run --user --scope` (`tools/process_registry.py`). Con `--scope` el comando lo ejecuta el propio hijo del gateway, así que **hereda el encierro** igual: comprobado en la prueba.
+- **Hallazgo [H]:** el navegador de Hermes (browser_harness) escribe fuera de `~/.hermes`: `~/.config/browser-harness` y `~/.config/google-chrome-for-testing`. Se añadieron como escribibles, junto con `XDG_RUNTIME_DIR`.
+- `propuestas/B21/prueba_encierro.sh`: 27/27 en proceso temporal. Cubre credenciales ocultas, solo lectura y escrituras necesarias. También comprueba que la caja B20 funciona anidada, que el worker `--scope` hereda el encierro y que el Chromium de Hermes abre una página (`sonda_chromium.sh`, por DevTools).
+- `encierro.sh` con prueba previa, SI, reinicio y comprobaciones tras el arranque: /health, no_new_privs, casa en solo lectura, estado escrito y cron vivo. Si algo falla, vuelve atrás solo. `test_encierro.py` 11/11 (simulado).
+- **Efectos conocidos [I]:** los comandos `/model` y `/sethome` del gateway ya no pueden guardar `config.yaml`. Es lo buscado: la configuración la cambia Walter con instaladores. Si Walter cambia `config.yaml` con el gateway encendido, Hermes ve el archivo nuevo solo tras reiniciar (el encierro fija el archivo abierto). Los instaladores de FABLE ya reinician.
+- **No probado:** el gateway real arrancando encerrado (lo prueba el instalador, con vuelta atrás) ni computer_use encerrado.
