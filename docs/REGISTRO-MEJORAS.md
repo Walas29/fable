@@ -12,6 +12,7 @@ Estados: **identificada** → **probada** → **implementada** (o **revertida**)
 | 16 nov | Vigilancia de seguridad cada hora | implementada | pasada real de las 10:00 avisó; falso positivo corregido | `git revert` en ~/fable |
 | 16 nov | Encierro del gateway (E1) | implementada | vigilante, reposo, navegador y chequeo de las 11:00 (OK, 0 hallazgos) funcionan encerrados | `encierro.sh quitar` |
 | 16 nov | Pantalla propia (E2) | implementada | gateway en :5 y encerrado; cua-driver ve solo esa pantalla; vigilante 11:11 sin alarma | `pantalla.sh escritorio` |
+| 16 nov | Revisión fase 2 de Jarvis (7 frentes) | probada | voz sin red, modelo local, integración y cron OK; muertes -15 = diseño de presencia; nada que cambiar | — |
 
 ## Revertidas
 - 16 nov 10:40 — primer intento de E1: vuelta atrás automática por un fallo de mi comprobación del cron (no del encierro). Corregido y reinstalado a las 10:42.

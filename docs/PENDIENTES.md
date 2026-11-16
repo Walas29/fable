@@ -25,3 +25,13 @@ Versión anterior (14 nov): `~/.claude/backups/PENDIENTES.md.20261116`.
 - **E4 — Siete días de uso real** con el registro de bloqueos (empieza al instalar E1).
 - **E5 / J1 — Laboratorio con tareas DIFÍCILES** (varios archivos, investigación web), para ver si la calidad de DeepSeek y los gratis se separa. Pospuesto por Walter el 16 nov. Entorno ya preparado en `~/hermes-trabajo/.lab-j1-20261115-2313/A` (418 MB, sin claves).
 - Compresión de contexto (H3), `HERMES_STREAM_RETRIES`, B4 y B6 (preparados, sin aplicar).
+
+## D. Terminar Jarvis — estado por fase (16 nov 11:34; evidencia de registros y pruebas sin micrófono)
+1. **DeepSeek con internet — FUNCIONA.** 71 llamadas de Telegram en 24 h, mediana 3 s, máx. 11 s, caché ~99 %. Cadena de respaldo activada bien en cron (07:53).
+2. **Voz — FUNCIONA sin red (probado en copia, sin micrófono).** Edge falla → Kokoro habla (11,5 s la 1.ª vez) → Whisper small lo entiende casi literal (6,6 s), todo sin internet. Edge en línea OK (1,3 s). Falta: prueba con el micrófono real (Walter).
+3. **Subagentes — FUNCIONA** con Lightning gratis (5 llamadas, mediana 2,5 s). DeepSeek como respaldo de los hijos: configurado, nunca se activó (Lightning y Ultra no fallaron).
+4. **Integración — FUNCIONA.** Cron → buzón `~/.openjarvis/avisos` → Jarvis lo entrega (último 11:00). Jarvis → Hermes por /v1/runs; Hermes encerrado (E1) en su pantalla :5 (E2).
+5. **Automatización — FUNCIONA.** 8 tareas en `ok`. Las 6 muertes con señal 15 de `sesion-reposo` (13–16 nov) NO son falla: `hermes-presencia` congela la sesión cuando Walter usa el equipo y la detiene tras 5 min para liberar RAM (`~/.hermes/logs/presencia.log`). Diseñado así; la siguiente pasada vuelve a `ok`.
+6. **Errores y recuperación — FUNCIONA en pruebas.** Modelo local por la misma vía de Jarvis: responde bien (36 s en CPU). Corte B14 a los 5 min y B22: pruebas 8/8; nunca se dispararon en real.
+7. **Jarvis completo — falta solo lo que necesita a Walter**: hablarle por micrófono una vez (ver informe del 16 nov).
+Mejoras menores identificadas (sin empezar): `tts_tool` de Hermes recibe 403 de Edge (no afecta la voz de Jarvis); herramientas de visión de Hermes no disponibles desde el 4 nov.
