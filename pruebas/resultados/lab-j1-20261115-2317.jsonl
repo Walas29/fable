@@ -1,0 +1,11 @@
+{"modo":"A","tarea":"programacion","seg":58,"verificacion":{"ok": true, "detalle": "errores en [], 6 pruebas"}}
+{"modo":"A","tarea":"depuracion","seg":69,"verificacion":{"ok": true, "detalle": "pruebas intactas=True"}}
+{"modo":"A","tarea":"analisis","seg":227,"verificacion":{"ok": true, "detalle": "obtenido {'2026-09': 120.99, '2026-10': 63.75, '2026-11': 199.98}"}}
+{"modo":"A","tarea":"documentacion","seg":260,"verificacion":{"ok": true, "detalle": "8 viñetas"}}
+{"modo":"A","metricas":{"modelos": {"deepseek-flash": {"llamadas": 30, "in": 586092, "out": 13233, "cache": 543744, "seg": 102.60000000000002}, "nvidia/nemotron-3.5-lightning:free": {"llamadas": 85, "in": 1667868, "out": 64718, "cache": 1478400, "seg": 449.7}}, "delegaciones": 7}}
+{"modo":"B","tarea":"programacion","seg":32,"verificacion":{"ok": true, "detalle": "errores en [], 8 pruebas"}}
+{"modo":"B","tarea":"depuracion","seg":29,"verificacion":{"ok": true, "detalle": "pruebas intactas=True"}}
+{"modo":"B","tarea":"analisis","seg":25,"verificacion":{"ok": true, "detalle": "obtenido {'2026-09': 120.99, '2026-10': 63.75, '2026-11': 199.98}"}}
+{"modo":"B","tarea":"documentacion","seg":36,"verificacion":{"ok": true, "detalle": "8 viñetas"}}
+{"modo":"B","metricas":{"modelos": {"deepseek-flash": {"llamadas": 36, "in": 468509, "out": 12099, "cache": 394112, "seg": 93.10000000000001}}, "delegaciones": 4}}
+{"saldo_antes":3.77,"saldo_despues":"3.76"}

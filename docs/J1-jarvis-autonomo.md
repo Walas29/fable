@@ -58,3 +58,22 @@ Gobierno: FABLE = reglas, validador, salud, auditor, instaladores con vuelta atr
    corre las pruebas de `~/fable`, mide y escribe propuestas en `hermes-trabajo/propuestas/`. Los cambios a producción siguen siendo scripts que Walter aprueba con SI.
 4. **Banco creciente**: cada fallo real de Jarvis se convierte en una tarea verificable nueva en `tareas.py`. Así la elección de modelo y las mejoras salen de evidencia propia.
 5. **Revisión mensual de proveedores** con el banco (los gratis cambian sin aviso).
+
+## 6. Resultado del laboratorio (15 nov 2026, 23:17–23:35; corrió Walter)
+| | Modo A: DeepSeek dirige, hijos gratis (Lightning) | Modo B: todo DeepSeek |
+|---|---|---|
+| Tareas verificadas | **4/4** | **4/4** |
+| Tiempo total | 614 s (58 / 69 / 227 / 260) | **122 s** (32 / 29 / 25 / 36) |
+| Delegaciones | 7 | 4 |
+| DeepSeek | 30 llamadas · 586 k entrada (93 % caché) · 13 k salida | 36 llamadas · 469 k entrada (84 % caché) · 12 k salida |
+| Modelos gratis | 85 llamadas · 1,67 M tokens (74 % del total) | — |
+| Costo DeepSeek estimado por tokens | 0,016–0,032 USD | 0,019–0,039 USD |
+| Costo real por saldo (los dos modos juntos) | 0,01 USD (3,77 → 3,76; el saldo solo muestra centésimas) | |
+**[H]** Las cifras salen de `pruebas/resultados/lab-j1-20261115-2317.jsonl` y del registro del Hermes de laboratorio; las claves se borraron al terminar.
+
+**Lectura:**
+- La calidad empata (4/4), pero las tareas fueron fáciles: no separan a los modelos **[H]**.
+- Con hijos gratis el ahorro es pequeño (~15–20 %) porque DeepSeek con caché ya es muy barato y el director gasta lo mismo o más revisando **[H]**; en cambio tarda **5 veces más** **[H]**.
+- Mi umbral exigía «A ≤ 2 × B en tiempo»: **A no lo cumple** → no pasar los hijos a gratis para Jarvis.
+- **Producción ya está en el modo B** **[C]**: `delegation.model` está vacío, así que los subagentes de Jarvis heredan DeepSeek. No hay que cambiar nada.
+**[R]** Hijos gratis solo para trabajo nocturno o en lote, donde el tiempo no importa (la sesión de reposo ya usa modelos gratis). Siguiente medida útil: tareas más difíciles (varios archivos, investigación web) para ver si la calidad se separa.

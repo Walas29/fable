@@ -1,0 +1,11 @@
+{"modo":"A","tarea":"programacion","seg":38,"verificacion":{"ok": false, "detalle": "faltan archivos"}}
+{"modo":"A","tarea":"depuracion","seg":2,"verificacion":{"ok": false, "detalle": "pruebas intactas=True"}}
+{"modo":"A","tarea":"analisis","seg":1,"verificacion":{"ok": false, "detalle": "FileNotFoundError: [Errno 2] No such file or directory: '/home/walas/hermes-trabajo/.lab-j1-20261115-2313/A/trabajo/por_mes.json'"}}
+{"modo":"A","tarea":"documentacion","seg":1,"verificacion":{"ok": false, "detalle": "FileNotFoundError: [Errno 2] No such file or directory: '/home/walas/hermes-trabajo/.lab-j1-20261115-2313/A/trabajo/resumen.md'"}}
+{"modo":"A","metricas":{"modelos": {}, "delegaciones": 0}}
+{"modo":"B","tarea":"programacion","seg":26,"verificacion":{"ok": false, "detalle": "faltan archivos"}}
+{"modo":"B","tarea":"depuracion","seg":1,"verificacion":{"ok": false, "detalle": "pruebas intactas=True"}}
+{"modo":"B","tarea":"analisis","seg":0,"verificacion":{"ok": false, "detalle": "FileNotFoundError: [Errno 2] No such file or directory: '/home/walas/hermes-trabajo/.lab-j1-20261115-2313/B/trabajo/por_mes.json'"}}
+{"modo":"B","tarea":"documentacion","seg":1,"verificacion":{"ok": false, "detalle": "FileNotFoundError: [Errno 2] No such file or directory: '/home/walas/hermes-trabajo/.lab-j1-20261115-2313/B/trabajo/resumen.md'"}}
+{"modo":"B","metricas":{"modelos": {}, "delegaciones": 0}}
+{"saldo_antes":3.77,"saldo_despues":"3.77"}
