@@ -10,6 +10,7 @@ Versión anterior (14 nov): `~/.claude/backups/PENDIENTES.md.20261116`.
 4. Si el encierro está puesto: buscar en el registro del gateway «Read-only file system» / «solo lectura» y proponer qué carpeta abrir.
 
 ## B. Pasos de Walter (orden recomendado)
+0. **B22 — Modo sin internet (indispensable)**: `bash ~/fable/modo-sin-red.sh` y reabrir Jarvis. Causa del fallo del 16 nov: sin red Jarvis seguía enviando a Hermes (solo tiene modelos en la nube) y B14 no deja pasar al modelo local. Probado: 7/7, compila con el Python de Jarvis, ida y vuelta idéntica en copia. Pospuestos por Walter (16 nov): E1, E2, E0 y claves.
 1. **E1 — Encierro del gateway**: `bash ~/fable/encierro.sh` (probado: 27/27 en proceso temporal, 11/11 pruebas del instalador). Vuelta atrás: `bash ~/fable/encierro.sh quitar`.
 2. **E2 — Pantalla propia**: `bash ~/fable/pantalla.sh propia` (probado: computer_use y navegador de Hermes trabajan dentro de la ventana y no ven el escritorio; 9/9 pruebas del instalador). Vuelta atrás: `bash ~/fable/pantalla.sh escritorio`.
 3. **E5 — Subagentes económicos: INSTALADO 16 nov 09:29 y probado en vivo** (hijo en Lightning gratis, ~20 s, resultado correcto). El director de Jarvis sigue en DeepSeek; los hijos van a Lightning gratis → Ultra gratis → DeepSeek de respaldo. Probado en copia (ida y vuelta idéntica, Hermes la carga), 5/5 pruebas. Vuelta atrás: `bash ~/fable/subagentes.sh deepseek`.
@@ -23,5 +24,4 @@ Versión anterior (14 nov): `~/.claude/backups/PENDIENTES.md.20261116`.
 - **E3 — Auditor a posteriori HECHO** (`fable/salud/auditor_posteriori.py`, solo lectura, 5/5 pruebas). Uso: `python3 ~/fable/fable/salud/auditor_posteriori.py`. Falta (requiere sí de Walter): ponerlo como tarea diaria `no_agent` en el cron de Hermes.
 - **E4 — Siete días de uso real** con el registro de bloqueos (empieza al instalar E1).
 - **E5 / J1 — Laboratorio con tareas DIFÍCILES** (varios archivos, investigación web), para ver si la calidad de DeepSeek y los gratis se separa. Pospuesto por Walter el 16 nov. Entorno ya preparado en `~/hermes-trabajo/.lab-j1-20261115-2313/A` (418 MB, sin claves).
-- Punto 4: prueba sin internet completa (wifi apagado todo el turno, ver que responde Ollama).
 - Compresión de contexto (H3), `HERMES_STREAM_RETRIES`, B4 y B6 (preparados, sin aplicar).
