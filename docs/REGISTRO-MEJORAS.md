@@ -1,0 +1,21 @@
+# Registro de mejoras de FABLE
+
+Metodología permanente (directriz de Walter, 16 nov 2026): CONSERVAR → INVESTIGAR → MEJORAR → PROBAR → IMPLEMENTAR → VERIFICAR.
+Sin permiso: lo rutinario, probado, reversible y con respaldo. Con permiso: lo irreversible, borrar datos o respaldos, claves,
+bajar la seguridad, gastos, acciones externas, cambios grandes en el equipo.
+Estados: **identificada** → **probada** → **implementada** (o **revertida**).
+
+| Fecha | Mejora | Estado | Resultado / evidencia | Reversión |
+|---|---|---|---|---|
+| 16 nov | Subagentes gratis (E5) | implementada | hijo en Lightning gratis, ~20 s, resultado correcto | `subagentes.sh deepseek` |
+| 16 nov | Modo sin internet en Jarvis (B22) | implementada | 8/8 pruebas, Jarvis reabierto con el código nuevo; sin probar con el wifi apagado | `modo-sin-red.sh revertir <respaldo>` |
+| 16 nov | Vigilancia de seguridad cada hora | implementada | pasada real de las 10:00 avisó; falso positivo corregido | `git revert` en ~/fable |
+| 16 nov | Encierro del gateway (E1) | implementada | vigilante, reposo y navegador funcionan encerrados | `encierro.sh quitar` |
+| 16 nov | Pantalla propia (E2) | probada | 11/11 pruebas, vigilante sin falsa alarma | — (pendiente de autorización) |
+
+## Revertidas
+- 16 nov 10:40 — primer intento de E1: vuelta atrás automática por un fallo de mi comprobación del cron (no del encierro). Corregido y reinstalado a las 10:42.
+
+## Próximas oportunidades (identificadas, sin empezar)
+- Apagar la telemetría de cua-driver (privacidad; un comando, reversible).
+- El vigilante de Hermes está en solo lectura dentro del encierro: revisar si conviene vigilar también los drop-ins (hoy solo vigila servicios nuevos).
