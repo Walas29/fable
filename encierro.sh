@@ -57,10 +57,17 @@ grep -q "NoNewPrivs:	1" "${ENCIERRO_STATUS_FILE:-/proc/$p/status}" 2>/dev/null |
 awk '$5=="/home/walas"{print $6}' "${ENCIERRO_MOUNTINFO_FILE:-/proc/$p/mountinfo}" 2>/dev/null | grep -q '^ro' \
   || deshacer "el gateway arrancó sin la casa en solo lectura"
 sleep 5; [ "$(stat -c %Y "$HOME/.hermes/gateway_state.json" 2>/dev/null || echo 0)" -ge "$inicio" ] || deshacer "el gateway no pudo escribir su estado en ~/.hermes"
-pgrep -f 'cron.scheduler' >/dev/null || deshacer "el programador de cron no arrancó"
+# Prueba real del cron: alguna tarea (sesion-reposo corre cada 2 min) debe ejecutarse con el encierro puesto. Hasta 4 min.
+cron_corre() { /usr/bin/python3 -I -c "import json,sys,datetime as d
+j=json.load(open(sys.argv[1])); j=j.get('jobs',j) if isinstance(j,dict) else j
+t=[d.datetime.fromisoformat(x['last_run_at']).timestamp() for x in j if x.get('last_run_at')]
+sys.exit(0 if t and max(t)>=float(sys.argv[2]) else 1)" "${ENCIERRO_JOBS:-$HOME/.hermes/cron/jobs.json}" "$inicio"; }
+echo "Espero a que corra una tarea programada con el encierro puesto (hasta 4 min)…"
+ok_cron=1; for _ in $(seq 1 48); do cron_corre && { ok_cron=0; break; }; sleep 5; done
+[ $ok_cron = 0 ] || deshacer "ninguna tarea programada corrió en 4 minutos con el encierro"
 [ "$(/usr/bin/python3 -I "$PARCHE_AUD" estado "$AUD")" = puesto ] || deshacer "el vigilante no quedó preparado para el encierro"
 echo "Respaldo del vigilante: $bak"
-echo "Gateway arriba (/health 200), encerrado (no_new_privs, casa en solo lectura), escribe su estado y el cron corre."
+echo "Gateway arriba (/health 200), encerrado (no_new_privs, casa en solo lectura), escribe su estado y una tarea programada ya corrió encerrada."
 echo "TERMINADO. Comprueba tú mismo: grep NoNewPrivs /proc/\$(systemctl --user show hermes-gateway -p MainPID --value)/status  → debe decir 1."
 echo "Y pídele a Jarvis algo normal (por ejemplo «abre el navegador en wikipedia.org y dime el título»): debe funcionar igual que antes."
 echo "Si algo legítimo falla por «solo lectura», avísame qué carpeta era. Vuelta atrás: bash ~/fable/encierro.sh quitar"
