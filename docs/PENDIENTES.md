@@ -18,6 +18,7 @@ Versión anterior (14 nov): `~/.claude/backups/PENDIENTES.md.20261116`.
 5. DeepSeek: identificar qué clave gastó 13,21 USD en 30 días (panel Usage).
 6. OpenRouter: saldo −0,18 USD. ¿Recargar? (afecta a los modelos gratis del respaldo).
 7. B12 reloj: `timedatectl set-local-rtc 0` (si el equipo no arranca también Windows).
+7b. **E6 — Visión de Hermes (preparado, espera su sí)**: `bash ~/fable/vision.sh activar`. Hoy Hermes no puede mirar imágenes ni capturas (vision_analyze/browser_vision desactivadas desde el 4 nov: no hay modelo de visión configurado). Modelo gratis verificado. Privacidad: las imágenes que mire van a Nvidia vía OpenRouter (con E2 su pantalla es la :5, no la de usted). Vuelta atrás: `bash ~/fable/vision.sh quitar`.
 8. cua-driver (computer_use) envía telemetría «sin contenido» por defecto. Para apagarla: `~/.hermes/tools/cua-driver-0.21.0-linux-x64/cua-driver telemetry disable`.
 
 ## C. Construcción pendiente (FABLE)
