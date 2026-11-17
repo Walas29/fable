@@ -22,6 +22,13 @@ for f in "$H"/.hermes/.env "$H"/.hermes/.env.* "$H"/.hermes/auth.json "$H"/.herm
          "$H"/.openjarvis/.env "$H"/.git-credentials "$H"/.netrc; do tapar_archivo "$f"; done
 for d in "$H/.hermes/vault" "$H/.hermes/mcp-tokens" "$H/.hermes/browser-profile" "$H/.ssh" "$H/.gnupg" "$H/.claude" "$H/.config/google-chrome" \
          "$H/.config/chromium" "$H/.mozilla" "$H/.local/share/keyrings" "$H/.password-store"; do tapar_carpeta "$d"; done
+
+for d in "$H/hermes-trabajo" "$H/Escritorio" "$H/Descargas" "$H/Documentos" "$H/.cache" "$H/fable" /mnt/Datos/SuperHermes /tmp /var/tmp; do escribible "$d"; done
+
+
+
+
+
 # shellcheck disable=SC2086
 exec "$BW" --ro-bind / / --dev /dev --proc /proc $ARGS \
   --tmpfs /run/user --tmpfs /tmp/.X11-unix --tmpfs /tmp/.ICE-unix \

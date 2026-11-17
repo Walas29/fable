@@ -23,15 +23,15 @@
       "schedule_display": "0 8 * * *",
       "repeat": {
         "times": null,
-        "completed": 20
+        "completed": 21
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-10-30T15:40:45.691844-05:00",
-      "next_run_at": "2026-11-17T08:00:00-05:00",
-      "last_run_at": "2026-11-16T08:00:45.726017-05:00",
+      "next_run_at": "2026-11-18T08:00:00-05:00",
+      "last_run_at": "2026-11-17T08:00:07.076131-05:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -48,9 +48,9 @@
       "fire_claim": null,
       "interpreter": "/home/walas/.hermes/tools/python-3.14.7+20260901-linux-x64/bin/python3",
       "last_dispatch": {
-        "scheduled_at": "2026-11-16T08:00:00-05:00",
-        "dispatched_at": "2026-11-16T08:00:40.897080-05:00",
-        "lateness_seconds": 40.9,
+        "scheduled_at": "2026-11-17T08:00:00-05:00",
+        "dispatched_at": "2026-11-17T08:00:04.082957-05:00",
+        "lateness_seconds": 4.1,
         "kind": "on_time"
       }
     },
@@ -186,15 +186,15 @@
       "schedule_display": "*/10 * * * *",
       "repeat": {
         "times": null,
-        "completed": 824
+        "completed": 888
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-10-30T16:38:48.988795-05:00",
-      "next_run_at": "2026-11-16T18:40:00-05:00",
-      "last_run_at": "2026-11-16T18:30:05.674504-05:00",
+      "next_run_at": "2026-11-17T15:20:00-05:00",
+      "last_run_at": "2026-11-17T15:10:06.869298-05:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -211,9 +211,9 @@
       "interpreter": "/home/walas/.hermes/tools/python-3.14.7+20260901-linux-x64/bin/python3",
       "fire_claim": null,
       "last_dispatch": {
-        "scheduled_at": "2026-11-16T18:30:00-05:00",
-        "dispatched_at": "2026-11-16T18:30:02.537730-05:00",
-        "lateness_seconds": 2.5,
+        "scheduled_at": "2026-11-17T15:10:00-05:00",
+        "dispatched_at": "2026-11-17T15:10:04.086500-05:00",
+        "lateness_seconds": 4.1,
         "kind": "on_time"
       }
     },
@@ -240,15 +240,15 @@
       "schedule_display": "*/10 * * * *",
       "repeat": {
         "times": null,
-        "completed": 576
+        "completed": 640
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-11-04T17:36:00.308883-05:00",
-      "next_run_at": "2026-11-16T18:40:00-05:00",
-      "last_run_at": "2026-11-16T18:30:04.378163-05:00",
+      "next_run_at": "2026-11-17T15:20:00-05:00",
+      "last_run_at": "2026-11-17T15:10:05.708127-05:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -261,9 +261,9 @@
       "workdir": null,
       "interpreter": "/home/walas/.hermes/tools/python-3.14.7+20260901-linux-x64/bin/python3",
       "last_dispatch": {
-        "scheduled_at": "2026-11-16T18:30:00-05:00",
-        "dispatched_at": "2026-11-16T18:30:02.537730-05:00",
-        "lateness_seconds": 2.5,
+        "scheduled_at": "2026-11-17T15:10:00-05:00",
+        "dispatched_at": "2026-11-17T15:10:04.086500-05:00",
+        "lateness_seconds": 4.1,
         "kind": "on_time"
       },
       "fire_claim": null
@@ -400,15 +400,15 @@
       "schedule_display": "0 * * * *",
       "repeat": {
         "times": null,
-        "completed": 46
+        "completed": 58
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-11-13T10:53:14.666395-05:00",
-      "next_run_at": "2026-11-16T19:00:00-05:00",
-      "last_run_at": "2026-11-16T18:00:05.504253-05:00",
+      "next_run_at": "2026-11-17T16:00:00-05:00",
+      "last_run_at": "2026-11-17T15:00:07.098740-05:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -420,13 +420,13 @@
       "enabled_toolsets": null,
       "workdir": null,
       "last_dispatch": {
-        "scheduled_at": "2026-11-16T18:00:00-05:00",
-        "dispatched_at": "2026-11-16T18:00:02.527152-05:00",
-        "lateness_seconds": 2.5,
+        "scheduled_at": "2026-11-17T15:00:00-05:00",
+        "dispatched_at": "2026-11-17T15:00:04.091140-05:00",
+        "lateness_seconds": 4.1,
         "kind": "on_time"
       },
       "fire_claim": null
     }
   ],
-  "updated_at": "2026-11-16T18:30:05.695104-05:00"
+  "updated_at": "2026-11-17T15:10:06.886298-05:00"
 }

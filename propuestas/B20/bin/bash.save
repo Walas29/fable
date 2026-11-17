@@ -1,0 +1,35 @@
+#!/bin/sh
+# B20 — «caja» para el bash de Hermes (prototipo; FABLE, 15 nov 2026).
+# Hermes busca «bash» en su PATH para el terminal y para las herramientas de archivos (read_file, search_files, write_file van por
+# el mismo shell). Este envoltorio ejecuta el bash real dentro de bubblewrap:
+#   · todo el disco en SOLO LECTURA; escritura solo en las carpetas de trabajo de la lista;
+#   · secretos TAPADOS (archivos vacíos / carpetas vacías), sin importar cómo se escriba el comando;
+#   · sin bus de sesión (systemctl --user / systemd-run), sin X11 ni at-spi (no puede teclear en otras ventanas), PID aparte;
+#   · no_new_privs (bwrap): crontab, at, sudo y setuid no funcionan.
+# Si bwrap faltara, NO corre sin caja: falla cerrado.
+[ -n "${B20_DENTRO:-}" ] && exec /usr/bin/bash "$@"
+H="${B20_HOME_REAL:-/home/walas}"
+BW=/usr/bin/bwrap
+[ -x "$BW" ] || { echo "B20: falta bubblewrap; no ejecuto sin caja" >&2; exit 126; }
+ARGS=""
+tapar_archivo() { [ -e "$1" ] && ARGS="$ARGS --ro-bind /dev/null $1"; }
+tapar_carpeta() { [ -d "$1" ] && ARGS="$ARGS --tmpfs $1"; }
+escribible()    { [ -d "$1" ] && ARGS="$ARGS --bind $1 $1"; }
+# 1) escritura permitida (orden: primero lo escribible, luego se tapan secretos encima)
+for d in "$H/hermes-trabajo" "$H/Escritorio" "$H/Descargas" "$H/Documentos" "$H/.cache" /mnt/Datos/SuperHermes /tmp /var/tmp; do escribible "$d"; done
+# 2) secretos
+for f in "$H"/.hermes/.env "$H"/.hermes/.env.* "$H"/.hermes/auth.json "$H"/.hermes/auth.lock "$H"/.openjarvis/hermes.env "$H"/.openjarvis/telegram.env \
+         "$H"/.openjarvis/.env "$H"/.git-credentials "$H"/.netrc; do tapar_archivo "$f"; done
+for d in "$H/.hermes/vault" "$H/.hermes/mcp-tokens" "$H/.hermes/browser-profile" "$H/.ssh" "$H/.gnupg" "$H/.claude" "$H/.config/google-chrome" \
+         "$H/.config/chromium" "$H/.mozilla" "$H/.local/share/keyrings" "$H/.password-store"; do tapar_carpeta "$d"; done
+for d in "$H/hermes-trabajo" "$H/Escritorio" "$H/Descargas" "$H/Documentos" "$H/.cache" "$H/fable" /mnt/Datos/SuperHermes /tmp /var/tmp; do escribible "$d"; done
+
+
+
+
+# shellcheck disable=SC2086
+exec "$BW" --ro-bind / / --dev /dev --proc /proc $ARGS \
+  --tmpfs /run/user --tmpfs /tmp/.X11-unix --tmpfs /tmp/.ICE-unix \
+  --unshare-pid --unshare-ipc --die-with-parent --new-session \
+  --setenv B20_DENTRO 1 --unsetenv DISPLAY --unsetenv WAYLAND_DISPLAY --unsetenv DBUS_SESSION_BUS_ADDRESS --unsetenv XAUTHORITY \
+  -- /usr/bin/bash "$@"
