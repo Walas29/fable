@@ -23,15 +23,15 @@
       "schedule_display": "0 8 * * *",
       "repeat": {
         "times": null,
-        "completed": 21
+        "completed": 22
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-10-30T15:40:45.691844-05:00",
-      "next_run_at": "2026-11-18T08:00:00-05:00",
-      "last_run_at": "2026-11-17T08:00:07.076131-05:00",
+      "next_run_at": "2026-11-19T08:00:00-05:00",
+      "last_run_at": "2026-11-18T08:00:05.493884-05:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -48,9 +48,9 @@
       "fire_claim": null,
       "interpreter": "/home/walas/.hermes/tools/python-3.14.7+20260901-linux-x64/bin/python3",
       "last_dispatch": {
-        "scheduled_at": "2026-11-17T08:00:00-05:00",
-        "dispatched_at": "2026-11-17T08:00:04.082957-05:00",
-        "lateness_seconds": 4.1,
+        "scheduled_at": "2026-11-18T08:00:00-05:00",
+        "dispatched_at": "2026-11-18T08:00:01.060581-05:00",
+        "lateness_seconds": 1.1,
         "kind": "on_time"
       }
     },
@@ -131,22 +131,22 @@
       "schedule_display": "*/2 * * * *",
       "repeat": {
         "times": null,
-        "completed": 858
+        "completed": 894
       },
-      "enabled": false,
-      "state": "paused",
-      "paused_at": "2026-11-16T14:00:07.817814-05:00",
+      "enabled": true,
+      "state": "scheduled",
+      "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-10-30T16:22:26.019701-05:00",
-      "next_run_at": "2026-11-16T14:02:00-05:00",
-      "last_run_at": "2026-11-16T14:00:04.521151-05:00",
+      "next_run_at": "2026-11-18T11:18:00-05:00",
+      "last_run_at": "2026-11-18T11:16:34.229886-05:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
       "last_delivery_unverified": null,
       "last_failure": {
-        "at": "2026-11-16T13:06:04.977487-05:00",
-        "detail": "Restart-safe cron worker exited with status -15 after adopting this execution, without writing a durable terminal state; whether side effects ran is unknown.; worker stderr: <frozen runpy>:130: RuntimeWarning: 'cron.scheduler' found in sys.modules after import of package 'cron', but prior to execution of 'cron.scheduler'; this may result in unpredictable behaviour"
+        "at": "2026-11-18T10:39:40.591953-05:00",
+        "detail": "RuntimeError: Operation interrupted: waiting for model response (262.7s elapsed)."
       },
       "failure_streak": 0,
       "deliver": "local",
@@ -156,9 +156,9 @@
       "interpreter": "/home/walas/.hermes/tools/python-3.14.7+20260901-linux-x64/bin/python3",
       "fire_claim": null,
       "last_dispatch": {
-        "scheduled_at": "2026-11-16T14:00:00-05:00",
-        "dispatched_at": "2026-11-16T14:00:02.533308-05:00",
-        "lateness_seconds": 2.5,
+        "scheduled_at": "2026-11-18T11:16:00-05:00",
+        "dispatched_at": "2026-11-18T11:16:32.882825-05:00",
+        "lateness_seconds": 32.9,
         "kind": "on_time"
       },
       "failure_deliver": "local"
@@ -186,15 +186,15 @@
       "schedule_display": "*/10 * * * *",
       "repeat": {
         "times": null,
-        "completed": 888
+        "completed": 955
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-10-30T16:38:48.988795-05:00",
-      "next_run_at": "2026-11-17T15:20:00-05:00",
-      "last_run_at": "2026-11-17T15:10:06.869298-05:00",
+      "next_run_at": "2026-11-18T11:20:00-05:00",
+      "last_run_at": "2026-11-18T11:10:37.006364-05:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -211,9 +211,9 @@
       "interpreter": "/home/walas/.hermes/tools/python-3.14.7+20260901-linux-x64/bin/python3",
       "fire_claim": null,
       "last_dispatch": {
-        "scheduled_at": "2026-11-17T15:10:00-05:00",
-        "dispatched_at": "2026-11-17T15:10:04.086500-05:00",
-        "lateness_seconds": 4.1,
+        "scheduled_at": "2026-11-18T11:10:00-05:00",
+        "dispatched_at": "2026-11-18T11:10:32.884088-05:00",
+        "lateness_seconds": 32.9,
         "kind": "on_time"
       }
     },
@@ -240,15 +240,15 @@
       "schedule_display": "*/10 * * * *",
       "repeat": {
         "times": null,
-        "completed": 640
+        "completed": 707
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-11-04T17:36:00.308883-05:00",
-      "next_run_at": "2026-11-17T15:20:00-05:00",
-      "last_run_at": "2026-11-17T15:10:05.708127-05:00",
+      "next_run_at": "2026-11-18T11:20:00-05:00",
+      "last_run_at": "2026-11-18T11:10:34.842753-05:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -261,9 +261,9 @@
       "workdir": null,
       "interpreter": "/home/walas/.hermes/tools/python-3.14.7+20260901-linux-x64/bin/python3",
       "last_dispatch": {
-        "scheduled_at": "2026-11-17T15:10:00-05:00",
-        "dispatched_at": "2026-11-17T15:10:04.086500-05:00",
-        "lateness_seconds": 4.1,
+        "scheduled_at": "2026-11-18T11:10:00-05:00",
+        "dispatched_at": "2026-11-18T11:10:32.884088-05:00",
+        "lateness_seconds": 32.9,
         "kind": "on_time"
       },
       "fire_claim": null
@@ -400,15 +400,15 @@
       "schedule_display": "0 * * * *",
       "repeat": {
         "times": null,
-        "completed": 58
+        "completed": 70
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-11-13T10:53:14.666395-05:00",
-      "next_run_at": "2026-11-17T16:00:00-05:00",
-      "last_run_at": "2026-11-17T15:00:07.098740-05:00",
+      "next_run_at": "2026-11-18T12:00:00-05:00",
+      "last_run_at": "2026-11-18T11:00:35.350813-05:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -420,13 +420,103 @@
       "enabled_toolsets": null,
       "workdir": null,
       "last_dispatch": {
-        "scheduled_at": "2026-11-17T15:00:00-05:00",
-        "dispatched_at": "2026-11-17T15:00:04.091140-05:00",
-        "lateness_seconds": 4.1,
+        "scheduled_at": "2026-11-18T11:00:00-05:00",
+        "dispatched_at": "2026-11-18T11:00:32.882941-05:00",
+        "lateness_seconds": 32.9,
         "kind": "on_time"
       },
       "fire_claim": null
+    },
+    {
+      "id": "386aa928c9cd",
+      "name": "punto-restauracion",
+      "prompt": "Ejecuta en la terminal: sh /home/walas/hermes-trabajo/automatizacion/respaldo/punto.sh \"automatico\"\n\nEse script crea un punto de restauración de Hermes y Jarvis en /mnt/Datos/SuperHermes/respaldos/puntos, sin guardar claves ni tokens, y rota conservando los 3 más recientes.\n\nResponde solo con una línea: la ruta del punto creado y cuántos puntos hay disponibles. Si el comando falla, responde con el error exacto.",
+      "skills": [],
+      "skill": null,
+      "model": null,
+      "provider": null,
+      "base_url": null,
+      "script": null,
+      "no_agent": false,
+      "monitor_script": null,
+      "monitor_url": null,
+      "monitor_state": null,
+      "context_from": null,
+      "schedule": {
+        "kind": "cron",
+        "expr": "0 8,20 * * *",
+        "display": "0 8,20 * * *"
+      },
+      "schedule_display": "0 8,20 * * *",
+      "repeat": {
+        "times": null,
+        "completed": 0
+      },
+      "enabled": true,
+      "state": "scheduled",
+      "paused_at": null,
+      "paused_reason": null,
+      "created_at": "2026-11-18T10:40:38.125551-05:00",
+      "next_run_at": "2026-11-18T20:00:00-05:00",
+      "last_run_at": null,
+      "last_status": null,
+      "last_error": null,
+      "last_delivery_error": null,
+      "last_delivery_unverified": null,
+      "last_failure": null,
+      "failure_streak": 0,
+      "deliver": "local",
+      "origin": null,
+      "enabled_toolsets": [
+        "terminal"
+      ],
+      "workdir": null
+    },
+    {
+      "id": "0fb925b73386",
+      "name": "alarma-arroz",
+      "prompt": "Envía este aviso a Walter, corto y claro: \"Walter, apaga el arroz. Se cumplieron los 10 minutos.\" No añadas nada más.",
+      "skills": [],
+      "skill": null,
+      "model": null,
+      "provider": null,
+      "base_url": null,
+      "script": null,
+      "no_agent": false,
+      "monitor_script": null,
+      "monitor_url": null,
+      "monitor_state": null,
+      "context_from": null,
+      "schedule": {
+        "kind": "once",
+        "run_at": "2026-11-18T10:56:40.300608-05:00",
+        "display": "once in 10m"
+      },
+      "schedule_display": "once in 10m",
+      "repeat": {
+        "times": 1,
+        "completed": 1
+      },
+      "enabled": false,
+      "state": "completed",
+      "paused_at": null,
+      "paused_reason": null,
+      "created_at": "2026-11-18T10:46:40.300665-05:00",
+      "next_run_at": null,
+      "last_run_at": "2026-11-18T10:57:47.549715-05:00",
+      "last_status": "delivery_failed",
+      "last_error": null,
+      "last_delivery_error": "platform 'telegram' not configured/enabled",
+      "last_delivery_unverified": null,
+      "last_failure": null,
+      "failure_streak": 0,
+      "deliver": "all",
+      "origin": null,
+      "enabled_toolsets": null,
+      "workdir": null,
+      "run_claim": null,
+      "fire_claim": null
     }
   ],
-  "updated_at": "2026-11-17T15:10:06.886298-05:00"
+  "updated_at": "2026-11-18T11:16:34.248048-05:00"
 }

@@ -1,0 +1,13 @@
+[Unit]
+Description=Openbox para la pantalla aislada de Hermes
+After=hermes-pantalla.service
+PartOf=hermes-pantalla.service
+
+[Service]
+Type=simple
+Environment="DISPLAY=:5"
+Environment="XAUTHORITY="
+ExecStartPre=/bin/sh -c 'for i in $(seq 1 50); do DISPLAY=:5 xdpyinfo >/dev/null 2>&1 && exit 0; sleep 0.2; done; exit 1'
+ExecStart=/usr/bin/openbox --sm-disable
+Restart=on-failure
+RestartSec=2
