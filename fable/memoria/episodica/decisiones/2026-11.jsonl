@@ -1,0 +1,4 @@
+{"cuando": "2026-11-18T12:12:53", "accion": "preguntar", "nivel": 2, "regla": "desconocido", "respuesta": "once", "que": "computer_use: click at (420, 480) Allow computer_use to perform `click`?"}
+{"cuando": "2026-11-18T14:22:51", "accion": "preguntar", "nivel": 2, "regla": "desconocido", "respuesta": "once", "que": "computer_use: click at (640, 330) [FOREGROUND — briefly raises the window / changes focus] Allow computer_use to perform `click`?"}
+{"cuando": "2026-11-18T14:23:12", "accion": "preguntar", "nivel": 2, "regla": "desconocido", "respuesta": "once", "que": "computer_use: focus 'Chromium-browser' Allow computer_use to perform `focus_app`?"}
+{"cuando": "2026-11-18T14:23:49", "accion": "preguntar", "nivel": 2, "regla": "desconocido", "respuesta": "deny", "que": "computer_use: click at (640, 330) Allow computer_use to perform `click`?"}

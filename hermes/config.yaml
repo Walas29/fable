@@ -1224,6 +1224,7 @@ approvals:
     - "*auditor_state.json*"
   # <<< B19 fin
   mode: smart
+  unattended_mode: "approve"
   timeout: 1800
 
 agent:
