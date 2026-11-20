@@ -77,7 +77,7 @@ model:
   # antes de caer al primer respaldo, que es el que de hecho contestaba. Se
   # promueve ese respaldo a modelo por defecto; sigue siendo :free (cero gasto).
   # Para revertir: volver a poner "thinkingmachines/inkling:free".
-  default: "nvidia/nemotron-3-ultra-550b-a55b:free"
+  default: "gpt-6-luna"
 
   # Inference provider selection:
   #   "auto"         - Auto-detect from credentials (default)
@@ -110,11 +110,11 @@ model:
   #   It works with both no-auth and auth-enabled server modes.
   #
   # Can also be overridden for a single invocation with the --provider flag.
-  provider: "openrouter"
+  provider: "openai-codex"
 
   # API configuration (falls back to OPENROUTER_API_KEY env var)
   # api_key: "your-key-here"  # Uncomment to set here instead of .env
-  base_url: "https://openrouter.ai/api/v1"
+  base_url: "https://chatgpt.com/backend-api/codex"
 
   # Stream API responses from the provider (default: true). The agent core
   # prefers streaming for every turn — subagents included — for liveness
@@ -404,6 +404,7 @@ model:
 # is spawned with the bundled sdlc-review skill and can approve, request changes
 # back to the original implementer, or escalate a genuine external blocker.
 # Disable this only when every review is performed manually from the dashboard.
+  api_mode: codex_responses
 kanban:
   review_dispatch: true
 
@@ -2552,3 +2553,5 @@ mcp_servers:
     auth: oauth
     # B8 (13 nov 2026): desactivado; fallaba OAuth cada ~5 min. Para usarlo: `hermes mcp login canva` y poner true.
     enabled: false
+wake_word:
+  enabled: true
