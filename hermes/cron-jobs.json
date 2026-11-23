@@ -23,15 +23,15 @@
       "schedule_display": "0 8 * * *",
       "repeat": {
         "times": null,
-        "completed": 25
+        "completed": 26
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-10-30T15:40:45.691844-05:00",
-      "next_run_at": "2026-11-22T08:00:00-05:00",
-      "last_run_at": "2026-11-21T08:00:29.350417-05:00",
+      "next_run_at": "2026-11-23T08:00:00-05:00",
+      "last_run_at": "2026-11-22T18:52:35.352021-05:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -48,10 +48,10 @@
       "fire_claim": null,
       "interpreter": "/home/walas/.hermes/tools/python-3.14.7+20260901-linux-x64/bin/python3",
       "last_dispatch": {
-        "scheduled_at": "2026-11-21T08:00:00-05:00",
-        "dispatched_at": "2026-11-21T08:00:24.877692-05:00",
-        "lateness_seconds": 24.9,
-        "kind": "on_time"
+        "scheduled_at": "2026-11-22T08:00:00-05:00",
+        "dispatched_at": "2026-11-22T18:52:25.217538-05:00",
+        "lateness_seconds": 39145.2,
+        "kind": "catch_up"
       }
     },
     {
@@ -77,15 +77,15 @@
       "schedule_display": "0 9 * * 0",
       "repeat": {
         "times": null,
-        "completed": 5
+        "completed": 6
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-10-30T15:40:47.597916-05:00",
-      "next_run_at": "2026-11-22T09:00:00-05:00",
-      "last_run_at": "2026-11-15T12:46:58.332072-05:00",
+      "next_run_at": "2026-11-29T09:00:00-05:00",
+      "last_run_at": "2026-11-22T18:54:14.774997-05:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -102,9 +102,9 @@
       "interpreter": "/home/walas/.hermes/tools/python-3.14.7+20260901-linux-x64/bin/python3",
       "fire_claim": null,
       "last_dispatch": {
-        "scheduled_at": "2026-11-15T09:00:00-05:00",
-        "dispatched_at": "2026-11-15T12:44:03.617681-05:00",
-        "lateness_seconds": 13443.6,
+        "scheduled_at": "2026-11-22T09:00:00-05:00",
+        "dispatched_at": "2026-11-22T18:52:25.217538-05:00",
+        "lateness_seconds": 35545.2,
         "kind": "catch_up"
       }
     },
@@ -131,21 +131,21 @@
       "schedule_display": "*/2 * * * *",
       "repeat": {
         "times": null,
-        "completed": 2648
+        "completed": 2765
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-10-30T16:22:26.019701-05:00",
-      "next_run_at": "2026-11-22T05:18:00-05:00",
-      "last_run_at": "2026-11-22T05:17:00.476638-05:00",
+      "next_run_at": "2026-11-23T07:18:00-05:00",
+      "last_run_at": "2026-11-23T07:16:12.120377-05:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
       "last_delivery_unverified": null,
       "last_failure": {
-        "at": "2026-11-22T04:35:31.831646-05:00",
+        "at": "2026-11-22T21:59:33.828656-05:00",
         "detail": "Restart-safe cron worker exited with status -15 after adopting this execution, without writing a durable terminal state; whether side effects ran is unknown.; worker stderr: <frozen runpy>:130: RuntimeWarning: 'cron.scheduler' found in sys.modules after import of package 'cron', but prior to execution of 'cron.scheduler'; this may result in unpredictable behaviour"
       },
       "failure_streak": 0,
@@ -156,9 +156,9 @@
       "interpreter": "/home/walas/.hermes/tools/python-3.14.7+20260901-linux-x64/bin/python3",
       "fire_claim": null,
       "last_dispatch": {
-        "scheduled_at": "2026-11-22T05:16:00-05:00",
-        "dispatched_at": "2026-11-22T05:16:58.168538-05:00",
-        "lateness_seconds": 58.2,
+        "scheduled_at": "2026-11-23T07:16:00-05:00",
+        "dispatched_at": "2026-11-23T07:16:10.311631-05:00",
+        "lateness_seconds": 10.3,
         "kind": "on_time"
       },
       "failure_deliver": "local"
@@ -186,15 +186,15 @@
       "schedule_display": "*/10 * * * *",
       "repeat": {
         "times": null,
-        "completed": 1320
+        "completed": 1346
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-10-30T16:38:48.988795-05:00",
-      "next_run_at": "2026-11-22T05:20:00-05:00",
-      "last_run_at": "2026-11-22T05:11:00.964454-05:00",
+      "next_run_at": "2026-11-23T07:20:00-05:00",
+      "last_run_at": "2026-11-23T07:10:13.225832-05:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -211,9 +211,9 @@
       "interpreter": "/home/walas/.hermes/tools/python-3.14.7+20260901-linux-x64/bin/python3",
       "fire_claim": null,
       "last_dispatch": {
-        "scheduled_at": "2026-11-22T05:10:00-05:00",
-        "dispatched_at": "2026-11-22T05:10:58.165223-05:00",
-        "lateness_seconds": 58.2,
+        "scheduled_at": "2026-11-23T07:10:00-05:00",
+        "dispatched_at": "2026-11-23T07:10:10.310829-05:00",
+        "lateness_seconds": 10.3,
         "kind": "on_time"
       }
     },
@@ -240,15 +240,15 @@
       "schedule_display": "*/10 * * * *",
       "repeat": {
         "times": null,
-        "completed": 1072
+        "completed": 1098
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-11-04T17:36:00.308883-05:00",
-      "next_run_at": "2026-11-22T05:20:00-05:00",
-      "last_run_at": "2026-11-22T05:11:00.467489-05:00",
+      "next_run_at": "2026-11-23T07:20:00-05:00",
+      "last_run_at": "2026-11-23T07:10:12.246405-05:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -261,9 +261,9 @@
       "workdir": null,
       "interpreter": "/home/walas/.hermes/tools/python-3.14.7+20260901-linux-x64/bin/python3",
       "last_dispatch": {
-        "scheduled_at": "2026-11-22T05:10:00-05:00",
-        "dispatched_at": "2026-11-22T05:10:58.165223-05:00",
-        "lateness_seconds": 58.2,
+        "scheduled_at": "2026-11-23T07:10:00-05:00",
+        "dispatched_at": "2026-11-23T07:10:10.310829-05:00",
+        "lateness_seconds": 10.3,
         "kind": "on_time"
       },
       "fire_claim": null
@@ -400,15 +400,15 @@
       "schedule_display": "0 * * * *",
       "repeat": {
         "times": null,
-        "completed": 135
+        "completed": 141
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-11-13T10:53:14.666395-05:00",
-      "next_run_at": "2026-11-22T06:00:00-05:00",
-      "last_run_at": "2026-11-22T05:01:01.120090-05:00",
+      "next_run_at": "2026-11-23T08:00:00-05:00",
+      "last_run_at": "2026-11-23T07:07:14.134639-05:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -420,10 +420,10 @@
       "enabled_toolsets": null,
       "workdir": null,
       "last_dispatch": {
-        "scheduled_at": "2026-11-22T05:00:00-05:00",
-        "dispatched_at": "2026-11-22T05:00:58.169882-05:00",
-        "lateness_seconds": 58.2,
-        "kind": "on_time"
+        "scheduled_at": "2026-11-22T23:00:00-05:00",
+        "dispatched_at": "2026-11-23T07:07:10.877090-05:00",
+        "lateness_seconds": 29230.9,
+        "kind": "catch_up"
       },
       "fire_claim": null
     },
@@ -450,15 +450,15 @@
       "schedule_display": "0 8,20 * * *",
       "repeat": {
         "times": null,
-        "completed": 7
+        "completed": 9
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-11-18T10:40:38.125551-05:00",
-      "next_run_at": "2026-11-22T08:00:00-05:00",
-      "last_run_at": "2026-11-21T20:01:01.135116-05:00",
+      "next_run_at": "2026-11-23T08:00:00-05:00",
+      "last_run_at": "2026-11-22T20:01:09.132406-05:00",
       "last_status": "ok",
       "last_error": null,
       "last_delivery_error": null,
@@ -475,9 +475,9 @@
       ],
       "workdir": null,
       "last_dispatch": {
-        "scheduled_at": "2026-11-21T20:00:00-05:00",
-        "dispatched_at": "2026-11-21T20:00:46.745551-05:00",
-        "lateness_seconds": 46.7,
+        "scheduled_at": "2026-11-22T20:00:00-05:00",
+        "dispatched_at": "2026-11-22T20:00:51.748287-05:00",
+        "lateness_seconds": 51.7,
         "kind": "on_time"
       },
       "fire_claim": null
@@ -557,7 +557,7 @@
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-11-18T14:00:01.168141-05:00",
-      "next_run_at": "2026-11-23T03:00:00-05:00",
+      "next_run_at": "2026-11-24T03:00:00-05:00",
       "last_run_at": "2026-11-22T04:30:23.157864-05:00",
       "last_status": "ok",
       "last_error": null,
@@ -576,12 +576,15 @@
       ],
       "workdir": null,
       "last_dispatch": {
-        "scheduled_at": "2026-11-22T03:00:00-05:00",
-        "dispatched_at": "2026-11-22T04:29:58.153863-05:00",
-        "lateness_seconds": 5398.2,
-        "kind": "late"
+        "scheduled_at": "2026-11-23T03:00:00-05:00",
+        "dispatched_at": "2026-11-23T07:07:10.877090-05:00",
+        "lateness_seconds": 14830.9,
+        "kind": "catch_up"
       },
-      "fire_claim": null
+      "fire_claim": {
+        "at": "2026-11-23T07:16:13.605461-05:00",
+        "by": "walas-Lenovo-IdeaPad-S145-14IIL:1618:6ffee26142984b2bbfbb774e55de35ed"
+      }
     },
     {
       "id": "b4950b53b7fa",
@@ -606,24 +609,24 @@
       "schedule_display": "0 7 * * *",
       "repeat": {
         "times": null,
-        "completed": 3
+        "completed": 5
       },
       "enabled": true,
       "state": "scheduled",
       "paused_at": null,
       "paused_reason": null,
       "created_at": "2026-11-18T14:04:31.979609-05:00",
-      "next_run_at": "2026-11-22T07:00:00-05:00",
-      "last_run_at": "2026-11-21T07:02:22.591957-05:00",
-      "last_status": "ok",
-      "last_error": null,
+      "next_run_at": "2026-11-24T07:00:00-05:00",
+      "last_run_at": "2026-11-23T07:08:22.322294-05:00",
+      "last_status": "error",
+      "last_error": "RuntimeError: HTTP 429: Provider returned error",
       "last_delivery_error": null,
       "last_delivery_unverified": null,
       "last_failure": {
-        "at": "2026-11-19T07:05:35.479817-05:00",
-        "detail": "RuntimeError: Hermes can't reach the model provider. You may be offline. Check your internet connection and try again."
+        "at": "2026-11-23T07:08:22.322294-05:00",
+        "detail": "RuntimeError: HTTP 429: Provider returned error"
       },
-      "failure_streak": 0,
+      "failure_streak": 1,
       "deliver": "local",
       "origin": null,
       "enabled_toolsets": [
@@ -631,13 +634,13 @@
       ],
       "workdir": null,
       "last_dispatch": {
-        "scheduled_at": "2026-11-21T07:00:00-05:00",
-        "dispatched_at": "2026-11-21T07:00:24.877488-05:00",
-        "lateness_seconds": 24.9,
-        "kind": "on_time"
+        "scheduled_at": "2026-11-23T07:00:00-05:00",
+        "dispatched_at": "2026-11-23T07:07:10.877090-05:00",
+        "lateness_seconds": 430.9,
+        "kind": "late"
       },
       "fire_claim": null
     }
   ],
-  "updated_at": "2026-11-22T05:17:00.516190-05:00"
+  "updated_at": "2026-11-23T07:16:13.606279-05:00"
 }
